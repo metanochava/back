@@ -93,6 +93,8 @@ MY_APPS = [
     'inventory',
     'sales',
     'django_resaas.notifications',
+    'django_resaas.documents',
+    'django_resaas.reports',
     'farmacia',
     'purchases',
     'accounting',
