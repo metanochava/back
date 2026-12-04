@@ -18,7 +18,7 @@ class EmployeeOffboardingTask(BaseModel):
     is_done = models.BooleanField(default=False)
     done_at = models.DateTimeField(null=True, blank=True)
     done_by = models.ForeignKey(
-        'django_resaas.User',
+        'useraccess.User',
         null=True,
         blank=True,
         on_delete=models.SET_NULL,

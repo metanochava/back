@@ -202,7 +202,7 @@ class TenantAndPermissionTests(TestCase):
         from django.contrib.auth.models import Permission
 
         from django_resaas.saas.core.tenant.context import ResaasContextService
-        from django_resaas.saas.models.branch_user_group import BranchUserGroup
+        from django_resaas.organizations.models.branch_user_group import BranchUserGroup
         from django_resaas.saas.models.group import Group
 
         tenant = bootstrap_tenant("acc-perm", modules=("accounting",))

@@ -98,7 +98,7 @@ antes de mexer): `Paciente`, `Consulta`, `Medico`,
 ```python
 class Paciente(BaseModel):
     nid = models.CharField(max_length=50, unique=True)
-    person = models.ForeignKey('django_resaas.Person', related_name='pacientes')
+    person = models.ForeignKey('useraccess.Person', related_name='pacientes')
     profissao, religiao, person_a_contactar, numero_a_contactar = ...
 
     class Meta:
@@ -106,7 +106,7 @@ class Paciente(BaseModel):
 ```
 
 - **Já correcto**: `Paciente` não duplica identidade — usa `person`
-  como FK para `django_resaas.Person`. Nenhuma violação do CLAUDE.md
+  como FK para `useraccess.Person`. Nenhuma violação do CLAUDE.md
   §9/§12 aqui.
 - **`Paciente` é `BaseModel`** → tem `entity`/`branch` próprios. E
   `unique_together = (person, branch)` → **uma mesma Person pode ter
@@ -310,7 +310,7 @@ original.
         ├── NOVO: PatientIdentifier   (EXTEND saude)
         ├── NOVO: ConsentGrant         (CREATE saude)
         ├── NOVO: EmergencyAccess      (CREATE saude)
-        └── NOVO: Patient photo        (EXTEND django_resaas.Person +
+        └── NOVO: Patient photo        (EXTEND useraccess.Person +
                                          quasar_resaas SImageCapture)
 ```
 
@@ -356,7 +356,7 @@ class PatientIdentifier(BaseModel):
 ```python
 # saude/models/consent_grant.py
 class ConsentGrant(BaseModel):
-    person = models.ForeignKey('django_resaas.Person', related_name='consent_grants')
+    person = models.ForeignKey('useraccess.Person', related_name='consent_grants')
     source_entity = models.ForeignKey('django_resaas.Entity', related_name='+')
     target_entity = models.ForeignKey('django_resaas.Entity', related_name='+')
     scope = models.JSONField()  # ex.: ["allergies", "medications", "prescriptions"]
@@ -371,7 +371,7 @@ class ConsentGrant(BaseModel):
 ```python
 # saude/models/emergency_access.py
 class EmergencyAccess(BaseModel):
-    person = models.ForeignKey('django_resaas.Person', related_name='emergency_accesses')
+    person = models.ForeignKey('useraccess.Person', related_name='emergency_accesses')
     accessed_by = models.ForeignKey('django_resaas.User', related_name='+')
     reason = models.TextField()
     scope = models.JSONField()

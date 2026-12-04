@@ -24,7 +24,7 @@ class Activity(BaseModel):
     )
     due_at = models.DateTimeField(null=True, blank=True)
     assigned_to = models.ForeignKey(
-        "django_resaas.User", on_delete=models.PROTECT, null=True, blank=True, related_name="crm_activities"
+        "useraccess.User", on_delete=models.PROTECT, null=True, blank=True, related_name="crm_activities"
     )
     completed_at = models.DateTimeField(null=True, blank=True)
     notes = models.TextField(null=True, blank=True)

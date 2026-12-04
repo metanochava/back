@@ -15,7 +15,7 @@ class EmployeeRating(BaseModel):
 
     Generic (HR): any employee may be rated. The module that owns the
     service rated records where it came from in `source_type`/`source_id`
-    (e.g. "saude.agenda" + the appointment id) - one rating per source, so a
+    (e.g. "health.agenda" + the appointment id) - one rating per source, so a
     repeated call never counts twice. hr never imports that module.
 
     The stars count at once; the comment is shown only after someone of the
@@ -28,7 +28,7 @@ class EmployeeRating(BaseModel):
 
     # who rated (the patient's Person, for saude); never shown publicly
     rated_by = models.ForeignKey(
-        "django_resaas.Person", null=True, blank=True, on_delete=models.SET_NULL, related_name="employee_ratings_given"
+        "useraccess.Person", null=True, blank=True, on_delete=models.SET_NULL, related_name="employee_ratings_given"
     )
 
     stars = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
@@ -39,7 +39,7 @@ class EmployeeRating(BaseModel):
     )
     moderated_at = models.DateTimeField(null=True, blank=True, editable=False)
     moderated_by = models.ForeignKey(
-        "django_resaas.User", null=True, blank=True, on_delete=models.SET_NULL,
+        "useraccess.User", null=True, blank=True, on_delete=models.SET_NULL,
         related_name="employee_ratings_moderated", editable=False,
     )
 

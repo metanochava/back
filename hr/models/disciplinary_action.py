@@ -22,7 +22,7 @@ class DisciplinaryAction(BaseModel):
     )
 
     issued_by = models.ForeignKey(
-        'django_resaas.User',
+        'useraccess.User',
         null=True,
         blank=True,
         on_delete=models.SET_NULL,

@@ -31,7 +31,7 @@ def create_hospitality_groups(sender, **kwargs):
         return
 
     from django.contrib.auth.management import create_permissions
-    from django_resaas.saas.models.entity_type import EntityType
+    from django_resaas.organizations.models.entity_type import EntityType
 
     if not EntityType.objects.exists():
         return

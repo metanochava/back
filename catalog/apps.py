@@ -18,7 +18,7 @@ class CatalogConfig(AppConfig):
     def ready(self):
         from django.db.models.signals import post_save
 
-        from django_resaas.saas.models.entity_app import EntityApp
+        from django_resaas.organizations.models.entity_app import EntityApp
 
         from .signals import activate_catalog_with_its_consumers, create_catalog_groups
 

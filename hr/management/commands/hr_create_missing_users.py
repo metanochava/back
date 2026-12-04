@@ -21,7 +21,7 @@ User, so nobody gains access by surprise).
 from django.core.management.base import BaseCommand
 from django.db import IntegrityError, transaction
 
-from django_resaas.saas.core.services.person_user_service import create_user_for_person
+from django_resaas.useraccess.services.person_user_service import create_user_for_person
 from hr.models.employee import Employee
 
 

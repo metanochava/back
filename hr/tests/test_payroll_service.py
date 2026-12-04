@@ -5,10 +5,10 @@ Direct unit tests for the real business logic in hr/services/payroll_service.py
 import pytest
 from decimal import Decimal
 
-from django_resaas.saas.models.entity import Entity
-from django_resaas.saas.models.entity_type import EntityType
-from django_resaas.saas.models.branch import Branch
-from django_resaas.saas.models.person import Person
+from django_resaas.organizations.models.entity import Entity
+from django_resaas.organizations.models.entity_type import EntityType
+from django_resaas.organizations.models.branch import Branch
+from django_resaas.useraccess.models.person import Person
 from hr.models.employee import Employee
 from hr.models.attendance import Attendance
 from hr.services.payroll_service import calculate_salary

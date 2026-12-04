@@ -5,7 +5,7 @@ from django.test import TestCase
 
 from hr.models.employee_specialty import EmployeeSpecialty
 from hr.models.specialty import Specialty
-from saude.tests.test_operational_dashboards import _audit, _client_with, _employee
+from health.tests.test_operational_dashboards import _audit, _client_with, _employee
 from testutils.tenant import bootstrap_tenant
 
 URL = "/api/hr/employeespecialtys/"
@@ -14,7 +14,7 @@ URL = "/api/hr/employeespecialtys/"
 class EmployeeSpecialtyReaddTests(TestCase):
 
     def setUp(self):
-        self.tenant = bootstrap_tenant("employee-specialty", modules=("saude", "hr"))
+        self.tenant = bootstrap_tenant("employee-specialty", modules=("health", "hr"))
         self.employee = _employee(self.tenant, self.tenant["user"].person)
         self.specialty = Specialty.objects.create(title="Cardiologia", code="CAR", **_audit(self.tenant))
         self.client = _client_with(self.tenant, [

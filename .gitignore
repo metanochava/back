@@ -72,3 +72,6 @@ firebase.json
 !.env.example
 *.log
 a.out
+
+# local database dumps (contain real data, never commit)
+backups/

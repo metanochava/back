@@ -10,7 +10,7 @@ from datetime import date, timedelta
 import pytest
 
 from django_resaas.saas.core.events import EventDispatcher
-from django_resaas.saas.models.person import Person
+from django_resaas.useraccess.models.person import Person
 from hr.models.employee import Employee
 from hr.models.holiday import Holiday
 from hr.models.leave_balance_entry import LeaveBalanceEntry

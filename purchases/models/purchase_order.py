@@ -58,15 +58,15 @@ class PurchaseOrder(BaseModel):
 
     submitted_at = models.DateTimeField(null=True, blank=True)
     submitted_by = models.ForeignKey(
-        "django_resaas.User", on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+        "useraccess.User", on_delete=models.PROTECT, null=True, blank=True, related_name="+"
     )
     approved_at = models.DateTimeField(null=True, blank=True)
     approved_by = models.ForeignKey(
-        "django_resaas.User", on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+        "useraccess.User", on_delete=models.PROTECT, null=True, blank=True, related_name="+"
     )
     cancelled_at = models.DateTimeField(null=True, blank=True)
     cancelled_by = models.ForeignKey(
-        "django_resaas.User", on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+        "useraccess.User", on_delete=models.PROTECT, null=True, blank=True, related_name="+"
     )
     cancel_reason = models.TextField(null=True, blank=True)
 

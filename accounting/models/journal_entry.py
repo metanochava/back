@@ -35,7 +35,7 @@ class JournalEntry(BaseModel):
 
     posted_at = models.DateTimeField(null=True, blank=True)
     posted_by = models.ForeignKey(
-        "django_resaas.User", on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+        "useraccess.User", on_delete=models.PROTECT, null=True, blank=True, related_name="+"
     )
 
     reversal_of = models.OneToOneField(

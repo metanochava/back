@@ -25,7 +25,7 @@ class Transfer(BaseModel):
     )
 
     from_branch = models.ForeignKey(
-        'django_resaas.Branch',
+        'organizations.Branch',
         null=True,
         blank=True,
         on_delete=models.SET_NULL,
@@ -33,7 +33,7 @@ class Transfer(BaseModel):
     )
 
     to_branch = models.ForeignKey(
-        'django_resaas.Branch',
+        'organizations.Branch',
         on_delete=models.PROTECT,
         related_name='+',
     )
@@ -74,7 +74,7 @@ class Transfer(BaseModel):
     reason = models.TextField(blank=True)
 
     approved_by = models.ForeignKey(
-        'django_resaas.User',
+        'useraccess.User',
         null=True,
         blank=True,
         on_delete=models.SET_NULL,

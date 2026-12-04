@@ -13,8 +13,8 @@ create a new one).
 """
 from django.db import transaction, IntegrityError
 
-from django_resaas.saas.models.entity import Entity
-from django_resaas.saas.core.services.person_registration_service import (
+from django_resaas.organizations.models.entity import Entity
+from django_resaas.useraccess.services.person_registration_service import (
     PersonRegistrationError,
     resolve_person,
     create_documents,

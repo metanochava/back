@@ -42,7 +42,7 @@ class DisciplinaryCase(BaseModel):
     description = models.TextField()
 
     reported_by = models.ForeignKey(
-        'django_resaas.User',
+        'useraccess.User',
         null=True,
         blank=True,
         on_delete=models.SET_NULL,

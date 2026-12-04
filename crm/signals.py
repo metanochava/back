@@ -30,7 +30,7 @@ def create_crm_groups(sender, **kwargs):
     if kwargs.get("app_config").name != "crm":
         return
 
-    from django_resaas.saas.models.entity_type import EntityType
+    from django_resaas.organizations.models.entity_type import EntityType
 
     if not EntityType.objects.exists():
         return

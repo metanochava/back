@@ -25,7 +25,7 @@ class Termination(BaseModel):
     reason = models.TextField(blank=True)
 
     initiated_by = models.ForeignKey(
-        'django_resaas.User',
+        'useraccess.User',
         null=True,
         blank=True,
         on_delete=models.SET_NULL,

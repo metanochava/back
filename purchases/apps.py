@@ -24,9 +24,9 @@ class PurchasesConfig(AppConfig):
         # approval of an order can be driven by a workflow (optional module)
         from django.apps import apps
 
-        if apps.is_installed("workflow"):
+        if apps.is_installed("django_resaas.workflow"):
             from purchases import services
-            from workflow.registry import register_action
+            from django_resaas.workflow.registry import register_action
 
             register_action(
                 "purchases.approve_order",

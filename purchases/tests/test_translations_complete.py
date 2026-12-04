@@ -12,7 +12,7 @@ from purchases.profiles import PURCHASES_PROFILES
 from purchases.sidebar import ALL as SIDEBAR
 from sales.lang import ptpt as sales_ptpt
 from inventory.lang import ptpt as inv_ptpt
-from saude.lang import ptpt as saude_ptpt
+from health.lang import ptpt as saude_ptpt
 from hr.lang import ptpt as hr_ptpt
 
 NON_ENGLISH_CHARS = re.compile(r"[àâãçéêíóôõúÀ-ÿ]")

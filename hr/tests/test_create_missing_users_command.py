@@ -9,8 +9,8 @@ from django.core.management import call_command
 from django.db import IntegrityError
 from django.test import TestCase
 
-from django_resaas.saas.core.services.person_user_service import create_user_for_person
-from django_resaas.saas.models.person import Person
+from django_resaas.useraccess.services.person_user_service import create_user_for_person
+from django_resaas.useraccess.models.person import Person
 from hr.models.employee import Employee
 from testutils.tenant import bootstrap_tenant
 

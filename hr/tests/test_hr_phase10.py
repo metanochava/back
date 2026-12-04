@@ -20,9 +20,9 @@ from types import SimpleNamespace
 import pytest
 
 from django_resaas.saas.core.events import EventDispatcher
-from django_resaas.saas.models.branch_user_group import BranchUserGroup
+from django_resaas.organizations.models.branch_user_group import BranchUserGroup
 from django_resaas.saas.models.group import Group
-from django_resaas.saas.models.person import Person
+from django_resaas.useraccess.models.person import Person
 from hr.models.department import Department
 from hr.models.employee import Employee
 from hr.models.job_position import JobPosition

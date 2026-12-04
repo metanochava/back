@@ -13,7 +13,7 @@ import pytest
 from django.contrib.auth.models import Permission
 from django.utils import timezone
 
-from django_resaas.saas.models.person import Person
+from django_resaas.useraccess.models.person import Person
 
 from hr.models.application import Application
 from hr.models.application_status import ApplicationStatus
@@ -95,7 +95,7 @@ def _guest_client(tenant):
     from rest_framework.test import APIClient
 
     from django_resaas.saas.core.tenant.context import ResaasContextService
-    from django_resaas.saas.models.branch_user_group import BranchUserGroup
+    from django_resaas.organizations.models.branch_user_group import BranchUserGroup
     from django_resaas.saas.models.group import Group
 
     guest_group = Group.objects.get(name="Guest")

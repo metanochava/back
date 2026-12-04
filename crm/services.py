@@ -16,7 +16,7 @@ from rest_framework import status
 
 from django_resaas.saas.core.events import EventDispatcher
 from django_resaas.saas.core.exceptions import ConflictError, ResaasAPIException
-from django_resaas.saas.models.entity_user import EntityUser
+from django_resaas.organizations.models.entity_user import EntityUser
 
 from crm.models import Activity, Lead, Opportunity, Stage
 

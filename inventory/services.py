@@ -30,7 +30,7 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 from django_resaas.saas.models.app import App
-from django_resaas.saas.models.entity_app import EntityApp
+from django_resaas.organizations.models.entity_app import EntityApp
 
 from catalog import services as catalog_services
 from catalog.models import PriceList, PriceListItem
@@ -835,7 +835,7 @@ def commit_dispensation_movements(*, dispensation_id, warehouse_id, items, entit
     Tudo ou nada: se faltar stock nalguma linha, a transação inteira
     é revertida.
 
-    'farmacia' chama esta função — nunca cria StockMovement
+    'pharmacy' chama esta função — nunca cria StockMovement
     diretamente nem importa inventory.models.
     """
 
@@ -870,7 +870,7 @@ def commit_consumption_movements(*, document_type, document_id, items, entity_id
     """
     Internal consumption of goods by a service performed - the reagents of an
     exam, the linen of a hotel room, the ingredients of a dish. Generic: the
-    caller names its document (document_type, e.g. "saude.itempedidoexamemedico",
+    caller names its document (document_type, e.g. "health.itempedidoexamemedico",
     and its id); inventory never knows what it is.
 
     items: [{"product_id", "quantidade"}]. Services and unknown products of

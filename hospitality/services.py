@@ -40,7 +40,7 @@ def _catalog():
 
 
 def module_active(entity_id):
-    from django_resaas.saas.models.entity_app import EntityApp
+    from django_resaas.organizations.models.entity_app import EntityApp
 
     return EntityApp.objects.filter(entity_id=entity_id, app__name=MODULE, state="Active").exists()
 

@@ -10,7 +10,7 @@ import pytest
 from django.contrib.auth.models import Permission
 from django.core.exceptions import ValidationError
 
-from django_resaas.saas.models.person import Person
+from django_resaas.useraccess.models.person import Person
 from hr.models.department import Department
 from hr.models.employee import Employee
 from hr.models.job_grade import JobGrade

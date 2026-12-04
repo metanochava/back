@@ -11,10 +11,10 @@ These two tests just confirm the NameError itself is gone.
 """
 import pytest
 
-from django_resaas.saas.models.entity import Entity
-from django_resaas.saas.models.entity_type import EntityType
-from django_resaas.saas.models.branch import Branch
-from django_resaas.saas.models.person import Person
+from django_resaas.organizations.models.entity import Entity
+from django_resaas.organizations.models.entity_type import EntityType
+from django_resaas.organizations.models.branch import Branch
+from django_resaas.useraccess.models.person import Person
 from hr.models.attendance import Attendance
 from hr.models.employee import Employee
 from hr.services import attendance_service

@@ -14,7 +14,7 @@ from rest_framework.test import APIClient
 
 from catalog.models import Product, ProductCategory
 from django_resaas.saas.models.app import App
-from django_resaas.saas.models.entity_app import EntityApp
+from django_resaas.organizations.models.entity_app import EntityApp
 from hospitality.models import DiningArea, DiningTable, TableRequest
 from sales.models import Sale
 from testutils.tenant import bootstrap_tenant

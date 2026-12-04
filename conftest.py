@@ -20,7 +20,7 @@ def django_db_setup(django_db_setup, django_db_blocker):
     # same data as before.
     from django.apps import apps
     from django_resaas.saas.core.signals.permissions import create_model_permissions
-    from django_resaas.saas.models.entity_type import EntityType
+    from django_resaas.organizations.models.entity_type import EntityType
 
     with django_db_blocker.unblock():
         entity_type = EntityType.objects.create(name="Test session permissions", state="Active")

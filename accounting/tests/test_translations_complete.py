@@ -15,7 +15,7 @@ def _merged(code):
     import importlib
 
     merged = {}
-    for module in ("hr", "saude", "inventory", "sales", "purchases", "django_resaas.saas", "accounting"):
+    for module in ("hr", "health", "inventory", "sales", "purchases", "django_resaas.saas", "accounting"):
         try:
             merged.update(importlib.import_module(f"{module}.lang.{code}").key_value)
         except ModuleNotFoundError:

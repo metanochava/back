@@ -37,7 +37,7 @@ class Lead(BaseModel):
     source = models.CharField(max_length=20, choices=SOURCE_CHOICES, default="other")
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_NEW)
     owner = models.ForeignKey(
-        "django_resaas.User", on_delete=models.PROTECT, null=True, blank=True, related_name="crm_leads"
+        "useraccess.User", on_delete=models.PROTECT, null=True, blank=True, related_name="crm_leads"
     )
     disqualify_reason = models.TextField(null=True, blank=True)
     notes = models.TextField(null=True, blank=True)
