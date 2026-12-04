@@ -21,7 +21,7 @@ class CustomerContact(BaseModel):
     )
 
     person = models.ForeignKey(
-        "django_resaas.Person",
+        "useraccess.Person",
         on_delete=models.PROTECT,
         related_name="customer_contacts"
     )

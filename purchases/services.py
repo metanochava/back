@@ -204,9 +204,9 @@ def return_to_draft(*, order, user):
 def assert_no_pending_workflow(order):
     """With an approval workflow running for the order, it is approved by
     that workflow's decisions, not by the direct approve action."""
-    if not apps.is_installed("workflow"):
+    if not apps.is_installed("django_resaas.workflow"):
         return
-    from workflow.models import WorkflowInstance
+    from django_resaas.workflow.models import WorkflowInstance
 
     if WorkflowInstance.objects.filter(
         entity_id=order.entity_id, target_model__iexact="purchases.PurchaseOrder",

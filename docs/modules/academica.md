@@ -13,7 +13,7 @@ docs/progress/ensino-modular.md).
 - `/api/ensino/...` still answers for one release (`academica/compat.py`).
 
  Identity lives in
-`django_resaas.Person`, teachers in `hr.Employee`, and fees go through
+`useraccess.Person`, teachers in `hr.Employee`, and fees go through
 `catalog` / `sales` public services.
 
 ## Models

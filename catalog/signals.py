@@ -5,7 +5,7 @@ def create_catalog_groups(sender, **kwargs):
     if kwargs.get("app_config").name != "catalog":
         return
 
-    from django_resaas.saas.models.entity_type import EntityType
+    from django_resaas.organizations.models.entity_type import EntityType
 
     if not EntityType.objects.exists():
         return
@@ -20,7 +20,7 @@ def create_catalog_groups(sender, **kwargs):
 # active for an Entity, so is the catalog (the rule of migration 0001, kept
 # for the Entities activated later). settings.CATALOG_CONSUMER_MODULES
 # overrides it. No module is imported - only the App names.
-DEFAULT_CONSUMERS = ("inventory", "sales", "purchases", "farmacia")
+DEFAULT_CONSUMERS = ("inventory", "sales", "purchases", "pharmacy")
 
 
 def consumer_modules():

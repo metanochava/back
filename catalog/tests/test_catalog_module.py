@@ -55,11 +55,11 @@ class CatalogWithoutInventoryTests(TestCase):
 
     def test_the_module_must_be_active(self):
         # an Entity without catalog (nor any of its consumer modules)
-        inactive = bootstrap_tenant("catalog-inactive", modules=("saude",))
+        inactive = bootstrap_tenant("catalog-inactive", modules=("health",))
         self.assertEqual(inactive["client"].get(URL).status_code, 403)
 
     def test_its_consumer_modules_bring_the_catalog(self):
-        from django_resaas.saas.models.entity_app import EntityApp
+        from django_resaas.organizations.models.entity_app import EntityApp
 
         with_sales = bootstrap_tenant("catalog-consumer", modules=("sales",))
         self.assertTrue(EntityApp.objects.filter(entity=with_sales["entity"], app__name="catalog",

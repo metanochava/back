@@ -298,7 +298,7 @@ class StockIntegrationTests(TestCase):
         self.assertEqual(response.data["product_code"], "PAP-A4")
 
     def test_inventory_inactive_records_the_receipt_without_stock(self):
-        from django_resaas.saas.models.entity_app import EntityApp
+        from django_resaas.organizations.models.entity_app import EntityApp
         from inventory.models import StockMovement
 
         EntityApp.objects.filter(entity=self.tenant["entity"], app__name="inventory").update(state="Inactive")
@@ -357,7 +357,7 @@ class TenantAndPermissionTests(TestCase):
         from django.contrib.auth.models import Permission
 
         from django_resaas.saas.core.tenant.context import ResaasContextService
-        from django_resaas.saas.models.branch_user_group import BranchUserGroup
+        from django_resaas.organizations.models.branch_user_group import BranchUserGroup
         from django_resaas.saas.models.group import Group
 
         tenant = bootstrap_tenant("po-perm", modules=("purchases",))

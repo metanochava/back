@@ -15,16 +15,16 @@ from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from rest_framework.test import APIClient
 
-from django_resaas.saas.models.entity import Entity
-from django_resaas.saas.models.entity_type import EntityType
-from django_resaas.saas.models.branch import Branch
-from django_resaas.saas.models.entity_user import EntityUser
-from django_resaas.saas.models.branch_user import BranchUser
-from django_resaas.saas.models.branch_user_group import BranchUserGroup
+from django_resaas.organizations.models.entity import Entity
+from django_resaas.organizations.models.entity_type import EntityType
+from django_resaas.organizations.models.branch import Branch
+from django_resaas.organizations.models.entity_user import EntityUser
+from django_resaas.organizations.models.branch_user import BranchUser
+from django_resaas.organizations.models.branch_user_group import BranchUserGroup
 from django_resaas.saas.models.group import Group
 from django_resaas.saas.models.app import App
-from django_resaas.saas.models.entity_app import EntityApp
-from django_resaas.saas.models.user import User
+from django_resaas.organizations.models.entity_app import EntityApp
+from django_resaas.useraccess.models.user import User
 from django_resaas.saas.core.tenant.context import ResaasContextService
 
 

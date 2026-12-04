@@ -4,7 +4,7 @@ fails closed for accounting (propagate=False): a missing rule or a closed
 period is logged and the business operation still completes; the entry can
 then be posted by hand."""
 
-from django_resaas.saas.models.user import User
+from django_resaas.useraccess.models.user import User
 
 
 def _actor(payload):

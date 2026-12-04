@@ -23,7 +23,7 @@ DEPLOY_TOKEN=os.environ.get("DEPLOY_TOKEN")
 SECRET_KEY = os.environ.get("SECRET_KEY")
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-AUTH_USER_MODEL = 'django_resaas.User'
+AUTH_USER_MODEL = 'useraccess.User'
 def _env_flag(name, default="0"):
     # "1"/"0" (and true/false, yes/no, on/off); anything else is refused
     # instead of being guessed - a typo must never turn DEBUG on.
@@ -67,7 +67,7 @@ LABORATORIO = {
     "SUDO": os.environ.get("LAB_SUDO", "false"),
     # where students connect (ssh user@PUBLIC_HOST -p <port>)
     "PUBLIC_HOST": os.environ.get("LAB_PUBLIC_HOST", ""),
-    "BACKUP_DIR": os.environ.get("LAB_BACKUP_DIR", os.path.join(BASE_DIR, "backups", "laboratorio")),
+    "BACKUP_DIR": os.environ.get("LAB_BACKUP_DIR", os.path.join(BASE_DIR, "backups", "laboratory")),
     "DOCKER_TIMEOUT": int(os.environ.get("LAB_DOCKER_TIMEOUT", "120")),
 }
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
@@ -87,20 +87,29 @@ RESAAS_DEFAULT_MODULES = ["hr"]
 
 MY_APPS = [
     'django_resaas.saas',
-    'hr',  # HR module of this application (was django_resaas.hr)
-    'saude',
+    'django_resaas.notifications',
+    'django_resaas.documents',
+    'django_resaas.reports',
+    'django_resaas.organizations',
+    'django_resaas.useraccess',
+    'django_resaas.settings',
+    'django_resaas.menu',
+    'django_resaas.workflow',
+
     'catalog',    # goods, services, categories, variants, prices (horizontal)
     'inventory',
     'sales',
-    'django_resaas.notifications',
-    'farmacia',
+    'hr',  # HR module of this application (was django_resaas.hr)
+
+
+    'health',
+    'pharmacy',
     'purchases',
     'accounting',
     'crm',
-    'workflow',
-    'academica',  # the former 'ensino' (docs/progress/ensino-modular.md)
-    'pedagogica',  # ReSaaS Ensino: lessons, digital board, assignments (docs/progress/ensino-modular.md)
-    'laboratorio',  # ReSaaS Ensino: rooms, workstations, lab sessions, remote access (docs/progress/ensino-modular.md)
+    'academic',  # the former 'ensino' (docs/progress/ensino-modular.md)
+    'pedagogy',  # ReSaaS Ensino: lessons, digital board, assignments (docs/progress/ensino-modular.md)
+    'laboratory',  # ReSaaS Ensino: rooms, workstations, lab sessions, remote access (docs/progress/ensino-modular.md)
     'hospitality',  # bars and restaurants: tables, QR codes, customer requests
 ]
 
@@ -110,7 +119,7 @@ INSTALLED_APPS = MY_APPS + [
 
     'djmoney',
 
-    'django.contrib.admin',
+    'django_resaas.saas.admin_config.ResaasAdminConfig',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',

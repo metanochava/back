@@ -18,7 +18,7 @@ class Employee(BaseModel):
     # ==========================================
 
     person = models.ForeignKey(
-        'django_resaas.Person',
+        'useraccess.Person',
         on_delete=models.CASCADE,
         related_name='employees'
     )

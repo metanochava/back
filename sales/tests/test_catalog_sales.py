@@ -11,7 +11,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 
 from catalog.models import Product
-from django_resaas.saas.models.entity_app import EntityApp
+from django_resaas.organizations.models.entity_app import EntityApp
 from sales import services
 from sales.models import Sale, SaleItem
 from sales.tests.helpers import make_customer, make_sale

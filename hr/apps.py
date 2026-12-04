@@ -70,7 +70,7 @@ def create_hr_groups(sender, **kwargs):
     if kwargs.get("app_config").label != "hr":
         return
 
-    from django_resaas.saas.models.entity_type import EntityType
+    from django_resaas.organizations.models.entity_type import EntityType
 
     if not EntityType.objects.exists():
         return

@@ -14,7 +14,7 @@ import pytest
 from django.utils import timezone
 
 from django_resaas.saas.core.events import EventDispatcher
-from django_resaas.saas.models.person import Person
+from django_resaas.useraccess.models.person import Person
 from hr.models.employee import Employee
 from hr.models.course import Course
 from hr.models.training_session import TrainingSession

@@ -113,7 +113,7 @@ def schedule_interview(application, *, scheduled_at, actor=None, interviewer=Non
 
 
 def _find_or_create_person(candidate, *, actor=None):
-    from django_resaas.saas.models.person import Person
+    from django_resaas.useraccess.models.person import Person
 
     if candidate.email:
         existing = Person.objects.filter(email__iexact=candidate.email).first()

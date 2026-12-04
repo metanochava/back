@@ -13,7 +13,7 @@ def create_inventory_groups(sender, **kwargs):
     if kwargs.get("app_config").name != "inventory":
         return
 
-    from django_resaas.saas.models.entity_type import EntityType
+    from django_resaas.organizations.models.entity_type import EntityType
 
     if not EntityType.objects.exists():
         return

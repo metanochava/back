@@ -10,8 +10,8 @@ from datetime import date
 import pytest
 
 from django_resaas.saas.core.events import EventDispatcher
-from django_resaas.saas.models.branch import Branch
-from django_resaas.saas.models.person import Person
+from django_resaas.organizations.models.branch import Branch
+from django_resaas.useraccess.models.person import Person
 from hr.models.department import Department
 from hr.models.employee import Employee
 from hr.models.employment_status import EmploymentStatus

@@ -21,8 +21,8 @@ from django.db import transaction
 from django.db.models import Q
 
 from catalog.models import Product, ProductCategory
-from django_resaas.saas.models.branch import Branch
-from django_resaas.saas.models.entity import Entity
+from django_resaas.organizations.models.branch import Branch
+from django_resaas.organizations.models.entity import Entity
 
 CODE_PREFIX = "DEMO-BAR-"
 

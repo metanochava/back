@@ -6,7 +6,7 @@ from decimal import Decimal
 from django.test import TestCase
 from django.utils import timezone
 
-from django_resaas.saas.models.branch import Branch
+from django_resaas.organizations.models.branch import Branch
 from testutils.tenant import bootstrap_tenant
 
 from inventory import services

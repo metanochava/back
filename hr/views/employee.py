@@ -1,7 +1,7 @@
 # hr/views/employee.py
 
 import json
-from django_resaas.saas.core.services.person_registration_service import documents_with_files
+from django_resaas.useraccess.services.person_registration_service import documents_with_files
 
 from django.db import transaction
 from rest_framework.response import Response
@@ -11,9 +11,9 @@ from django_resaas.saas.core.base.views import BaseAPIView, registerView
 from django_resaas.saas.core.decorators.action import resaas_action
 from django_resaas.saas.core.base.permissions import isPermited
 from django_resaas.saas.core.utils.translate import Translate
-from django_resaas.saas.models.entity import Entity
+from django_resaas.organizations.models.entity import Entity
 
-from django_resaas.saas.models.branch import Branch
+from django_resaas.organizations.models.branch import Branch
 
 from hr.models.employee import Employee
 from hr.models.job_position import JobPosition

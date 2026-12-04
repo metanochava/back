@@ -14,7 +14,7 @@ from django.contrib.auth.models import Permission
 from django.test import TestCase
 
 from catalog.models import Product
-from django_resaas.saas.models.branch import Branch
+from django_resaas.organizations.models.branch import Branch
 from django_resaas.saas.models.group import Group
 from sales.models import Sale, SaleItem, Tax
 from testutils.tenant import bootstrap_tenant

@@ -8,9 +8,9 @@ from hr.models.employee import Employee
 from hr.models.job_position import JobPosition
 from hr.models.job_grade import JobGrade
 
-from django_resaas.saas.models.person import Person
+from django_resaas.useraccess.models.person import Person
 
-from django_resaas.saas.data.person.serializers.person import PersonSerializer
+from django_resaas.useraccess.serializers.person import PersonSerializer
 from hr.serializers.job_position import JobPositionSerializer
 from hr.serializers.job_grade import JobGradeSerializer
 

@@ -12,7 +12,7 @@ from datetime import date
 import pytest
 
 from django_resaas.saas.core.events import EventDispatcher
-from django_resaas.saas.models.person import Person
+from django_resaas.useraccess.models.person import Person
 from hr.models.employee import Employee
 from hr.models.salary_component import SalaryComponent
 from hr.models.employee_salary import EmployeeSalary

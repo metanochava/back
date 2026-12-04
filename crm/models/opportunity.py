@@ -27,7 +27,7 @@ class Opportunity(BaseModel):
     amount = models.DecimalField(max_digits=14, decimal_places=2, default=0)
     expected_close_date = models.DateField(null=True, blank=True)
     owner = models.ForeignKey(
-        "django_resaas.User", on_delete=models.PROTECT, null=True, blank=True, related_name="crm_opportunities"
+        "useraccess.User", on_delete=models.PROTECT, null=True, blank=True, related_name="crm_opportunities"
     )
 
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_OPEN)

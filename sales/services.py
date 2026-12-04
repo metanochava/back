@@ -118,7 +118,7 @@ def customer_for_person(*, entity_id, branch_id, person_id, user):
 
 
 def sales_module_active(entity_id):
-    from django_resaas.saas.models.entity_app import EntityApp
+    from django_resaas.organizations.models.entity_app import EntityApp
 
     return EntityApp.objects.filter(entity_id=entity_id, app__name="sales", state="Active").exists()
 
