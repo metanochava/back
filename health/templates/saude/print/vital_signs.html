@@ -107,14 +107,7 @@
 <div class="disclaimer">{{ labels.disclaimer }}</div>
 {% endif %}
 </div>
-<div class="footer">
-  <table class="footer-table">
-    <tr>
-      <td class="footer-left">{{ entity.name|clinic_name }}</td>
-      <td class="footer-right">{{ labels.title }}</td>
-    </tr>
-  </table>
-</div>
+{% include "django_resaas/header_footer/_footer.html" with org_name=entity.name|clinic_name footer_label=labels.title %}
 {% endblock %}
 {% block footer %}{% endblock %}
 {% block codes %}{% endblock %}
