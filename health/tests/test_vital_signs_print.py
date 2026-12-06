@@ -41,7 +41,7 @@ class VitalSignsPrintTests(TestCase):
         self.agenda = _appointment(self.tenant, self.patient, professional,
                                    "em_espera", checked_in_at=timezone.now() - timedelta(minutes=5))
         self.client = _client_with(self.tenant, NURSING)
-        response = self.client.post("/api/saude/dadovitals/", {"agenda": str(self.agenda.id), **FULL}, format="json")
+        response = self.client.post("/api/health/dadovitals/", {"agenda": str(self.agenda.id), **FULL}, format="json")
         self.assertEqual(response.status_code, 201, response.content)
         self.record = DadoVital.objects.get(id=response.json()["id"])
 
@@ -51,7 +51,7 @@ class VitalSignsPrintTests(TestCase):
         self.assertEqual(vitals["default_format"], "a6")
 
     def test_the_pdf_of_a_record(self):
-        response = self.client.get(f"/api/printing/health.vital_signs/{self.record.id}/pdf/", {"paper": "a6"})
+        response = self.client.get(f"/api/printing/saude.vital_signs/{self.record.id}/pdf/", {"paper": "a6"})
         self.assertEqual(response.status_code, 200, getattr(response, "content", b"")[:300])
         self.assertEqual(response["Content-Type"], "application/pdf")
 
@@ -85,5 +85,5 @@ class VitalSignsPrintTests(TestCase):
     def test_another_tenants_record_is_not_printed(self):
         other = _tenant("vitals-print-b")
         client = _client_with(other, NURSING)
-        response = client.get(f"/api/printing/health.vital_signs/{self.record.id}/pdf/")
+        response = client.get(f"/api/printing/saude.vital_signs/{self.record.id}/pdf/")
         self.assertEqual(response.status_code, 404)

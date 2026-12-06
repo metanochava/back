@@ -1126,4 +1126,6 @@ key_value = {
     'No exam requested.': 'No exam requested.',
     'No clinical information recorded.': 'No clinical information recorded.',
     'Medical Council no.': 'OrMM No.',
+    'Temperature site': 'Temperature site',
+    'Glycaemia moment': 'Glycaemia moment',
 }

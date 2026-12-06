@@ -2374,4 +2374,6 @@ key_value = {
     "Recorded by": "Registado por",
     "Internment": "Internamento",
     "Measurement": "Medição",
+    "Temperature site": "Local da temperatura",
+    "Glycaemia moment": "Momento da glicemia",
 }
