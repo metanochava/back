@@ -79,13 +79,27 @@ def _vital_signs_context(request, record, paper):
         "rows": rows,
         "calcs": calcs,
         "compact": compact,
+        "fonts": _sheet_sizes(paper),
         "per_line": per_line,
         "pairs": [rows[i:i + per_line] for i in range(0, len(rows), per_line)],
         "labels": {key: t(text) for key, text in {
             "title": "Vital signs", "patient": "Patient", "nid": "NID", "age": "Age", "years": "years",
             "date": "Date", "type": "Type", "recorded_by": "Recorded by", "measurement": "Measurement",
-            "value": "Value", "calculations": "Calculations", "notes": "Notes",
+            "value": "Value", "calculations": "Calculations",
         }.items()},
+    }
+
+
+def _sheet_sizes(paper):
+    # the A7 sizes are the base; an A6 sheet (105 mm wide, 1.42 x the A7's 74 mm)
+    # scales the text and the header images by the same proportion
+    factor = 105 / 74 if paper.get("width") == 105 and not paper.get("thermal") else 1.0
+    return {
+        "body": f"{5.5 * factor:.2f}pt",
+        "title": f"{8 * factor:.1f}px",
+        "cell": f"{56 * factor:.0f}px",
+        "img": f"{52 * factor:.0f}px",
+        "footer": f"{5 * factor:.2f}pt",
     }
 
 

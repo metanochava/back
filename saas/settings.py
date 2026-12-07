@@ -24,6 +24,10 @@ SECRET_KEY = os.environ.get("SECRET_KEY")
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 AUTH_USER_MODEL = 'useraccess.User'
+ADMIN_SITE_URL = "https://mytech.co.mz"
+
+
+
 def _env_flag(name, default="0"):
     # "1"/"0" (and true/false, yes/no, on/off); anything else is refused
     # instead of being guessed - a typo must never turn DEBUG on.

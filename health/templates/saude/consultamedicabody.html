@@ -10,8 +10,8 @@
     color: #075da3; border-bottom: 1px solid #cfe0f0; padding-bottom: 2px; margin-bottom: 4px;
   }
   .c-sub { font-size: 10px; color: #666; margin-bottom: 4px; }
-  .v-grid { width: 100%; border-collapse: separate; border-spacing: 3px; }
-  .v-tile { border: 1px solid #ddd; border-left: 3px solid #bbb; padding: 3px 4px; vertical-align: top; width: 16.6%; }
+  .v-grid { text-align: center; }
+  .v-tile { display: inline-block; border: 1px solid #ddd; border-left: 3px solid #bbb; border-radius: 3px; padding: 1px 4px; margin: 2px; font-size: 10px; white-space: nowrap; }
   .v-tile.normal { border-left-color: #21ba45; }
   .v-tile.attention { border-left-color: #f9a825; }
   .v-tile.warning { border-left-color: #ef6c00; }
@@ -47,31 +47,14 @@
     <div class="c-sub">
       {{ vitals.taken_at|long_date:"time" }}{% if vitals.recorded_by %} · {{ labels.recorded_by }} {{ vitals.recorded_by }}{% endif %}
     </div>
-    <table class="v-grid">
-      <tr>
+    <div class="v-grid">
       {% for m in vitals.measurements %}
-        <td class="v-tile {{ m.level }}">
-          <div class="v-label">{{ m.label }}</div>
-          <div>
-            <span class="v-value">{{ m.value }}</span> <span class="v-label">{{ m.unit }}</span>
-            {% if m.status %}<span class="v-status {{ m.level }}">{{ m.status }}</span>{% endif %}
-          </div>
-        </td>
-        {% if forloop.counter|divisibleby:6 and not forloop.last %}</tr><tr>{% endif %}
+        <span class="v-tile {{ m.level }}">{{ m.sigla }}: <span class="v-value">{{ m.value }}</span> <span class="v-label">{{ m.unit }}</span></span>
       {% endfor %}
-      </tr>
-    </table>
-    {% if vitals.calculations or vitals.alerts %}
-      <div class="v-summary">
-        {% for c in vitals.calculations %}
-          <span class="v-chip {{ c.level }}">{{ c.label }}: <b>{{ c.value }}</b> {{ c.unit }}{% if c.status %} ({{ c.status }}){% endif %}</span>
-        {% endfor %}
-        {% for a in vitals.alerts %}
-          <span class="v-alert {{ a.level }}">{{ a.field }}: {{ a.label }}</span>
-        {% endfor %}
-      </div>
-    {% endif %}
-    {% if vitals.notes %}<div class="v-notes">{{ labels.notes }}: {{ vitals.notes }}</div>{% endif %}
+      {% for c in vitals.calculations %}
+        <span class="v-tile {{ c.level }}">{{ c.sigla }}: <span class="v-value">{{ c.value }}</span> <span class="v-label">{{ c.unit }}</span></span>
+      {% endfor %}
+    </div>
     <div class="c-disclaimer">{{ labels.disclaimer }}</div>
   {% else %}
     <div class="c-sub">{{ labels.no_vitals }}</div>

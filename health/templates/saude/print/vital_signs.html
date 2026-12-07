@@ -7,14 +7,14 @@
   .header { border-bottom: 1px solid #ddd; margin-bottom: 0; padding-bottom: 0; }
   .header-table { width: 100%; border-collapse: collapse; }
   .header-table td { vertical-align: middle; }
-  .logo { width: 30px; }
-  .logo img { width: 20px; height: 20px; object-fit: contain; }
+  .logo { width: {{ fonts.cell }}; }
+  .logo img { width: {{ fonts.img }}; height: {{ fonts.img }}; object-fit: contain; }
   .title { text-align: center; }
-  .title h1 { margin: 0; color: #0f766e; font-size: 8px; letter-spacing: .03em; line-height: 1; }
+  .title h1 { margin: 0; color: #000; font-size: {{ fonts.title }}; letter-spacing: .03em; line-height: 1; }
   .title .subtitle { color: #777; font-size: 7px; margin-top: 2px; }
   /* the standard footer of the saude PDFs (as in the prescription), in the page flow */
-  .footer { border-top: 1px solid #ddd; font-size: 5pt; line-height: 1.1; color: #777; padding-top: 0; margin-top: 0; }
-  .footer * { font-size: 5pt; }
+  .footer { border-top: 1px solid #ddd; font-size: {{ fonts.footer }}; line-height: 1.1; color: #777; padding-top: 0; margin-top: 0; }
+  .footer * { font-size: {{ fonts.footer }}; }
   .footer-table { width: 100%; border-collapse: collapse; }
   .footer-table td { width: 50%; vertical-align: middle; }
   .footer-left { text-align: left; }
@@ -25,22 +25,31 @@
   {% if paper.short_side > 74 %}
   body.sheet { font-size: 7pt; }
   {% endif %}
-  .qr { width: 30px; text-align: right; }
-  .qr img { width: 26px; height: 26px; object-fit: contain; }
+  /* thermal roll: the QR sits centred, just before the footer */
+  .thermal-qr { text-align: center; margin: 2mm 0; }
+  .thermal-qr img { width: 25mm; height: 25mm; }
+  /* the QR must stay scannable: about 17 mm square */
+  .qr { width: {{ fonts.cell }}; text-align: right; }
+  .qr img { width: {{ fonts.img }}; height: {{ fonts.img }}; object-fit: contain; }
   .flag { font-weight: bold; }
   /* the value's colour follows how severe the result is */
   .lvl-attention { color: #b45309; }
   .lvl-warning { color: #c2410c; }
   .lvl-critical { color: #b91c1c; }
   /* smaller type on the slip: the parameters and the header */
-  body.sheet, .sheet { font-size: 5.5pt; }
-  .meta { line-height: 1.1; font-size: 5.5pt; }
-  .param, .section-title { font-size: 5.5pt; }
+  body.sheet, .sheet { font-size: {{ fonts.body }}; }
+  .meta { line-height: 1.1; font-size: {{ fonts.body }}; }
+  .param, .section-title { font-size: {{ fonts.body }}; }
   .rule { margin: 0.2mm 0; }
   .params { margin-top: 0; }
   /* "Label: value" parameters, two per line on the slip */
   .params { line-height: 1.2; }
-  .param { display: inline-block; width: {% if compact %}{% if per_line == 3 %}33%{% else %}50%{% endif %}{% else %}100%{% endif %}; padding: 0.3mm 0.8mm; border-bottom: 0.2pt solid #ccc; vertical-align: top; }
+  .param { display: inline-block; width: {% if compact %}{% if per_line == 3 %}33%{% else %}50%{% endif %}{% else %}100%{% endif %}; padding: {% if paper.thermal %}0.3mm 0.8mm{% else %}0.2mm 0.6mm{% endif %}; border-bottom: 0.2pt solid #ccc; vertical-align: top; }
+  /* narrower page margins and cell padding on the sheets; the thermal rolls keep their own */
+  {% if not paper.thermal %}
+  @page { margin: 2mm; }
+  td { padding: 0.2mm 0; }
+  {% endif %}
   .param .label { color: #444; }
   /* measured values are bold; calculated parameters are plain */
   .param .value { font-weight: bold; }
@@ -55,7 +64,7 @@
   .foot { display: none; }
 {% endblock %}
 {% block content %}
-{% include "django_resaas/header_footer/_header.html" with org_name=entity.name|clinic_name header_title=labels.title %}
+{% if not paper.thermal %}{% include "django_resaas/header_footer/_header.html" with org_name=entity.name|clinic_name header_title=labels.title %}{% endif %}
 <div class="meta"><span><b>{{ patient }}</b> · {{ labels.nid }} {{ nid }}{% if age is not None %} · {{ age }} {{ labels.years }}{% endif %}</span></div>
 <div class="meta"><span>{{ record.created_at|date:"Y-m-d H:i" }}{% if professional %} · {{ labels.recorded_by }}: {{ professional }}{% endif %}</span></div>
 <div class="rule"></div>
@@ -72,6 +81,9 @@
 </div>
 {% endif %}
 
+{% if paper.thermal and qr_b64 %}
+<div class="thermal-qr"><img src="data:image/png;base64,{{ qr_b64 }}"></div>
+{% endif %}
 {% include "django_resaas/header_footer/_footer.html" with org_name=entity.name|clinic_name footer_label=labels.title %}
 {% endblock %}
 {% block footer %}{% endblock %}

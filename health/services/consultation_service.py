@@ -99,6 +99,7 @@ def patient_header_labels(request):
 
 def pdf_context(request, consulta):
     from django_resaas.saas.core.utils.translate import Translate
+    from health.documents import CALC_SIGLAS, VITAL_SIGLAS
     from health.services import vital_signs_service as vs
 
     t = lambda text: Translate.tdc(request, text) if text else ""  # noqa: E731
@@ -108,32 +109,27 @@ def pdf_context(request, consulta):
     if record:
         values = {field: getattr(record, field) for field in vs.LABELS}
         values["glicemia_momento"] = record.glicemia_momento
+        # results only: the sigla, the value and its level colour (no status text, alerts or notes)
         measurements = []
         for field, label in vs.LABELS.items():
             value = values[field]
             if value is None:
                 continue
-            status = vs.status_of(field, values)
             measurements.append({
-                "label": t(label),
+                "sigla": VITAL_SIGLAS.get(field, t(label)),
                 "value": _plain(value),
                 "unit": "/10" if field == "dor" else vs.UNITS.get(field, ""),
-                "level": status["level"],
-                "status": t(status["label"]),
+                "level": vs.status_of(field, values)["level"],
             })
-        calcs = vs.calculations(values)
         vitals = {
             "taken_at": record.created_at,
             "recorded_by": record.employee.person.full_name if record.employee_id else "",
             "measurements": measurements,
             "calculations": [
-                {"label": t(c["label"]), "value": c["value"], "unit": c["unit"],
-                 "level": (c["status"] or {}).get("level", "none"), "status": t((c["status"] or {}).get("label"))}
-                for c in calcs if c["value"] is not None
+                {"sigla": CALC_SIGLAS.get(c["key"], t(c["label"])), "value": c["value"], "unit": c["unit"],
+                 "level": (c["status"] or {}).get("level", "none")}
+                for c in vs.calculations(values) if c["value"] is not None
             ],
-            "alerts": [{"field": t(a["field"]), "label": t(a["label"]), "level": a["level"]}
-                       for a in vs.alerts(values, calcs)],
-            "notes": record.observacao or "",
         }
 
     appointment = getattr(consulta, "agenda", None)
@@ -148,7 +144,7 @@ def pdf_context(request, consulta):
             "name": "Patient name", "nid": "Patient NID", "contact": "Contact",
             "professional": "Professional", "appointment": "Appointment",
             "latest_vitals": "Latest vital signs", "recorded_by": "Recorded by",
-            "calculations": "Calculations", "alerts": "Alerts", "notes": "Notes",
+            "calculations": "Calculations",
             "no_vitals": "No vital signs recorded for this patient.",
             "dc": "Chief complaint, history of present illness and physical examination",
             "diagnostico": "Diagnosis", "conduta": "Plan",

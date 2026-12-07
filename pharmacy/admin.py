@@ -6,8 +6,7 @@ from pharmacy.models.filafarmacia import FilaFarmacia
 from pharmacy.models.dispensa import Dispensa
 from pharmacy.models.itemdispensa import ItemDispensa
 
-admin.site.site_title = 'Farmacia'
-admin.site.index_title = 'Farmacia'
+
 
 
 @admin.register(FilaFarmacia)
