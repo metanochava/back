@@ -13,12 +13,13 @@ from django.utils import timezone
 
 from django_resaas.useraccess.models.person import Person
 from health.models.agenda import Agenda
+from health.models.consulta import Consulta
 from health.tests.test_operational_dashboards import (
     RECEPTION, _appointment, _client_with, _employee, _patient,
 )
 from testutils.tenant import bootstrap_tenant
 
-URL = "/api/saude/agendas/"
+URL = "/api/health/agendas/"
 FRONT_DESK = RECEPTION + ["check_in_agenda", "check_out_agenda"]
 
 
@@ -77,10 +78,17 @@ class ReceptionCheckInOutTests(TestCase):
             self.assertIsNotNone(agenda.completed_at)
 
     def test_check_out_of_a_scheduled_or_cancelled_visit_is_409(self):
-        for estado in ("marcada", "cancelada", "concluida"):
+        for estado in ("marcada", "cancelada"):
             agenda = _appointment(self.tenant, self.patient, self.doctor, estado)
 
             self.assertEqual(self._post(agenda, "check_out").status_code, 409, estado)
+
+    def test_a_saved_consultation_is_checked_out_once(self):
+        # concluida -> completed on the first check-out; a second one is refused
+        agenda = _appointment(self.tenant, self.patient, self.doctor, "concluida")
+
+        self.assertIn(self._post(agenda, "check_out").status_code, (200, 202))
+        self.assertEqual(self._post(agenda, "check_out").status_code, 409)
 
     def test_each_action_needs_its_permission(self):
         agenda = _appointment(self.tenant, self.patient, self.doctor, "marcada")
@@ -109,8 +117,32 @@ class ReceptionCheckInOutTests(TestCase):
         rows = client.get("/api/django_resaas/dashboard/saude_reception/widget/reception_queue/").json()["data"]["rows"]
 
         self.assertEqual(actions["check_in"]["when"], {"field": "estado", "in": ["marcada", "confirmada"]})
-        self.assertEqual(actions["check_out"]["request"]["endpoint"], "saude/agendas/{id}/check_out/")
+        self.assertEqual(actions["check_out"]["request"]["endpoint"], "health/agendas/{id}/check_out/")
         self.assertEqual(rows[0]["estado"], "marcada")
+
+    def test_a_completed_consultation_links_to_its_documents(self):
+        # the documents action opens the reception page of the row's consultation
+        consulta = Consulta.objects.create(
+            paciente=self.patient, employee=self.doctor, entity=self.tenant["entity"],
+            branch=self.tenant["branch"], created_by=self.tenant["user"], updated_by=self.tenant["user"],
+            state="Active",
+        )
+        _appointment(self.tenant, self.patient, self.doctor, "concluida", consulta=consulta)
+        _appointment(self.tenant, self.patient, self.doctor, "marcada", hora="10:00:00")
+        client = _client_with(self.tenant, RECEPTION)
+
+        widget = next(
+            w for w in client.get("/api/django_resaas/dashboard/saude_reception/").json()["dashboard"]["widgets"]
+            if w["name"] == "reception_queue"
+        )
+        rows = client.get("/api/django_resaas/dashboard/saude_reception/widget/reception_queue/").json()["data"]["rows"]
+        by_state = {row["estado"]: row for row in rows}
+        action = next(a for a in widget["row_actions"] if a["name"] == "consulta_documents")
+
+        self.assertEqual(action["when"], {"field": "estado", "in": ["concluida"]})
+        self.assertEqual(action["route"], {"name": "reception_consulta_documents", "params": {"id": "{consulta_id}"}})
+        self.assertEqual(by_state["concluida"]["consulta_id"], str(consulta.id))
+        self.assertIsNone(by_state["marcada"]["consulta_id"])
 
     # -- revert a step done by mistake --------------------------------
 
@@ -191,7 +223,7 @@ class ReceptionCheckInOutTests(TestCase):
 
         self.assertEqual(actions["undo_check_in"]["when"], {"field": "estado", "in": ["em_espera"]})
         self.assertEqual(actions["undo_check_out"]["when"], {"field": "estado", "in": ["concluida"]})
-        self.assertEqual(actions["undo_check_out"]["request"]["endpoint"], "saude/agendas/{id}/undo_check_out/")
+        self.assertEqual(actions["undo_check_out"]["request"]["endpoint"], "health/agendas/{id}/undo_check_out/")
 
     def test_the_queue_links_to_the_patient_list_and_its_dialog(self):
         """One click: list_paciente; double click: the same list in a dialog
@@ -225,7 +257,10 @@ class ReceptionCheckInOutTests(TestCase):
             if w["name"] == "reception_queue"
         )
 
-        self.assertEqual([a["name"] for a in widget["row_actions"]], ["view_patient"])
+        # the step buttons are hidden; the read-only row actions (patient, documents) stay
+        names = [a["name"] for a in widget["row_actions"]]
+        self.assertEqual(set(names) & {"check_in", "check_out", "undo_check_in", "undo_check_out"}, set())
+        self.assertIn("view_patient", names)
 
 
 class BookNowTests(TestCase):

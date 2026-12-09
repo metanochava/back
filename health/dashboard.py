@@ -315,7 +315,7 @@ _OPEN_PATIENT = {
 _CHECK_IN = {
     "name": "check_in",
     "type": "request",
-    "request": {"method": "POST", "endpoint": "saude/agendas/{id}/check_in/"},
+    "request": {"method": "POST", "endpoint": "health/agendas/{id}/check_in/"},
     "when": {"field": "estado", "in": ["marcada", "confirmada"]},
     "icon": "login",
     "color": "positive",
@@ -327,8 +327,10 @@ _CHECK_IN = {
 _CHECK_OUT = {
     "name": "check_out",
     "type": "request",
-    "request": {"method": "POST", "endpoint": "saude/agendas/{id}/check_out/"},
-    "when": {"field": "estado", "in": ["em_espera", "em_atendimento", "concluida"]},
+    "request": {"method": "POST", "endpoint": "health/agendas/{id}/check_out/"},
+    # a saved consultation (concluida) is checked out from the reception queue only:
+    # `when` cannot test checked_out_at, so the dashboard offers it while waiting / in attendance
+    "when": {"field": "estado", "in": ["em_espera", "em_atendimento"]},
     "icon": "logout",
     "color": "primary",
     "tooltip": "Check out (patient leaves)",
@@ -342,7 +344,7 @@ _CHECK_OUT = {
 _UNDO_CHECK_IN = {
     "name": "undo_check_in",
     "type": "request",
-    "request": {"method": "POST", "endpoint": "saude/agendas/{id}/undo_check_in/"},
+    "request": {"method": "POST", "endpoint": "health/agendas/{id}/undo_check_in/"},
     "when": {"field": "estado", "in": ["em_espera"]},
     "icon": "undo",
     "color": "warning",
@@ -355,7 +357,7 @@ _UNDO_CHECK_IN = {
 _UNDO_CHECK_OUT = {
     "name": "undo_check_out",
     "type": "request",
-    "request": {"method": "POST", "endpoint": "saude/agendas/{id}/undo_check_out/"},
+    "request": {"method": "POST", "endpoint": "health/agendas/{id}/undo_check_out/"},
     "when": {"field": "estado", "in": ["concluida"]},
     "icon": "undo",
     "color": "warning",
@@ -375,6 +377,19 @@ _BILLING_STATUS = {
     "icon": "receipt_long",
     "tooltip": "Open the charged sale",
     "permissions": ["view_sale"],
+}
+
+# A completed appointment (concluida) with its consultation: opens the reception
+# page listing the documents made for that consultation (quasar_resaas route
+# reception_consulta_documents). Row "consulta_id" from the queue provider.
+_CONSULTA_DOCUMENTS = {
+    "name": "consulta_documents",
+    "type": "route",
+    "route": {"name": "reception_consulta_documents", "params": {"id": "{consulta_id}"}},
+    "when": {"field": "estado", "in": ["concluida"]},
+    "icon": "folder_open",
+    "tooltip": "Consultation documents",
+    "permissions": ["view_agenda"],
 }
 
 _RECORD_VITALS = {
@@ -463,7 +478,7 @@ DASHBOARDS = [
                   "timer", ["view_agenda"], 40, "From check-in to the start of the consultation, today."),
             _queue("reception_queue", "Reception Queue", "saude.reception.queue", ["view_agenda"], 50,
                    "Today's appointments in scheduled order: check the patient in on arrival and out on leaving.",
-                   row_actions=[_CHECK_IN, _CHECK_OUT, _UNDO_CHECK_IN, _UNDO_CHECK_OUT, _BILLING_STATUS],
+                   row_actions=[_CHECK_IN, _CHECK_OUT, _UNDO_CHECK_IN, _UNDO_CHECK_OUT, _BILLING_STATUS, _CONSULTA_DOCUMENTS],
                    cols=_QUEUE_BESIDE_CALENDAR_COLS,
                    actions=[{
                        "name": "add_patient",

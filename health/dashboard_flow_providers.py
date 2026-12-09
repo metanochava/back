@@ -122,6 +122,8 @@ class FlowProvider(BaseDashboardProvider):
                 "status": ESTADO_LABELS.get(a.estado, a.estado),
                 # machine value (not a column): decides which row actions apply
                 "estado": a.estado,
+                # machine value (not a column): the consultation's documents action
+                "consulta_id": str(a.consulta_id) if a.consulta_id else None,
             }
             if vitals:
                 row["vital_signs"] = "Recorded" if _has_vitals(a) else "Pending"

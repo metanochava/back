@@ -295,6 +295,8 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',},
     {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',},
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',},
+    # strong password: 12+ characters, upper, lower, digit and symbol (see django_resaas)
+    {'NAME': 'django_resaas.saas.core.validators.password.StrongPasswordValidator',},
 ]
 
 # --------------------------

@@ -97,6 +97,8 @@ class Agenda(BaseModel):
     checked_in_at = models.DateTimeField(null=True, blank=True, editable=False)
     service_started_at = models.DateTimeField(null=True, blank=True, editable=False)
     completed_at = models.DateTimeField(null=True, blank=True, editable=False)
+    # the patient left (reception check-out): set once, the patient leaves the queue
+    checked_out_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
         verbose_name = "Agenda"

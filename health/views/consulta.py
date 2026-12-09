@@ -40,11 +40,16 @@ class ConsultaAPIView(PatientFilterMixin, DocumentEditWindowMixin, BaseAPIView):
         super().perform_create(serializer)
         # the consultation of today's appointment with this doctor
         prescription_service.link_to_todays_appointment(serializer.instance)
+        self._complete_appointment(serializer.instance)
 
-    # saving the consultation does not change its appointment's state: the
-    # reception checks the patient out (agenda check_out) when they leave
+    # saving the consultation completes its appointment (concluida); billing stays
+    # with the reception's check-out (agenda check_out), which charges it once
     def perform_update(self, serializer):
         super().perform_update(serializer)
+        self._complete_appointment(serializer.instance)
+
+    def _complete_appointment(self, consulta):
+        consultation_service.check_out_linked_appointment(self.request, consulta, charge=False)
 
     # What the consultation form shows: the professional signing it and the
     # patient (tenant scoped). Read only; needs add_consulta.

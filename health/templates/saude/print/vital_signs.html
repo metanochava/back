@@ -44,7 +44,7 @@
   .params { margin-top: 0; }
   /* "Label: value" parameters, two per line on the slip */
   .params { line-height: 1.2; }
-  .param { display: inline-block; width: {% if compact %}{% if per_line == 3 %}33%{% else %}50%{% endif %}{% else %}100%{% endif %}; padding: {% if paper.thermal %}0.3mm 0.8mm{% else %}0.2mm 0.6mm{% endif %}; border-bottom: 0.2pt solid #ccc; vertical-align: top; }
+  .param { display: inline-block; width: {% if compact %}{% if per_line == 3 %}33%{% else %}50%{% endif %}{% else %}100%{% endif %}; padding: {% if paper.thermal %}0.3mm 0.8mm{% else %}1.26mm 1.66mm{% endif %}; border-bottom: 0.2pt solid #ccc; vertical-align: top; }
   /* narrower page margins and cell padding on the sheets; the thermal rolls keep their own */
   {% if not paper.thermal %}
   @page { margin: 2mm; }
