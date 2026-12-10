@@ -97,9 +97,27 @@ def check_in(agenda, now=None):
 
 
 def check_out(agenda, now=None):
-    """The patient leaves: waiting / in progress -> completed (completed_at)."""
-    return _move(agenda, COMPLETED, CHECK_OUT_FROM,
-                 "This appointment cannot be checked out in its current state.", "invalid_appointment_state", now)
+    """The patient leaves: waiting / in progress / saved consultation -> completed
+    (completed_at), and checked_out_at once. A second check-out is refused: the
+    billing of the visit is charged by this step only."""
+    from django_resaas.saas.core.exceptions import ConflictError
+
+    if agenda.checked_out_at:
+        raise ConflictError("This patient has already been checked out.", code="already_checked_out")
+    agenda = _move(agenda, COMPLETED, CHECK_OUT_FROM,
+                   "This appointment cannot be checked out in its current state.", "invalid_appointment_state", now)
+    agenda.checked_out_at = now or timezone.now()
+    agenda.save(update_fields=["checked_out_at", "updated_at"])
+    return agenda
+
+
+def start_service(agenda, now=None):
+    """The doctor starts the attendance of a checked-in patient: waiting ->
+    in progress (service_started_at). Already in progress: unchanged."""
+    if agenda.estado == IN_PROGRESS:
+        return agenda
+    return _move(agenda, IN_PROGRESS, (WAITING,),
+                 "This appointment cannot be started in its current state.", "invalid_appointment_state", now)
 
 
 # ------------------------------------------------------------------

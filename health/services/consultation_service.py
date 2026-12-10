@@ -99,6 +99,7 @@ def patient_header_labels(request):
 
 def pdf_context(request, consulta):
     from django_resaas.saas.core.utils.translate import Translate
+    from health.documents import CALC_SIGLAS, VITAL_SIGLAS
     from health.services import vital_signs_service as vs
 
     t = lambda text: Translate.tdc(request, text) if text else ""  # noqa: E731
@@ -108,32 +109,27 @@ def pdf_context(request, consulta):
     if record:
         values = {field: getattr(record, field) for field in vs.LABELS}
         values["glicemia_momento"] = record.glicemia_momento
+        # results only: the sigla, the value and its level colour (no status text, alerts or notes)
         measurements = []
         for field, label in vs.LABELS.items():
             value = values[field]
             if value is None:
                 continue
-            status = vs.status_of(field, values)
             measurements.append({
-                "label": t(label),
+                "sigla": VITAL_SIGLAS.get(field, t(label)),
                 "value": _plain(value),
                 "unit": "/10" if field == "dor" else vs.UNITS.get(field, ""),
-                "level": status["level"],
-                "status": t(status["label"]),
+                "level": vs.status_of(field, values)["level"],
             })
-        calcs = vs.calculations(values)
         vitals = {
             "taken_at": record.created_at,
             "recorded_by": record.employee.person.full_name if record.employee_id else "",
             "measurements": measurements,
             "calculations": [
-                {"label": t(c["label"]), "value": c["value"], "unit": c["unit"],
-                 "level": (c["status"] or {}).get("level", "none"), "status": t((c["status"] or {}).get("label"))}
-                for c in calcs if c["value"] is not None
+                {"sigla": CALC_SIGLAS.get(c["key"], t(c["label"])), "value": c["value"], "unit": c["unit"],
+                 "level": (c["status"] or {}).get("level", "none")}
+                for c in vs.calculations(values) if c["value"] is not None
             ],
-            "alerts": [{"field": t(a["field"]), "label": t(a["label"]), "level": a["level"]}
-                       for a in vs.alerts(values, calcs)],
-            "notes": record.observacao or "",
         }
 
     appointment = getattr(consulta, "agenda", None)
@@ -148,7 +144,7 @@ def pdf_context(request, consulta):
             "name": "Patient name", "nid": "Patient NID", "contact": "Contact",
             "professional": "Professional", "appointment": "Appointment",
             "latest_vitals": "Latest vital signs", "recorded_by": "Recorded by",
-            "calculations": "Calculations", "alerts": "Alerts", "notes": "Notes",
+            "calculations": "Calculations",
             "no_vitals": "No vital signs recorded for this patient.",
             "dc": "Chief complaint, history of present illness and physical examination",
             "diagnostico": "Diagnosis", "conduta": "Plan",
@@ -208,6 +204,23 @@ def resolve_for_document(request, paciente_id, consulta_id=None, create_missing=
     return patient, professional, consulta
 
 
+def single_open_appointment_today(request, patient, professional, linked=False):
+    """The patient's only open appointment today with this doctor (not
+    cancelled, not no-show, not completed), locked for update. `linked=False`
+    (creating a consultation) also needs it without a consultation yet;
+    `linked=True` (starting the attendance) accepts one already linked.
+    None when there is none or several: nothing is guessed. Call inside a
+    transaction."""
+    query = Agenda.objects.select_for_update().filter(
+        paciente=patient, medico=professional, data=timezone.localdate(),
+        entity_id=request.entity_id, branch_id=request.branch_id,
+    ).exclude(estado__in=("cancelada", "faltou", "concluida"))
+    if not linked:
+        query = query.filter(consulta__isnull=True)
+    open_appointments = list(query[:2])
+    return open_appointments[0] if len(open_appointments) == 1 else None
+
+
 def start_from_appointment(request, patient, professional):
     """Create today's consultation for the patient's single open appointment
     with this doctor (Agenda not cancelled, not no-show, without a
@@ -219,18 +232,12 @@ def start_from_appointment(request, patient, professional):
     Several open appointments today are ambiguous -> None (no guess).
     Returns None when there is nothing to start from."""
     with transaction.atomic():
-        open_appointments = list(
-            Agenda.objects.select_for_update().filter(
-                paciente=patient, medico=professional, data=timezone.localdate(),
-                entity_id=request.entity_id, branch_id=request.branch_id, consulta__isnull=True,
-            ).exclude(estado__in=("cancelada", "faltou"))[:2]
-        )
-        if len(open_appointments) != 1:
+        appointment = single_open_appointment_today(request, patient, professional)
+        if appointment is None:
             return todays_consultation(request, patient, professional)
 
         consulta = _new_consulta(request, patient, professional)
 
-        appointment = open_appointments[0]
         appointment.consulta = consulta
         appointment.save(update_fields=["consulta", "updated_at"])
     return consulta
@@ -281,21 +288,26 @@ def _new_consulta(request, patient, professional):
     return consulta
 
 
-def check_out_linked_appointment(request, consulta):
+def check_out_linked_appointment(request, consulta, charge=True):
     """Saving a consultation marks its appointment completed (concluida). Open
     states (scheduled, confirmed, waiting, in progress) move to completed;
     cancelled, no-show and already completed appointments are left as they are.
-    Billing is charged only when the patient had checked in (waiting or in
-    progress), once. Returns the appointment when it was completed, else None."""
+    `charge=True` also charges the billing (once) when the patient had checked
+    in; the consultation views pass charge=False: the reception's check-out
+    charges it. Returns the appointment when it was completed, else None."""
     with transaction.atomic():
         agenda = Agenda.objects.select_for_update().filter(consulta=consulta).first()
+        if agenda is None:
+            # a consultation saved again (or a second one) is not linked to the appointment:
+            # the patient's only open appointment today with this doctor is the one it closes
+            agenda = single_open_appointment_today(request, consulta.paciente, consulta.employee, linked=True)
         if agenda is None or agenda.estado not in appointment_flow.OPEN_STATES:
             return None
         previous = agenda.estado
         agenda.estado = appointment_flow.COMPLETED
         fields = ["estado", "updated_at"] + appointment_flow.stamp_transition(agenda, previous)
         agenda.save(update_fields=fields)
-        if previous in appointment_flow.CHECK_OUT_FROM:
+        if charge and previous in appointment_flow.CHECK_OUT_FROM:
             clinical_billing_service.charge_consultation(agenda, request.user)
         return agenda
 

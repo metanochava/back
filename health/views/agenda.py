@@ -14,7 +14,8 @@ from django_resaas.saas.core.base.views import BaseAPIView, registerView
 from hr.models.employee import Employee
 
 from health.models.agenda import Agenda
-from health.services import appointment_flow, booking_service, clinical_billing_service
+from health.services import appointment_flow, booking_service, clinical_billing_service, consultation_service
+from health.services.exam_request_service import require_professional, resolve_patient
 from health.serializers.agenda import AgendaSerializer
 
 DEFAULT_DURATION = timedelta(minutes=30)
@@ -251,6 +252,23 @@ class AgendaAPIView(BaseAPIView):
     def check_in(self, request, *args, **kwargs):
         agenda = appointment_flow.check_in(self._locked())
         return Response(self.get_serializer(agenda).data)
+
+    # The doctor starts the attendance from the patient header: the patient's single
+    # open appointment today moves to em_atendimento when it is waiting (checked in).
+    # Anything else changes nothing and is not an error (the header just opens the
+    # consultation). Same permission as the check-in.
+    @resaas_action(detail=False, methods=["post"], label="Start service", icon="play_arrow",
+                   permission="check_in_agenda", visible=False)
+    @transaction.atomic
+    def start_service(self, request, *args, **kwargs):
+        patient = resolve_patient(request, request.data.get("paciente"))
+        professional = require_professional(request)
+        agenda = consultation_service.single_open_appointment_today(
+            request, patient, professional, linked=True)
+        if agenda is None or agenda.estado != appointment_flow.WAITING:
+            return Response({"started": False})
+        agenda = appointment_flow.start_service(agenda)
+        return Response({"started": True, **self.get_serializer(agenda).data})
 
     @resaas_action(detail=True, methods=["post"], label="Check out", icon="logout")
     @transaction.atomic

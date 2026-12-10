@@ -12,6 +12,12 @@ class ReceitaMedicaSerializer(BaseSerializer):
         fields = "__all__"
     
 
+    # the prescription's patient is its consultation's (read only: the edit page's
+    # header shows it from the prescription itself)
+    paciente = serializers.SerializerMethodField()
+    def get_paciente(self, obj):
+        return str(obj.consulta.paciente_id) if obj.consulta_id else None
+
     # =========================
     # 👤 EMPLOYEE + PROFILE
     # =========================

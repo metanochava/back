@@ -20,7 +20,7 @@ from health.tests.test_operational_dashboards import (
 )
 from testutils.tenant import bootstrap_tenant
 
-URL = "/api/saude/dadovitals/"
+URL = "/api/health/dadovitals/"
 
 
 class VitalSignsDialogTests(TestCase):
@@ -357,7 +357,8 @@ class VitalSignsEditLastRecordTests(TestCase):
         self.assertEqual(response.json()["error"]["code"], "not_document_author")
 
     def test_after_the_edit_window_it_is_not_editable(self):
-        DadoVital.objects.filter(id=self.record.id).update(created_at=timezone.now() - timedelta(hours=25))
+        # DadoVital declares its own EDIT_WINDOW (7 days): past it, the record is closed
+        DadoVital.objects.filter(id=self.record.id).update(created_at=timezone.now() - timedelta(days=8))
 
         self.assertFalse(self._previous()["editable"])
         response = self.client.patch(f"{URL}{self.record.id}/", {"peso": "72"}, format="json")

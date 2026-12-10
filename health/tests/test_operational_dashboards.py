@@ -189,7 +189,7 @@ class AgendaFlowTimestampsTests(TestCase):
         self.tenant = bootstrap_tenant("flow-api", modules=("health", "hr"))
         doctor = _employee(self.tenant, Person.objects.create(name="Doc", surname="Api"))
         self.agenda = _appointment(self.tenant, _patient(self.tenant, "Api"), doctor)
-        self.url = f"/api/saude/agendas/{self.agenda.id}/"
+        self.url = f"/api/health/agendas/{self.agenda.id}/"
 
     def test_check_in_and_start_are_stamped_by_the_server(self):
         client = self.tenant["client"]
@@ -216,7 +216,7 @@ class AgendaFlowTimestampsTests(TestCase):
     def test_a_walk_in_created_as_waiting_is_checked_in(self):
         # creating it already checked in needs check_in_agenda besides add_agenda
         client = _client_with(self.tenant, ["add_agenda", "check_in_agenda"])
-        response = client.post("/api/saude/agendas/", {
+        response = client.post("/api/health/agendas/", {
             "paciente": str(self.agenda.paciente_id), "data": str(timezone.localdate()),
             "hora_inicio": "11:00:00", "estado": "em_espera",
         }, format="json")

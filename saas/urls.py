@@ -25,6 +25,16 @@ from django_resaas.view import home
 from django_resaas.saas.core.utils.autoload_urls import build_saas_urls
 router, extra_patterns = build_saas_urls()
 
+# the admin header (the default was "Django administration"). Set here, after
+# every app's admin.py ran, because each app also sets site_title/index_title
+from django.utils.translation import gettext_lazy as _
+
+
+admin.site.site_header = _("Mytech")
+admin.site.site_title = _("Mytech")
+admin.site.index_title = _("Mytech")
+
+
 
 urlpatterns = [
     path('', home, name='home'),

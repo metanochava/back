@@ -2,9 +2,6 @@
 from django_resaas.saas.core.base.admin import BaseAdmin, all_fields
 from django.contrib import admin
 
-admin.site.site_title = 'Saude'
-admin.site.index_title = 'Saude'
-
 from health.models.paciente import Paciente
 @admin.register(Paciente)
 class PacienteAdmin(BaseAdmin):

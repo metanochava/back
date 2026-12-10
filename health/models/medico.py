@@ -18,7 +18,9 @@ class Medico(BaseModel):
         blank=True
     )
 
+    # the field keeps its name (API and document signer use it); its label is the title
     categoria = models.CharField(
+        "Title",
         max_length=100,
         null=True,
         blank=True
