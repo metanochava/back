@@ -126,16 +126,16 @@ class VitalSignsDialogTests(TestCase):
     # ---------------------------------------------------------------- queue
 
     def test_a_record_linked_to_the_appointment_counts_in_the_nursing_queue(self):
-        before = _widget(self.client, "saude_nursing", "vitals_pending").json()["data"]["value"]
+        before = _widget(self.client, "health_nursing", "vitals_pending").json()["data"]["value"]
         self.client.post(URL, {"agenda": str(self.agenda.id), "peso": 60}, format="json")
 
-        after = _widget(self.client, "saude_nursing", "vitals_pending").json()["data"]["value"]
+        after = _widget(self.client, "health_nursing", "vitals_pending").json()["data"]["value"]
 
         self.assertEqual(before - after, 1)
 
     def test_the_nursing_queue_offers_the_dialog_per_row(self):
         widget = next(
-            w for w in self.client.get("/api/django_resaas/dashboard/saude_nursing/").json()["dashboard"]["widgets"]
+            w for w in self.client.get("/api/django_resaas/dashboard/health_nursing/").json()["dashboard"]["widgets"]
             if w["name"] == "nursing_queue"
         )
         action = next(a for a in widget["row_actions"] if a["name"] == "record_vital_signs")

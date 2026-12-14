@@ -36,7 +36,14 @@ DASHBOARD = {
         "interval": 300,
     },
 
-    "filters": [],
+    "filters": [
+        {
+            "name": "period",
+            "type": "date_range",
+            "label": "Period",
+            "scope": "global",
+        },
+    ],
 
     "widgets": [
         {
@@ -74,7 +81,7 @@ DASHBOARD = {
             "cols": {"xs": 12, "sm": 6, "md": 3, "lg": 3, "xl": 3},
             "order": 20,
 
-            "accepts_filters": [],
+            "accepts_filters": ["period"],
             "filters": [],
         },
         {

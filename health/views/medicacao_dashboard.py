@@ -10,7 +10,7 @@ from health.models.receitamedica import ReceitaMedica
 @registerView("dashboard_medicacao")
 class MedicacaoDashboardAPIView(TenantDashboardAPIView):
     module_name = "health"
-    permission_codename = "view_dashboard_saude_medicacao"
+    permission_codename = "view_dashboard_health_medicacao"
 
     def get(self, request, *args, **kwargs):
         receitas_qs = self.apply_scope(request, ReceitaMedica.objects.all())

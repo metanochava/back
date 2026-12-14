@@ -35,6 +35,19 @@ class Procedimento(BaseModel):
         related_name="procedimentos"
     )
 
+    # the treatment's place in the reception/treatment queue; null = not in the queue
+    estado = models.CharField(
+        max_length=30,
+        null=True,
+        blank=True,
+        choices=[
+            ("pendente", "Pending"),
+            ("em_curso", "In progress"),
+            ("realizado", "Done"),
+            ("cancelado", "Cancelled"),
+        ],
+    )
+
     class Meta:
         verbose_name="Procedimento"
         verbose_name_plural="Procedimentos"

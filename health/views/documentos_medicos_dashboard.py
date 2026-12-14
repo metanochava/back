@@ -9,7 +9,7 @@ from health.models.relatoriomedico import RelatorioMedico
 @registerView("dashboard_documentos_medicos")
 class DocumentosMedicosDashboardAPIView(TenantDashboardAPIView):
     module_name = "health"
-    permission_codename = "view_dashboard_saude_documentos_medicos"
+    permission_codename = "view_dashboard_health_documentos_medicos"
 
     def get(self, request, *args, **kwargs):
         atestados_qs = self.apply_scope(request, AtestadoMedico.objects.all())

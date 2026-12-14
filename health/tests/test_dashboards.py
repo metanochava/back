@@ -53,10 +53,10 @@ class SaudeDashboardsTests(TestCase):
         self.tenant_a = bootstrap_tenant(
             "dash-a", modules=("health",),
             extra_permissions=(
-                "view_dashboard_saude_medicacao",
-                "view_dashboard_saude_documentos_medicos",
-                "view_dashboard_saude_exames",
-                "view_dashboard_saude_historico_clinico",
+                "view_dashboard_health_medicacao",
+                "view_dashboard_health_documentos_medicos",
+                "view_dashboard_health_exames",
+                "view_dashboard_health_historico_clinico",
             ),
         )
         self.tenant_b = bootstrap_tenant("dash-b", modules=("health",))

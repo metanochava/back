@@ -10,7 +10,7 @@ from health.models.dadovital import DadoVital
 @registerView("dashboard_historico_clinico")
 class HistoricoClinicoDashboardAPIView(TenantDashboardAPIView):
     module_name = "health"
-    permission_codename = "view_dashboard_saude_historico_clinico"
+    permission_codename = "view_dashboard_health_historico_clinico"
 
     def get(self, request, *args, **kwargs):
         doencas_qs = self.apply_scope(request, DoencaCorrente.objects.all())

@@ -42,7 +42,10 @@ def _vital_signs_context(request, record, paper):
             continue
         if field == "ta_sistolica":
             sys, dia = values.get("ta_sistolica"), values.get("ta_diastolica")
+            # every parameter keeps its line on the sheet, even when it was not filled ("-")
             if sys is None and dia is None:
+                rows.append({"sigla": VITAL_SIGLAS["ta_sistolica"], "label": t("Blood pressure"),
+                             "value": "-", "unit": "", "status": None, "level": "none"})
                 continue
             rows.append({"sigla": VITAL_SIGLAS["ta_sistolica"], "label": t("Blood pressure"),
                          "value": f"{sys if sys is not None else '-'}/{dia if dia is not None else '-'}",
@@ -51,14 +54,17 @@ def _vital_signs_context(request, record, paper):
             continue
         value = values.get(field)
         if value is None:
+            rows.append({"sigla": VITAL_SIGLAS.get(field, t(label)), "label": t(label), "value": "-",
+                         "unit": "", "status": None, "level": "none"})
             continue
         unit = "/10" if field == "dor" else vs.UNITS.get(field, "")
         rows.append({"sigla": VITAL_SIGLAS.get(field, t(label)), "label": t(label), "value": shown(value), "unit": unit,
                      "status": _status(t, vs.status_of(field, values)), "level": vs.status_of(field, values)["level"]})
 
-    calcs = [{"label": t(c["label"]), "sigla": CALC_SIGLAS.get(c["key"], t(c["label"])), "value": c["value"], "unit": c["unit"],
+    calcs = [{"label": t(c["label"]), "sigla": CALC_SIGLAS.get(c["key"], t(c["label"])),
+              "value": "-" if c["value"] is None else c["value"], "unit": "" if c["value"] is None else c["unit"],
               "status": _status(t, c["status"]), "level": (c["status"] or {}).get("level", "none")}
-             for c in vs.calculations(values) if c["value"] is not None]
+             for c in vs.calculations(values)]
 
     patient = record.paciente.person
     # a small sheet (A7 = half an A6, A6; `paper` is its oriented PAPER_FORMATS row):

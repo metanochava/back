@@ -38,16 +38,18 @@
   .lvl-critical { color: #b91c1c; }
   /* smaller type on the slip: the parameters and the header */
   body.sheet, .sheet { font-size: {{ fonts.body }}; }
-  .meta { line-height: 1.1; font-size: {{ fonts.body }}; }
+  .meta { display: block; line-height: 1.1; font-size: {{ fonts.body }}; text-align: center; }
+  .meta .recorded-at { font-weight: bold; }
+  .meta .patient-name {font-size: {% if paper.thermal %}{{ fonts.body }}{% else %}10pt{% endif %}; font-weight: bold; }
   .param, .section-title { font-size: {{ fonts.body }}; }
   .rule { margin: 0.2mm 0; }
   .params { margin-top: 0; }
   /* "Label: value" parameters, two per line on the slip */
   .params { line-height: 1.2; }
-  .param { display: inline-block; width: {% if compact %}{% if per_line == 3 %}33%{% else %}50%{% endif %}{% else %}100%{% endif %}; padding: {% if paper.thermal %}0.3mm 0.8mm{% else %}1.26mm 1.66mm{% endif %}; border-bottom: 0.2pt solid #ccc; vertical-align: top; }
+  .param { display: inline-block; width: {% if compact %}{% if per_line == 3 %}33%{% else %}50%{% endif %}{% else %}100%{% endif %}; padding: {% if paper.thermal %}0.3mm 0.8mm{% else %}0.6mm 2.2mm{% endif %}; border-bottom: 0.2pt solid #ccc; vertical-align: top; }
   /* narrower page margins and cell padding on the sheets; the thermal rolls keep their own */
   {% if not paper.thermal %}
-  @page { margin: 2mm; }
+  @page { margin: 2mm 3mm; }
   td { padding: 0.2mm 0; }
   {% endif %}
   .param .label { color: #444; }
@@ -65,8 +67,8 @@
 {% endblock %}
 {% block content %}
 {% if not paper.thermal %}{% include "django_resaas/header_footer/_header.html" with org_name=entity.name|clinic_name header_title=labels.title %}{% endif %}
-<div class="meta"><span><b>{{ patient }}</b> · {{ labels.nid }} {{ nid }}{% if age is not None %} · {{ age }} {{ labels.years }}{% endif %}</span></div>
-<div class="meta"><span>{{ record.created_at|date:"Y-m-d H:i" }}{% if professional %} · {{ labels.recorded_by }}: {{ professional }}{% endif %}</span></div>
+<div class="meta"><span class="patient-name">{{ patient }}</span><br><span>{{ labels.nid }} {{ nid }}{% if age is not None %} · {{ age }} {{ labels.years }}{% endif %}</span></div>
+<div class="meta"><span class="recorded-at">{{ record.created_at|date:"Y-m-d H:i" }}</span><span>{% if professional %} · {{ labels.recorded_by }}: {{ professional }}{% endif %}</span></div>
 <div class="rule"></div>
 
 <div class="params">
@@ -75,7 +77,6 @@
 
 {% if calcs %}
 <div class="rule"></div>
-<div class="section-title">{{ labels.calculations }}</div>
 <div class="params">
   {% for c in calcs %}<span class="param calc"><span class="label">{{ c.sigla }}:</span> <span class="value lvl-{{ c.level }}">{{ c.value }} {{ c.unit }}</span></span>{% endfor %}
 </div>

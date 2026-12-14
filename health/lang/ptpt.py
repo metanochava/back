@@ -2387,6 +2387,11 @@ key_value = {
     "Recorded by": "Registado por",
     "Internment": "Internamento",
     "Measurement": "Medição",
+    "Evolution": "Evolução",
+    "Checked in": "Check-in",
+    "In progress": "Em atendimento",
+    "Checked out": "Check-out",
+    "Not yet": "Ainda não",
     "Temperature site": "Local da temperatura",
     "Glycaemia moment": "Momento da glicemia",
 }

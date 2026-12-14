@@ -246,7 +246,7 @@
   <div class="atestado-text">
     </br>
     Eu, <b><u style="text-transform: uppercase;">{{ cert.doctor_name }}</u></b>,
-    {{ cert.g_doctor }}{% if cert.specialty %} especialista em <b>{{ cert.specialty }}</b>{% endif %},
+    {{ cert.g_doctor }}{% if cert.specialty %} <b>{{ cert.specialty }}</b>{% endif %},
     {{ cert.g_registered }} na Ordem dos Médicos de Moçambique{% if cert.doctor_number %} com o número <b>{{ cert.doctor_number }}</b>{% endif %},
     prestando serviço nesta clínica, declaro por minha honra que
     <b>{{ cert.patient_name }}</b>, titular do {% if cert.document_type %}<b>{{ cert.document_type }}</b>{% else %}......................{% endif %}

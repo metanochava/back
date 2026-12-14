@@ -9,7 +9,7 @@ from health.models.pedidoexamemedico import PedidoExameMedico
 @registerView("dashboard_exames")
 class ExamesDashboardAPIView(TenantDashboardAPIView):
     module_name = "health"
-    permission_codename = "view_dashboard_saude_exames"
+    permission_codename = "view_dashboard_health_exames"
 
     def get(self, request, *args, **kwargs):
         pedidos_qs = self.apply_scope(request, PedidoExameMedico.objects.all())

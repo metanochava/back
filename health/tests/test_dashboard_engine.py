@@ -86,7 +86,7 @@ class SaudeDashboardWidgetsTests(TestCase):
     def setUp(self):
         self.tenant = bootstrap_tenant(
             "dash-saude", modules=("health", "hr"),
-            extra_permissions=("view_dashboard_saude_clinica",),
+            extra_permissions=("view_dashboard_health_clinica",),
         )
         _seed_clinical_data(self.tenant)
 
@@ -183,7 +183,7 @@ class SaudeDashboardWidgetsTests(TestCase):
     def test_medico_filter_narrows_the_table_to_that_doctor_only(self):
         medico = _seed_clinical_data(bootstrap_tenant(
             "dash-medico-filter", modules=("health", "hr"),
-            extra_permissions=("view_dashboard_saude_clinica",),
+            extra_permissions=("view_dashboard_health_clinica",),
         ))
         tenant_b = self.tenant  # já tem o seu próprio médico "Ana Machel"
 
@@ -203,14 +203,14 @@ class SaudeDashboardWidgetsTests(TestCase):
     def test_inactive_module_returns_403(self):
         tenant = bootstrap_tenant(
             "dash-saude-inactive", modules=("hr",),  # 'health' NÃO activo
-            extra_permissions=("view_dashboard_saude_clinica",),
+            extra_permissions=("view_dashboard_health_clinica",),
         )
         response = tenant["client"].get("/api/django_resaas/dashboard/saude/")
         self.assertEqual(response.status_code, 403)
         self.assertEqual(response.data["error"]["code"], "module_not_active")
 
     def test_widget_endpoint_protected_directly_without_permission(self):
-        client = _profile_client(self.tenant, ["view_dashboard_saude_clinica"])  # sem view_agenda
+        client = _profile_client(self.tenant, ["view_dashboard_health_clinica"])  # sem view_agenda
 
         response = client.get(
             "/api/django_resaas/dashboard/saude/widget/agendas_por_estado/"
@@ -228,12 +228,12 @@ class SaudeDashboardProfileTests(TestCase):
     def setUp(self):
         self.tenant = bootstrap_tenant(
             "dash-profiles", modules=("health", "hr"),
-            extra_permissions=("view_dashboard_saude_clinica",),
+            extra_permissions=("view_dashboard_health_clinica",),
         )
         _seed_clinical_data(self.tenant)
 
     def _widgets_for(self, codenames):
-        client = _profile_client(self.tenant, ["view_dashboard_saude_clinica", *codenames])
+        client = _profile_client(self.tenant, ["view_dashboard_health_clinica", *codenames])
         response = client.get("/api/django_resaas/dashboard/saude/")
         self.assertEqual(response.status_code, 200, response.data)
         return {w["name"] for w in response.data["dashboard"]["widgets"]}
@@ -277,13 +277,13 @@ class SaudeDashboardTenantIsolationTests(TestCase):
     def test_widget_data_never_leaks_across_entities(self):
         tenant_a = bootstrap_tenant(
             "dash-tenant-a", modules=("health", "hr"),
-            extra_permissions=("view_dashboard_saude_clinica",),
+            extra_permissions=("view_dashboard_health_clinica",),
         )
         _seed_clinical_data(tenant_a)
 
         tenant_b = bootstrap_tenant(
             "dash-tenant-b", modules=("health", "hr"),
-            extra_permissions=("view_dashboard_saude_clinica",),
+            extra_permissions=("view_dashboard_health_clinica",),
         )
         # tenant_b não tem nenhum paciente/agenda seu.
 
@@ -296,11 +296,11 @@ class SaudeDashboardTenantIsolationTests(TestCase):
     def test_entity_filter_cannot_be_forced_to_another_tenant(self):
         tenant_a = bootstrap_tenant(
             "dash-cross-a", modules=("health", "hr"),
-            extra_permissions=("view_dashboard_saude_clinica",),
+            extra_permissions=("view_dashboard_health_clinica",),
         )
         tenant_b = bootstrap_tenant(
             "dash-cross-b", modules=("health", "hr"),
-            extra_permissions=("view_dashboard_saude_clinica",),
+            extra_permissions=("view_dashboard_health_clinica",),
         )
 
         response = tenant_b["client"].get(

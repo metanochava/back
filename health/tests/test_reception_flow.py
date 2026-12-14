@@ -110,11 +110,11 @@ class ReceptionCheckInOutTests(TestCase):
         _appointment(self.tenant, self.patient, self.doctor, "marcada")
 
         widget = next(
-            w for w in client.get("/api/django_resaas/dashboard/saude_reception/").json()["dashboard"]["widgets"]
+            w for w in client.get("/api/django_resaas/dashboard/health_reception/").json()["dashboard"]["widgets"]
             if w["name"] == "reception_queue"
         )
         actions = {a["name"]: a for a in widget["row_actions"]}
-        rows = client.get("/api/django_resaas/dashboard/saude_reception/widget/reception_queue/").json()["data"]["rows"]
+        rows = client.get("/api/django_resaas/dashboard/health_reception/widget/reception_queue/").json()["data"]["rows"]
 
         self.assertEqual(actions["check_in"]["when"], {"field": "estado", "in": ["marcada", "confirmada"]})
         self.assertEqual(actions["check_out"]["request"]["endpoint"], "health/agendas/{id}/check_out/")
@@ -132,10 +132,10 @@ class ReceptionCheckInOutTests(TestCase):
         client = _client_with(self.tenant, RECEPTION)
 
         widget = next(
-            w for w in client.get("/api/django_resaas/dashboard/saude_reception/").json()["dashboard"]["widgets"]
+            w for w in client.get("/api/django_resaas/dashboard/health_reception/").json()["dashboard"]["widgets"]
             if w["name"] == "reception_queue"
         )
-        rows = client.get("/api/django_resaas/dashboard/saude_reception/widget/reception_queue/").json()["data"]["rows"]
+        rows = client.get("/api/django_resaas/dashboard/health_reception/widget/reception_queue/").json()["data"]["rows"]
         by_state = {row["estado"]: row for row in rows}
         action = next(a for a in widget["row_actions"] if a["name"] == "consulta_documents")
 
@@ -216,7 +216,7 @@ class ReceptionCheckInOutTests(TestCase):
     def test_the_queue_offers_the_revert_buttons_by_state(self):
         client = _client_with(self.tenant, FRONT_DESK)
         widget = next(
-            w for w in client.get("/api/django_resaas/dashboard/saude_reception/").json()["dashboard"]["widgets"]
+            w for w in client.get("/api/django_resaas/dashboard/health_reception/").json()["dashboard"]["widgets"]
             if w["name"] == "reception_queue"
         )
         actions = {a["name"]: a for a in widget["row_actions"]}
@@ -231,7 +231,7 @@ class ReceptionCheckInOutTests(TestCase):
         client = _client_with(self.tenant, FRONT_DESK + ["list_paciente"])
 
         widget = next(
-            w for w in client.get("/api/django_resaas/dashboard/saude_reception/").json()["dashboard"]["widgets"]
+            w for w in client.get("/api/django_resaas/dashboard/health_reception/").json()["dashboard"]["widgets"]
             if w["name"] == "reception_queue"
         )
         patients = {a["name"]: a for a in widget["actions"]}["patients"]
@@ -243,7 +243,7 @@ class ReceptionCheckInOutTests(TestCase):
         client = _client_with(self.tenant, FRONT_DESK)
 
         widget = next(
-            w for w in client.get("/api/django_resaas/dashboard/saude_reception/").json()["dashboard"]["widgets"]
+            w for w in client.get("/api/django_resaas/dashboard/health_reception/").json()["dashboard"]["widgets"]
             if w["name"] == "reception_queue"
         )
 
@@ -253,7 +253,7 @@ class ReceptionCheckInOutTests(TestCase):
         client = _client_with(self.tenant, RECEPTION)
 
         widget = next(
-            w for w in client.get("/api/django_resaas/dashboard/saude_reception/").json()["dashboard"]["widgets"]
+            w for w in client.get("/api/django_resaas/dashboard/health_reception/").json()["dashboard"]["widgets"]
             if w["name"] == "reception_queue"
         )
 
@@ -300,7 +300,7 @@ class BookNowTests(TestCase):
         nursing = _client_with(self.tenant, NURSING)
 
         rows = nursing.get(
-            "/api/django_resaas/dashboard/saude_nursing/widget/nursing_queue/"
+            "/api/django_resaas/dashboard/health_nursing/widget/nursing_queue/"
         ).json()["data"]["rows"]
 
         self.assertEqual([(r["patient"], r["vital_signs"]) for r in rows], [("Maria Flow", "Pending")])
