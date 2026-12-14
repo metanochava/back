@@ -173,6 +173,8 @@ FRONT_OFFICE_PROFILES = [
         "permissions": [
             "view_paciente", "add_paciente", "change_paciente", "list_paciente",
             "register_paciente", "search_candidates_paciente",
+            # read the product categories (the pickers of the sale and product forms)
+            "list_productcategory", "view_productcategory",
             "add_person", "add_document", "add_personcontact",
             # editing a patient (change_paciente) also saves the Person, its
             # contacts and documents (quasar_resaas usePersonIntake.saveExisting),
