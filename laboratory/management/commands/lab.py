@@ -31,7 +31,6 @@ import sqlite3
 import subprocess
 import sys
 
-from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
@@ -215,10 +214,10 @@ class Command(BaseCommand):
             failed |= not path
         reachable = docker.ok(["info"])
         self.stdout.write(f"{'✅' if reachable else '❌'} Docker daemon {'reachable' if reachable else 'not reachable'}")
-        image = settings.LABORATORIO["DEFAULT_IMAGE"]
+        image = os.environ.get("LAB_DEFAULT_IMAGE", "ubuntu-lab:1")
         has_image = reachable and docker.image_exists(image)
         self.stdout.write(f"{'✅' if has_image else '⚠️ '} default image {image}")
-        self.stdout.write(f"   backups: {ms.backup_dir()}  public host: {settings.LABORATORIO['PUBLIC_HOST'] or '(LAB_PUBLIC_HOST unset)'}")
+        self.stdout.write(f"   backups: {ms.backup_dir()}  public host: {os.environ.get('LAB_PUBLIC_HOST') or '(LAB_PUBLIC_HOST unset)'}")
         if failed or not reachable:
             raise CommandError("The diagnosis found problems.")
         self.ok("Diagnosis without critical errors.")

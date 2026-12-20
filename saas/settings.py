@@ -55,25 +55,8 @@ CELERY_TASK_ALWAYS_EAGER = bool(int(os.environ.get("CELERY_TASK_ALWAYS_EAGER", "
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_ACKS_LATE = True
 
-# laboratorio (the former lab-manager/config/lab.conf): virtual machines of the
-# virtual labs, one Docker container per student. Every key may come from .env.
-LABORATORIO = {
-    "DEFAULT_IMAGE": os.environ.get("LAB_DEFAULT_IMAGE", "ubuntu-lab:1"),
-    "RAM": os.environ.get("LAB_RAM", "1024m"),
-    "CPUS": os.environ.get("LAB_CPUS", "1"),
-    "RESTART_POLICY": os.environ.get("LAB_RESTART_POLICY", "unless-stopped"),
-    "NETWORK_PREFIX": os.environ.get("LAB_NETWORK_PREFIX", "labmgr"),
-    "VOLUME_PREFIX": os.environ.get("LAB_VOLUME_PREFIX", "labmgr"),
-    # nothing in the image listens on 443: published only when enabled
-    "HTTPS_ENABLED": os.environ.get("LAB_HTTPS_ENABLED", "false") == "true",
-    "SSH_PASSWORD_AUTH": os.environ.get("LAB_SSH_PASSWORD_AUTH", "yes"),
-    "SSH_AUTHORIZED_KEYS": os.environ.get("LAB_SSH_AUTHORIZED_KEYS", ""),
-    "SUDO": os.environ.get("LAB_SUDO", "false"),
-    # where students connect (ssh user@PUBLIC_HOST -p <port>)
-    "PUBLIC_HOST": os.environ.get("LAB_PUBLIC_HOST", ""),
-    "BACKUP_DIR": os.environ.get("LAB_BACKUP_DIR", os.path.join(BASE_DIR, "backups", "laboratory")),
-    "DOCKER_TIMEOUT": int(os.environ.get("LAB_DOCKER_TIMEOUT", "120")),
-}
+# Laboratory settings (LAB_* variables) are read directly from os.environ in
+# laboratory/services/machine_service.py; there is no LABORATORIO settings dict.
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 LANGUAGE_CODE = 'EN-US'
 

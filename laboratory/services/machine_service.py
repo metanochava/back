@@ -41,8 +41,30 @@ RAM = re.compile(r"^[1-9][0-9]*(k|m|g|t)?$")
 CPUS = re.compile(r"^([1-9][0-9]*|[0-9]+\.[0-9]+)$")
 
 
+# Laboratory configuration is read from the environment directly (LAB_* variables);
+# the defaults are the ones that used to live in saas/settings.py.
+_BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+_CONF = {
+    "DEFAULT_IMAGE": ("LAB_DEFAULT_IMAGE", "ubuntu-lab:1", str),
+    "RAM": ("LAB_RAM", "1024m", str),
+    "CPUS": ("LAB_CPUS", "1", str),
+    "RESTART_POLICY": ("LAB_RESTART_POLICY", "unless-stopped", str),
+    "NETWORK_PREFIX": ("LAB_NETWORK_PREFIX", "labmgr", str),
+    "VOLUME_PREFIX": ("LAB_VOLUME_PREFIX", "labmgr", str),
+    "HTTPS_ENABLED": ("LAB_HTTPS_ENABLED", "false", lambda v: v == "true"),
+    "SSH_PASSWORD_AUTH": ("LAB_SSH_PASSWORD_AUTH", "yes", str),
+    "SSH_AUTHORIZED_KEYS": ("LAB_SSH_AUTHORIZED_KEYS", "", str),
+    "SUDO": ("LAB_SUDO", "false", str),
+    "PUBLIC_HOST": ("LAB_PUBLIC_HOST", "", str),
+    "BACKUP_DIR": ("LAB_BACKUP_DIR", os.path.join(_BASE_DIR, "backups", "laboratory"), str),
+    "DOCKER_TIMEOUT": ("LAB_DOCKER_TIMEOUT", "120", int),
+}
+
+
 def conf(key):
-    return settings.LABORATORIO[key]
+    env, default, cast = _CONF[key]
+    return cast(os.environ.get(env, default))
 
 
 def _error(message, field=None, code="invalid", status_code=400):
