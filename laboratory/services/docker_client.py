@@ -2,9 +2,8 @@
 lab.sh did): an argument list, never a shell; a time limit; output parsed
 from --format '{{json .}}'. Tests replace run()."""
 import json
+import os
 import subprocess
-
-from django.conf import settings
 
 
 class DockerError(Exception):
@@ -14,7 +13,7 @@ class DockerError(Exception):
 
 
 def _timeout():
-    return settings.LABORATORIO.get("DOCKER_TIMEOUT", 120)
+    return int(os.environ.get("LAB_DOCKER_TIMEOUT", "120"))
 
 
 def run(args, *, input=None, timeout=None, check=True):
