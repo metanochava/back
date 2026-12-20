@@ -1,10 +1,10 @@
 
 from health.services import reprint
-from django_resaas.saas.core.base.views import BaseAPIView
+from django_resaas.views import BaseAPIView
 from health.services.document_edit_policy import DocumentEditWindowMixin, author_name
 from health.services.document_signer import signer_role, with_category
 from django_resaas.saas.core.utils.translate import Translate
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import registerView
 from health.services import consultation_service
 from health.models.relatoriomedico import RelatorioMedico
 from health.serializers.relatoriomedico import RelatorioMedicoSerializer

@@ -105,7 +105,7 @@ def test_employee_salary_component_resolved_amount_fixed_override(bootstrap_tena
         entity=tenant["entity"], branch=tenant["branch"],
         employee_salary=salary, component=component,
     )
-    assert str(esc.resolved_amount()) == str(component.amount)
+    assert str(esc.resolved_amount()) == str(component.amount.amount)
 
     esc.amount = "75.00"
     assert str(esc.resolved_amount()) == "75.00"
@@ -161,8 +161,8 @@ def test_calculate_payroll_generates_base_salary_item(bootstrap_tenant):
 
     assert payroll.status == PayrollStatus.CALCULATED
     assert payroll.items.count() == 1
-    assert str(payroll.gross_salary) == "1500.00"
-    assert str(payroll.net_salary) == "1500.00"
+    assert str(payroll.gross_salary.amount) == "1500.00"
+    assert str(payroll.net_salary.amount) == "1500.00"
 
 
 def test_calculate_payroll_includes_earnings_and_deductions(bootstrap_tenant):
@@ -192,9 +192,9 @@ def test_calculate_payroll_includes_earnings_and_deductions(bootstrap_tenant):
     )
     payroll_service.calculate_payroll(payroll)
 
-    assert str(payroll.total_earnings) == "1100.00"  # 1000 base + 100 transport
-    assert str(payroll.total_deductions) == "150.00"
-    assert str(payroll.net_salary) == "950.00"  # earnings - deductions
+    assert str(payroll.total_earnings.amount) == "1100.00"  # 1000 base + 100 transport
+    assert str(payroll.total_deductions.amount) == "150.00"
+    assert str(payroll.net_salary.amount) == "950.00"  # earnings - deductions
     assert payroll.items.count() == 4  # base + transport + tax + employer_ss
 
 
@@ -372,8 +372,8 @@ def test_confirm_payroll_generates_payslip_as_immutable_snapshot(bootstrap_tenan
     payroll_service.review_payroll(payroll)
     payroll, payslip = payroll_service.confirm_payroll(payroll)
 
-    frozen_net_salary = payroll.net_salary
-    frozen_item_amount = payroll.items.first().amount
+    frozen_net_salary = payroll.net_salary.amount
+    frozen_item_amount = payroll.items.first().amount.amount
 
     # Change the employee's salary AFTER confirmation - the already
     # generated Payroll/PayrollItem/Payslip must not change (pedido
@@ -382,8 +382,8 @@ def test_confirm_payroll_generates_payslip_as_immutable_snapshot(bootstrap_tenan
     salary.save(update_fields=["base_salary"])
 
     payroll.refresh_from_db()
-    assert payroll.net_salary == frozen_net_salary
-    assert payroll.items.first().amount == frozen_item_amount
+    assert payroll.net_salary.amount == frozen_net_salary
+    assert payroll.items.first().amount.amount == frozen_item_amount
     assert payroll.status == PayrollStatus.CONFIRMED
     assert Payslip.objects.filter(payroll=payroll).count() == 1
 

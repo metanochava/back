@@ -1,8 +1,7 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class HorarioMedico(BaseModel):
+class HorarioMedico(models.BaseModel):
 
     # dia_semana segue o padrão Python date.weekday(): Segunda=0 ... Domingo=6
     DIA_SEMANA_CHOICES = [

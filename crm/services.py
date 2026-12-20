@@ -196,7 +196,7 @@ def move_opportunity(*, opportunity, user, stage, lost_reason=None):
 
     if event and previous != stage.id:
         EventDispatcher.emit(event, instance=opportunity, actor=user, context={
-            "amount": str(opportunity.amount),
+            "amount": str(opportunity.amount.amount),
             "customer_id": str(opportunity.customer_id) if opportunity.customer_id else None,
         })
     return opportunity

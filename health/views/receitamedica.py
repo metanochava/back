@@ -3,9 +3,9 @@ from health.services.document_edit_policy import author_name
 from health.services.document_signer import signer_role, with_category
 from django_resaas.saas.core.utils.translate import Translate
 
-from django_resaas.saas.core.base.views import BaseAPIView
+from django_resaas.views import BaseAPIView
 from health.services.document_edit_policy import DocumentEditWindowMixin
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import registerView
 from health.models.receitamedica import ReceitaMedica
 from health.models.itemreceita import ItemReceita
 from health.serializers.receitamedica import ReceitaMedicaSerializer

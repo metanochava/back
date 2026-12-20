@@ -1,11 +1,10 @@
-from django.db import models
+from django_resaas.db import models
 from django.db.models import Q
-from django_resaas.saas.core.base.models import BaseModel
 from crm.models.lead import Lead
 from crm.models.opportunity import Opportunity
 
 
-class Activity(BaseModel):
+class Activity(models.BaseModel):
     """A call, e-mail, meeting, task or note about a lead or an opportunity."""
 
     TYPE_CHOICES = (

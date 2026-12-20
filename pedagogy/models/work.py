@@ -1,11 +1,10 @@
-from django.db import models
+from django_resaas.db import models
 from django.db.models import Q
 
-from django_resaas.saas.core.base.models import BaseModel
 from django_resaas.saas.core.utils import upload_path
 
 
-class Material(BaseModel):
+class Material(models.BaseModel):
     """A teaching material of a subject (for a class, or every class): a file
     or a link. Published, the class's students see it."""
 
@@ -29,7 +28,7 @@ class Material(BaseModel):
         crud = True
 
 
-class Assignment(BaseModel):
+class Assignment(models.BaseModel):
     """Homework or an exercise for a class: instructions, a due date and a
     maximum score. Grading a submission can record the grade in an academica
     assessment (assignment_service)."""
@@ -64,7 +63,7 @@ class Assignment(BaseModel):
         crud = True
 
 
-class Submission(BaseModel):
+class Submission(models.BaseModel):
     """A student's answer to an assignment (text and / or a file), once per
     enrolment; late when after the due date; graded with a score and feedback."""
 

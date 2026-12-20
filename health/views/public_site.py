@@ -2,7 +2,7 @@ from rest_framework import permissions, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import registerView
 from health.services import public_site_service
 from health.views.public_booking_read_throttle import PublicBookingReadThrottle
 from health.views.public_booking import PublicBookingViewSet

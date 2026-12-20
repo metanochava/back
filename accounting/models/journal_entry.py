@@ -1,10 +1,9 @@
 from decimal import Decimal
-from django.db import models
+from django_resaas.db import models
 from django.db.models import Q
-from django_resaas.saas.core.base.models import BaseModel
 
 
-class JournalEntry(BaseModel):
+class JournalEntry(models.BaseModel):
     """
     A double-entry journal entry. Drafts can be edited; posting (validated:
     balanced, open period, postable accounts) numbers it and makes it
@@ -80,11 +79,11 @@ class JournalEntry(BaseModel):
 
     @property
     def total_debit(self):
-        return sum((line.debit for line in self.lines.all()), Decimal("0"))
+        return sum((line.debit.amount for line in self.lines.all()), Decimal("0"))
 
     @property
     def total_credit(self):
-        return sum((line.credit for line in self.lines.all()), Decimal("0"))
+        return sum((line.credit.amount for line in self.lines.all()), Decimal("0"))
 
     def __str__(self):
         return self.label

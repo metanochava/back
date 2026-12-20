@@ -2,11 +2,10 @@
 
 from decimal import Decimal
 
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class EmployeeSalaryComponent(BaseModel):
+class EmployeeSalaryComponent(models.BaseModel):
     """Attaches a SalaryComponent (Earning/Deduction/Employer Contribution
     from the Entity's catalog) to a specific EmployeeSalary with the value
     that actually applies to this employee - the piece plain
@@ -32,7 +31,7 @@ class EmployeeSalaryComponent(BaseModel):
     # when set; null means "use the catalog component's own amount/
     # percentage as-is" (the common case for a flat allowance everyone on
     # that component gets).
-    amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    amount = models.MoneyField(default_currency="MZN", max_digits=12, decimal_places=2, null=True, blank=True)
 
     is_active = models.BooleanField(default=True)
  
@@ -57,14 +56,14 @@ class EmployeeSalaryComponent(BaseModel):
         component = self.component
 
         if self.amount is not None:
-            return Decimal(self.amount)
+            return Decimal(self.amount.amount)
 
         if component.calculation_type == 'percentage':
-            base = Decimal(self.employee_salary.base_salary or 0)
+            base = Decimal(self.employee_salary.base_salary.amount or 0)
             percentage = Decimal(component.percentage)
             return (base * percentage / Decimal('100')).quantize(Decimal('0.01'))
 
-        return Decimal(component.amount)
+        return Decimal(component.amount.amount)
 
     def __str__(self):
         return f"{self.employee_salary} - {self.component}"

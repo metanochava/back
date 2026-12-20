@@ -1,7 +1,7 @@
 # hr/serializers/department.py
 
 from rest_framework import serializers
-from django_resaas.saas.core.base.serializers import BaseSerializer
+from django_resaas.serializers import BaseSerializer
 
 from hr.models.department import Department
 from hr.models.employee import Employee

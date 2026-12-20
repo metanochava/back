@@ -3,7 +3,7 @@ from django_resaas.useraccess.models.user import User
 from django_resaas.saas.serializers.user import UserSerializer 
 
 
-from django_resaas.saas.core.base.serializers import BaseSerializer
+from django_resaas.serializers import BaseSerializer
 from health.models.diagnostico import Diagnostico
 
 

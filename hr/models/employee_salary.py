@@ -1,16 +1,15 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
 
-class EmployeeSalary(BaseModel):
+class EmployeeSalary(models.BaseModel):
     employee = models.ForeignKey(
         'hr.Employee',
         on_delete=models.CASCADE,
         related_name='salaries'
     )
 
-    base_salary = models.DecimalField(max_digits=12, decimal_places=2)
+    base_salary = models.MoneyField(default_currency="MZN", max_digits=12, decimal_places=2)
     effective_date = models.DateField()
     is_active = models.BooleanField(default=True)
 

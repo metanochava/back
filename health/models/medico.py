@@ -1,10 +1,9 @@
-from django.db import models
+from django_resaas.db import models
 
-from django_resaas.saas.core.base.models import BaseModel
 from django_resaas.saas.core.utils import upload_path
 
 
-class Medico(BaseModel):
+class Medico(models.BaseModel):
 
     employee = models.OneToOneField(
         'hr.Employee',

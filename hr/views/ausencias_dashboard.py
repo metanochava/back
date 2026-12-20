@@ -2,7 +2,7 @@ from django.db.models import Sum
 from django.utils import timezone
 from rest_framework.response import Response
 from django_resaas.saas.core.base.dashboard import TenantDashboardAPIView
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import registerView
 from hr.models.leave_balance_entry import LeaveBalanceEntry
 from hr.models.leave_request import LeaveRequest
 from hr.models.leave_request_status import LeaveRequestStatus

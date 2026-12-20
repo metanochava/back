@@ -1,9 +1,8 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from hr.models.payroll_status import PayrollStatus
 
 
-class Payroll(BaseModel):
+class Payroll(models.BaseModel):
     period = models.ForeignKey(
         'hr.PayrollPeriod',
         on_delete=models.CASCADE,
@@ -16,10 +15,10 @@ class Payroll(BaseModel):
         related_name='payrolls'
     )
 
-    gross_salary = models.DecimalField(max_digits=12, decimal_places=2, default=0)
-    total_earnings = models.DecimalField(max_digits=12, decimal_places=2, default=0)
-    total_deductions = models.DecimalField(max_digits=12, decimal_places=2, default=0)
-    net_salary = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    gross_salary = models.MoneyField(default_currency="MZN", max_digits=12, decimal_places=2, default=0)
+    total_earnings = models.MoneyField(default_currency="MZN", max_digits=12, decimal_places=2, default=0)
+    total_deductions = models.MoneyField(default_currency="MZN", max_digits=12, decimal_places=2, default=0)
+    net_salary = models.MoneyField(default_currency="MZN", max_digits=12, decimal_places=2, default=0)
 
     status = models.CharField(
         max_length=20,

@@ -428,7 +428,7 @@ def order_on_tab(*, sale, product_id, delta, user):
         else:
             line.quantidade = quantity
             line.preco_unitario = unit_price
-            line.desconto_valor = min(line.desconto_valor, quantity * unit_price)
+            line.desconto_valor = min(line.desconto_valor.amount, quantity * unit_price)
             line.updated_by = user
             line.save(update_fields=["quantidade", "preco_unitario", "desconto_valor", "updated_by", "updated_at"])
     # business event (e.g. a kitchen / bar display prepares it) - sales never
@@ -448,7 +448,7 @@ def discount_on_tab(*, sale, item_id, desconto_valor, user):
     if line is None:
         raise ValidationError({"item": "This item is not on the tab."})
     discount = _decimal(desconto_valor or 0, "desconto_valor")
-    if discount < 0 or discount > line.quantidade * line.preco_unitario:
+    if discount < 0 or discount > line.quantidade * line.preco_unitario.amount:
         raise ValidationError({"desconto_valor": "The discount must be between zero and the line amount."})
     line.desconto_valor = discount
     line.updated_by = user
@@ -490,7 +490,7 @@ def split_tab(*, sale, items, user, label=None):
             line.save(update_fields=["sale", "updated_by", "updated_at"])
             continue
         line.quantidade -= quantity
-        line.desconto_valor = min(line.desconto_valor, line.quantidade * line.preco_unitario)
+        line.desconto_valor = min(line.desconto_valor.amount, line.quantidade * line.preco_unitario.amount)
         line.updated_by = user
         line.save(update_fields=["quantidade", "desconto_valor", "updated_by", "updated_at"])
         SaleItem.objects.create(
@@ -559,12 +559,12 @@ def recalculate_totals(sale):
     itens = list(sale.itens.all())
 
     subtotal = sum(
-        (item.quantidade * item.preco_unitario for item in itens),
+        (item.quantidade * item.preco_unitario.amount for item in itens),
         Decimal("0")
     )
 
     desconto_total = sum(
-        (item.desconto_valor for item in itens),
+        (item.desconto_valor.amount for item in itens),
         Decimal("0")
     )
 
@@ -665,7 +665,7 @@ def confirm_sale(*, sale, user):
     # "sales.sale.confirming" may refuse the confirmation (raising aborts this
     # transaction). Nothing has moved yet: no stock, no state change.
     EventDispatcher.emit("sales.sale.confirming", instance=sale, actor=user,
-                         context={"amount": str(sale.total)})
+                         context={"amount": str(sale.total.amount)})
 
     if sale.warehouse_id and stock_enabled(sale.entity_id):
         inventory().commit_sale_movements(
@@ -691,7 +691,7 @@ def confirm_sale(*, sale, user):
 
     # business event (e.g. accounting posts it when a rule exists) - sales
     # never knows who listens
-    EventDispatcher.emit("sales.sale.confirmed", instance=sale, actor=user, context={"amount": str(sale.total)})
+    EventDispatcher.emit("sales.sale.confirmed", instance=sale, actor=user, context={"amount": str(sale.total.amount)})
 
     return sale
 
@@ -721,7 +721,7 @@ def cancel_sale(*, sale, user):
     sale.updated_by = user
     sale.save(update_fields=["estado", "updated_by", "updated_at"])
 
-    EventDispatcher.emit("sales.sale.cancelled", instance=sale, actor=user, context={"amount": str(sale.total)})
+    EventDispatcher.emit("sales.sale.cancelled", instance=sale, actor=user, context={"amount": str(sale.total.amount)})
 
     return sale
 
@@ -737,7 +737,7 @@ def add_payment(*, sale, valor, forma_pagamento, user, referencia=None):
             "Só é possível registar pagamentos numa venda confirmada ou paga."
         )
 
-    valor = Decimal(valor)
+    valor = Decimal(getattr(valor, "amount", valor))  # a Money (MoneyField) or a number
 
     if valor <= 0:
         raise ValidationError("Valor do pagamento deve ser positivo.")
@@ -762,7 +762,7 @@ def add_payment(*, sale, valor, forma_pagamento, user, referencia=None):
 
     total_pago = sale.pagamentos.aggregate(total=Sum("valor"))["total"] or Decimal("0")
 
-    if total_pago >= sale.total and sale.estado == Sale.ESTADO_CONFIRMADA:
+    if total_pago >= sale.total.amount and sale.estado == Sale.ESTADO_CONFIRMADA:
         sale.estado = Sale.ESTADO_PAGA
         sale.updated_by = user
         sale.save(update_fields=["estado", "updated_by", "updated_at"])
@@ -779,11 +779,11 @@ def get_sale_snapshots(sale_ids, entity_id):
     if not ids:
         return {}
     rows = (Sale.objects.filter(id__in=ids, entity_id=entity_id)
-            .annotate(paid=Sum("pagamentos__valor", filter=Q(pagamentos__deleted_at__isnull=True))).only("id", "estado", "data", "total"))
+            .annotate(paid=Sum("pagamentos__valor", filter=Q(pagamentos__deleted_at__isnull=True))).only("id", "estado", "data", "total", "total_currency"))
     snapshots = {}
     for sale in rows:
         paid = sale.paid or Decimal("0")
-        balance = Decimal("0") if sale.estado == Sale.ESTADO_ANULADA else max(sale.total - paid, Decimal("0"))
-        snapshots[sale.id] = {"id": sale.id, "estado": sale.estado, "data": sale.data, "total": sale.total,
+        balance = Decimal("0") if sale.estado == Sale.ESTADO_ANULADA else max(sale.total.amount - paid, Decimal("0"))
+        snapshots[sale.id] = {"id": sale.id, "estado": sale.estado, "data": sale.data, "total": sale.total.amount,
                               "paid": paid, "balance": balance}
     return snapshots

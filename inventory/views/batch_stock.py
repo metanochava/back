@@ -1,4 +1,4 @@
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 from inventory.models.batch_stock import BatchStock
 from inventory.serializers.batch_stock import BatchStockSerializer
 

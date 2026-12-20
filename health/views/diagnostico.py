@@ -1,7 +1,7 @@
 from rest_framework.response import Response
 from django_resaas.saas.core.decorators.action import resaas_action
-from django_resaas.saas.core.base.views import BaseAPIView
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import BaseAPIView
+from django_resaas.views import registerView
 
 from health.models.diagnostico import Diagnostico
 from health.serializers.diagnostico import DiagnosticoSerializer

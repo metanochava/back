@@ -227,7 +227,7 @@ def approve_order(*, order, user):
     order.approved_by = user
     order.updated_by = user
     order.save(update_fields=["status", "approved_at", "approved_by", "updated_by", "updated_at"])
-    _emit("purchases.order.approved", order, user, {"total": str(order.total)})
+    _emit("purchases.order.approved", order, user, {"total": str(order.total.amount)})
     return order
 
 
@@ -394,7 +394,7 @@ def receive_order(*, order, user, lines, warehouse_id=None, notes=None, idempote
 
     if track_stock:
         stock_items = [
-            {"product_id": line.product_id, "quantity": quantity, "unit_cost": line.unit_cost, **lot}
+            {"product_id": line.product_id, "quantity": quantity, "unit_cost": line.unit_cost.amount, **lot}
             for line, quantity, lot in received
             if line.product_id
         ]
@@ -429,7 +429,7 @@ def receive_order(*, order, user, lines, warehouse_id=None, notes=None, idempote
             "order_id": str(order.id),
             "order_status": new_status,
             "stock_tracked": track_stock,
-            "amount": str(sum((line.unit_cost * quantity for line, quantity, _lot in received), Decimal("0"))),
+            "amount": str(sum((line.unit_cost.amount * quantity for line, quantity, _lot in received), Decimal("0"))),
             "reference": order.number,
         },
     )

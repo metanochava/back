@@ -1,6 +1,5 @@
-from django.db import models
+from django_resaas.db import models
 from django.core.exceptions import ValidationError
-from django_resaas.saas.core.base.models import BaseModel
 from hr.models.employment_status import EmploymentStatus
 from hr.models.employment_type import EmploymentType
 
@@ -11,7 +10,7 @@ from hr.models.employment_type import EmploymentType
 MAX_MANAGER_CHAIN_DEPTH = 50
 
 
-class Employee(BaseModel):
+class Employee(models.BaseModel):
 
     # ==========================================
     # RELATIONSHIPS
@@ -79,7 +78,7 @@ class Employee(BaseModel):
     )
 
     work_email = models.EmailField(null=True, blank=True)
-    work_phone = models.CharField(max_length=30, null=True, blank=True)
+    work_phone = models.PhoneNumberField(max_length=30, null=True, blank=True)
 
     # ==========================================
     # PUBLIC PROFILE

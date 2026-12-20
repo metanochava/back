@@ -1,6 +1,6 @@
 # hr/views/onboarding_template.py
 
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 
 from hr.models.onboarding_template import OnboardingTemplate
 from hr.serializers.onboarding_template import OnboardingTemplateSerializer

@@ -2,7 +2,7 @@ from datetime import timedelta
 from django.utils import timezone
 from rest_framework.response import Response
 from django_resaas.saas.core.base.dashboard import TenantDashboardAPIView
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import registerView
 from hr.models.employee_training import EmployeeTraining
 from hr.models.training_session import TrainingSession
 

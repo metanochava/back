@@ -1,6 +1,6 @@
 """The academic structure and classes: plain CRUD (BaseAPIView, PROTECTED,
 per action permission, the Entity / Branch scope of BaseAPIView)."""
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 
 from academic import models as m
 from academic import serializers as s

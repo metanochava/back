@@ -1,10 +1,9 @@
-from django.db import models
+from django_resaas.db import models
 from django.utils import timezone
 
-from django_resaas.saas.core.base.models import TimeModel
 
 
-class ConsentGrant(TimeModel):
+class ConsentGrant(models.TimeModel):
     """
     Autoriza `target_entity` a ver um `scope` específico dos dados
     clínicos de uma Person, partilhados por `source_entity`.

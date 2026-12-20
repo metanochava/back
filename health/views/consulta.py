@@ -3,7 +3,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
 
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 from health.services.document_edit_policy import DocumentEditWindowMixin
 from django_resaas.organizations.models.entity import Entity
 from django_resaas.saas.core.utils import (

@@ -4,7 +4,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from django_resaas.saas.core.base.permissions import isPermited
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 from django_resaas.saas.core.decorators import resaas_action
 from django_resaas.saas.core.utils import all, fail
 
@@ -40,10 +40,10 @@ def _tab_data(sale, with_lines=True):
         "customer": str(sale.customer_id) if sale.customer_id else None,
         "customer_label": sale.cliente_label if sale.customer_id else None,
         "warehouse_id": str(sale.warehouse_id) if sale.warehouse_id else None,
-        "subtotal": sale.subtotal,
-        "desconto_total": sale.desconto_total,
-        "tax_total": sale.tax_total,
-        "total": sale.total,
+        "subtotal": sale.subtotal.amount,
+        "desconto_total": sale.desconto_total.amount,
+        "tax_total": sale.tax_total.amount,
+        "total": sale.total.amount,
         "saldo_devedor": sale.saldo_devedor,
         "created_at": sale.created_at,
         "updated_at": sale.updated_at,
@@ -53,8 +53,8 @@ def _tab_data(sale, with_lines=True):
             {
                 "id": str(item.id), "product_id": str(item.product_id) if item.product_id else None,
                 "product_nome": item.product_nome, "product_codigo": item.product_codigo,
-                "quantidade": item.quantidade, "preco_unitario": item.preco_unitario,
-                "desconto_valor": item.desconto_valor, "subtotal": item.subtotal,
+                "quantidade": item.quantidade, "preco_unitario": item.preco_unitario.amount,
+                "desconto_valor": item.desconto_valor.amount, "subtotal": item.subtotal,
             }
             for item in sale.itens.order_by("created_at")
         ]

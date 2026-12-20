@@ -57,9 +57,9 @@ def get_price(product_id, entity_id, price_list_id=None, quantity=1, date=None):
                 .first()
             )
             if item is not None:
-                return {"price": item.price, "price_list": str(price_list.id)}
+                return {"price": item.price.amount, "price_list": str(price_list.id)}
 
-    return {"price": product.preco_base, "price_list": None}
+    return {"price": product.preco_base.amount, "price_list": None}
 
 
 def get_prices(product_ids, entity_id, price_list_id=None, date=None):
@@ -91,7 +91,7 @@ def get_prices(product_ids, entity_id, price_list_id=None, date=None):
                 PriceListItem.objects.filter(price_list=price_list, product_id__in=products, min_quantity__lte=Decimal("1"))
                 .order_by("product_id", "-min_quantity")
             ):
-                listed.setdefault(item.product_id, (item.price, str(price_list.id)))
+                listed.setdefault(item.product_id, (item.price.amount, str(price_list.id)))
 
     result = {}
     for product_id, row in products.items():
@@ -132,7 +132,7 @@ def get_product_snapshot(product_id, entity_id=None):
         "id": product.id,
         "codigo": product.codigo,
         "nome": product.nome,
-        "preco_base": product.preco_base,
+        "preco_base": product.preco_base.amount,
         "track_batches": product.track_batches,
         "product_type": product.product_type,
         "ativo": product.ativo,
@@ -159,7 +159,7 @@ def public_menu(entity_id, image_url=None):
         groups.setdefault(key, []).append({
             "id": str(product.id),
             "nome": product.nome,
-            "preco_base": product.preco_base,
+            "preco_base": product.preco_base.amount,
             "unidade": product.unidade,
             "product_type": product.product_type,
             "imagem": image_url(product.imagem) if (image_url and product.imagem) else None,

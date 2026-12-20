@@ -1,9 +1,8 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from hr.models.termination_type import TerminationType
 
 
-class Termination(BaseModel):
+class Termination(models.BaseModel):
     """Immutable record of an employee exit - created exclusively through
     EmployeeAPIView.terminate_employee (hr/views/employee.py), which also
     sets Employee.employment_status/termination_date in the same

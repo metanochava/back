@@ -1,9 +1,8 @@
-from django.db import models
-
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class Account(BaseModel):
+
+class Account(models.BaseModel):
     """An account of the Entity's chart of accounts. Accounts form a tree
     (parent); only accounts with allow_posting receive journal lines - the
     others group their children in reports."""

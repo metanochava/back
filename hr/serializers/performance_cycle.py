@@ -1,6 +1,6 @@
 # hr/serializers/performance_cycle.py
 
-from django_resaas.saas.core.base.serializers import BaseSerializer
+from django_resaas.serializers import BaseSerializer
 
 from hr.models.performance_cycle import PerformanceCycle
 

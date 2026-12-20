@@ -1,8 +1,7 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class Payment(BaseModel):
+class Payment(models.BaseModel):
 
     # Métodos de pagamento usados em Moçambique. Só "numerário" envolve
     # troco físico — os restantes (mobile money, cartão, transferência)
@@ -33,7 +32,7 @@ class Payment(BaseModel):
         related_name="pagamentos"
     )
 
-    valor = models.DecimalField(
+    valor = models.MoneyField(default_currency="MZN", 
         max_digits=14,
         decimal_places=2
     )

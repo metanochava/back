@@ -1,8 +1,7 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class Batch(BaseModel):
+class Batch(models.BaseModel):
     """A lot of a product with batch tracking (Product.track_batches): the
     lot number printed on the goods and its expiry date. Generic - medicines,
     food, chemicals."""

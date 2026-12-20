@@ -7,7 +7,7 @@ from django.db import transaction
 from rest_framework.response import Response
 from rest_framework import status
 
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 from django_resaas.saas.core.decorators.action import resaas_action
 from django_resaas.saas.core.base.permissions import isPermited
 from django_resaas.saas.core.utils.translate import Translate

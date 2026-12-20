@@ -67,7 +67,7 @@ class SalesDashboardEngineTests(TestCase):
             "/api/django_resaas/dashboard/sales/widget/resumo_periodo/?format=json"
         )
         self.assertEqual(response.status_code, 200, response.data)
-        self.assertEqual(response.data["data"]["value"], float(self.sale.total))
+        self.assertEqual(response.data["data"]["value"], float(self.sale.total.amount))
 
     def test_bar_chart_vendas_por_estado(self):
         response = self.tenant["client"].get(

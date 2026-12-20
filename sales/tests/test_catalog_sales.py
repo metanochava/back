@@ -67,7 +67,7 @@ class OfficeWithoutInventoryTests(TestCase):
         sale = services.create_sale(entity_id=self.tenant["entity"].id, branch_id=self.tenant["branch"].id,
                                     user=self.tenant["user"],
                                     lines=[{"product_id": self.consultation.id, "quantidade": "2", "preco_unitario": "1500"}])
-        self.assertEqual(sale.total, Decimal("3000"))
+        self.assertEqual(sale.total.amount, Decimal("3000"))
         self.assertEqual(sale.itens.get().product_nome, "Consultation")
 
     def test_sale_snapshots_say_what_is_paid_and_owed_only_for_the_entity(self):
@@ -90,7 +90,7 @@ class OfficeWithoutInventoryTests(TestCase):
         self.consultation.save()
 
         line = SaleItem.objects.get(sale=sale)
-        self.assertEqual((line.product_nome, line.preco_unitario), ("Consultation", Decimal("1500")))
+        self.assertEqual((line.product_nome, line.preco_unitario.amount), ("Consultation", Decimal("1500")))
 
     def test_without_the_catalog_only_free_lines_are_sold(self):
         EntityApp.objects.filter(entity=self.tenant["entity"], app__name="catalog").update(state="Inactive")
@@ -124,7 +124,7 @@ class HotelWithoutHealthTests(TestCase):
                                                {"product_id": minibar.id, "quantidade": "2", "preco_unitario": "100"}])
             services.confirm_sale(sale=sale, user=tenant["user"])
         sale.refresh_from_db()
-        self.assertEqual((sale.total, sale.stock_tracked), (Decimal("12200"), False))
+        self.assertEqual((sale.total.amount, sale.stock_tracked), (Decimal("12200"), False))
 
 
 class MixedSaleWithStockTests(TestCase):

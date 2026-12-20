@@ -1,13 +1,12 @@
 """Teaching, assessment, grades, attendance and tuition (second delivery).
 Grades are auditable: once recorded a grade changes only through
 grading_service.amend (a reason, the previous value kept in GradeRevision)."""
-from django.db import models
+from django_resaas.db import models
 from django.db.models import Q
 
-from django_resaas.saas.core.base.models import BaseModel
 
 
-class TeachingAssignment(BaseModel):
+class TeachingAssignment(models.BaseModel):
     """Who teaches a subject to a class (in one period, or the whole year)."""
 
     class_group = models.ForeignKey("academic.ClassGroup", on_delete=models.CASCADE, related_name="teaching")
@@ -32,7 +31,7 @@ class TeachingAssignment(BaseModel):
         crud = True
 
 
-class Assessment(BaseModel):
+class Assessment(models.BaseModel):
     KIND_CHOICES = (("test", "Test"), ("exam", "Exam"), ("assignment", "Assignment"), ("oral", "Oral"),
                     ("project", "Project"), ("other", "Other"))
 
@@ -61,7 +60,7 @@ class Assessment(BaseModel):
         return self.name
 
 
-class Grade(BaseModel):
+class Grade(models.BaseModel):
     """A student's grade in an assessment (numeric, or a qualitative value of
     the level's scale); absent = did not take it."""
 
@@ -88,7 +87,7 @@ class Grade(BaseModel):
         crud = True
 
 
-class GradeRevision(BaseModel):
+class GradeRevision(models.BaseModel):
     """A grade that changed after it was recorded: what it was, what it became and why."""
 
     grade = models.ForeignKey(Grade, on_delete=models.CASCADE, related_name="revisions", editable=False)
@@ -113,7 +112,7 @@ class GradeRevision(BaseModel):
         crud = False
 
 
-class StudentAttendance(BaseModel):
+class StudentAttendance(models.BaseModel):
     STATUS_CHOICES = (("present", "Present"), ("absent", "Absent"), ("late", "Late"), ("excused", "Excused absence"))
 
     enrolment = models.ForeignKey("academic.Enrolment", on_delete=models.PROTECT, related_name="attendance")
@@ -141,7 +140,7 @@ class StudentAttendance(BaseModel):
         crud = True
 
 
-class TuitionRule(BaseModel):
+class TuitionRule(models.BaseModel):
     """What an enrolment is charged (a catalogued item): the enrolment fee when
     it becomes active, the monthly fee each month. A grade level's rule wins
     over its programme's."""
@@ -174,7 +173,7 @@ class TuitionRule(BaseModel):
         crud = True
 
 
-class TuitionCharge(BaseModel):
+class TuitionCharge(models.BaseModel):
     """The sale (in sales) made for an enrolment's fee - one per enrolment
     and kind (and month for the monthly fee)."""
 

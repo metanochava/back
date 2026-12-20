@@ -1,7 +1,7 @@
 from rest_framework.exceptions import MethodNotAllowed
 from rest_framework.response import Response
 
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 from django_resaas.saas.core.decorators.action import resaas_action
 from health.models.appointment_request import AppointmentRequest
 from health.serializers.appointment_request import AppointmentRequestSerializer

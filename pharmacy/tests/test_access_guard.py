@@ -10,7 +10,7 @@ from django.test import SimpleTestCase
 from rest_framework.views import APIView
 
 from django_resaas.saas.core.base.access import ExplicitAccessMixin
-from django_resaas.saas.core.base.views import BaseAPIView
+from django_resaas.views import BaseAPIView
 
 import pharmacy.views
 

@@ -1,9 +1,8 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from hr.models.contract_status import ContractStatus
 
 
-class Contract(BaseModel):
+class Contract(models.BaseModel):
     employee = models.ForeignKey(
         'hr.Employee',
         on_delete=models.CASCADE,
@@ -27,7 +26,7 @@ class Contract(BaseModel):
     # paid - EmployeeSalary/SalaryComponent (hr/models/employee_salary.py,
     # salary_component.py) are that source. This stays as a plain
     # reference value on the contract itself.
-    salary = models.DecimalField(max_digits=12, decimal_places=2)
+    salary = models.MoneyField(default_currency="MZN", max_digits=12, decimal_places=2)
 
     currency = models.CharField(
         max_length=3,

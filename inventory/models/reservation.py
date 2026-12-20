@@ -1,10 +1,9 @@
-from django.db import models
+from django_resaas.db import models
 from django.db.models import Q
 
-from django_resaas.saas.core.base.models import BaseModel
 
 
-class StockReservation(BaseModel):
+class StockReservation(models.BaseModel):
     """
     Stock held for a document (a draft sale, an order) so others cannot take
     it. available = on hand - active reservations. An active reservation whose

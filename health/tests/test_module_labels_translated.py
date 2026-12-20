@@ -14,9 +14,10 @@ import re
 from pathlib import Path
 
 from django.apps import apps
+from djmoney.models.fields import CurrencyField
 from django.test import SimpleTestCase
 
-from django_resaas.saas.core.base.views import BaseAPIView
+from django_resaas.views import BaseAPIView
 
 
 def _load(path):
@@ -69,7 +70,7 @@ class SaudeLabelsAreTranslated(SimpleTestCase):
                 if getattr(field, "concrete", False) or getattr(field, "many_to_many", False):
                     if getattr(field, "verbose_name", None):
                         labels[str(field.verbose_name).title()] = f"{model.__name__}.{field.name}"
-                    for choice in getattr(field, "choices", None) or []:
+                    for choice in (getattr(field, "choices", None) if not isinstance(field, CurrencyField) else None) or []:
                         labels[str(choice[1])] = f"{model.__name__}.{field.name} choice"
             for text, where in labels.items():
                 if _untranslated(text):
@@ -87,7 +88,7 @@ class SaudeLabelsAreTranslated(SimpleTestCase):
                 for field in model._meta.get_fields():
                     if getattr(field, "concrete", False) and getattr(field, "verbose_name", None):
                         texts.add(str(field.verbose_name).title())
-                        texts.update(str(choice[1]) for choice in getattr(field, "choices", None) or [])
+                        texts.update(str(choice[1]) for choice in (getattr(field, "choices", None) if not isinstance(field, CurrencyField) else None) or [])
                 missing.update({text: model.__name__ for text in texts if _untranslated(text)})
 
         self.assertEqual(missing, {})

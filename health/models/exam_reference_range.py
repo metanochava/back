@@ -1,10 +1,9 @@
 from django.core.exceptions import ValidationError
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from health.models.exam_parameter import ExamParameter
 
 
-class ExamReferenceRange(BaseModel):
+class ExamReferenceRange(models.BaseModel):
     """A reference interval of a numeric parameter, optionally restricted to
     a sex and/or an age band (in days, so newborns fit). The most specific
     matching range applies. critical_* are optional and only configured by

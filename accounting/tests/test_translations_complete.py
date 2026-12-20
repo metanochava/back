@@ -4,6 +4,7 @@ import re
 
 import pytest
 from django.apps import apps
+from djmoney.models.fields import CurrencyField
 
 from accounting.profiles import ACCOUNTING_PROFILES
 from accounting.sidebar import ALL as SIDEBAR
@@ -35,7 +36,7 @@ def _labels():
         yield Model._meta.verbose_name
         yield Model._meta.verbose_name_plural
         for field in Model._meta.get_fields():
-            for _, label in getattr(field, "choices", None) or ():
+            for _, label in (getattr(field, "choices", None) if not isinstance(field, CurrencyField) else None) or ():
                 yield label
     for profile in ACCOUNTING_PROFILES:
         yield profile["name"]

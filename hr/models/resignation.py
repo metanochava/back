@@ -1,9 +1,8 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from hr.models.resignation_status import ResignationStatus
 
 
-class Resignation(BaseModel):
+class Resignation(models.BaseModel):
     """Submitting a resignation is plain CRUD create (same pattern as
     LeaveRequest starting DRAFT) - only the ACCEPTED/WITHDRAWN transitions
     are actions, since ACCEPTED is what actually changes

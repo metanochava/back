@@ -10,6 +10,7 @@ import re
 
 import pytest
 from django.apps import apps
+from djmoney.models.fields import CurrencyField
 
 from hr.sidebar import ALL as HR_SIDEBAR
 from hr.dashboard import DASHBOARD as HR_DASHBOARD
@@ -50,7 +51,7 @@ def _choice_labels():
     # models.TextChoices, so a `TextChoices` grep never found them).
     for Model in apps.get_app_config("hr").get_models():
         for field in Model._meta.get_fields():
-            choices = getattr(field, "choices", None)
+            choices = getattr(field, "choices", None) if not isinstance(field, CurrencyField) else None
             if not choices:
                 continue
             for _, label in choices:

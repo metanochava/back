@@ -1,9 +1,8 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
 
-class PayrollItem(BaseModel):
+class PayrollItem(models.BaseModel):
     payroll = models.ForeignKey(
         'hr.Payroll',
         on_delete=models.CASCADE,
@@ -17,7 +16,7 @@ class PayrollItem(BaseModel):
     )
 
     description = models.CharField(max_length=255, null=True, blank=True)
-    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    amount = models.MoneyField(default_currency="MZN", max_digits=12, decimal_places=2)
 
     class Meta:
         ordering = ['component__name']

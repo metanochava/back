@@ -1,6 +1,6 @@
 # hr/views/review_competency_rating.py
 
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 
 from hr.models.review_competency_rating import ReviewCompetencyRating
 from hr.serializers.review_competency_rating import (

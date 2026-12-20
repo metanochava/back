@@ -1,7 +1,6 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
-class Paciente(BaseModel):
+class Paciente(models.BaseModel):
     STATUS_CHOICES=[
         ("Active","Active"),
         ("Inactive","Inactive"),

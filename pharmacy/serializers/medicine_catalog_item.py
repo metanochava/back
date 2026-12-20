@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from django_resaas.saas.core.base.serializers import BaseSerializer
+from django_resaas.serializers import BaseSerializer
 from pharmacy import catalogue_media_service as media_service
 from pharmacy.models.medicine_catalog_item import MedicineCatalogItem
 

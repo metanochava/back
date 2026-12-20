@@ -1,10 +1,9 @@
-from django.db import models
+from django_resaas.db import models
 from django.utils import timezone
-from django_resaas.saas.core.base.models import BaseModel
 from hr.models.disciplinary_action_type import DisciplinaryActionType
 
 
-class DisciplinaryAction(BaseModel):
+class DisciplinaryAction(models.BaseModel):
     """A concrete action taken within a DisciplinaryCase - as sensitive as
     its parent (pedido secção 41), gated by its own dedicated permissions
     the same way."""

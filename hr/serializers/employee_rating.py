@@ -1,6 +1,6 @@
 # hr/serializers/employee_rating.py
 
-from django_resaas.saas.core.base.serializers import BaseSerializer
+from django_resaas.serializers import BaseSerializer
 
 from hr.models.employee_rating import EmployeeRating
 

@@ -1,10 +1,9 @@
 # hr/models/employee_onboarding_task.py
 
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class EmployeeOnboardingTask(BaseModel):
+class EmployeeOnboardingTask(models.BaseModel):
     """A concrete task on a specific EmployeeOnboarding. title/description/
     category/order/is_required are COPIED from the OnboardingTemplateTask
     at start_onboarding() time (see onboarding_service.py) - never a live

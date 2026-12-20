@@ -1,17 +1,16 @@
-from django.db import models
+from django_resaas.db import models
 from django.db.models import Q
-from django_resaas.saas.core.base.models import BaseModel
 from catalog.models.pricelist import PriceList
 
 
-class PriceListItem(BaseModel):
+class PriceListItem(models.BaseModel):
     """The price of a product in a list from min_quantity units up (quantity
     breaks: the highest min_quantity reached applies)."""
 
     price_list = models.ForeignKey(PriceList, on_delete=models.CASCADE, related_name="items", verbose_name="Price list")
     product = models.ForeignKey("catalog.Product", on_delete=models.PROTECT, related_name="price_list_items")
     min_quantity = models.DecimalField(max_digits=16, decimal_places=3, default=1)
-    price = models.DecimalField(max_digits=14, decimal_places=2)
+    price = models.MoneyField(default_currency="MZN", max_digits=14, decimal_places=2)
 
     class Meta:
         # the table it had in inventory: moved to catalog without copying data

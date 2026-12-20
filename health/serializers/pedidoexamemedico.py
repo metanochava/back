@@ -1,4 +1,4 @@
-from django_resaas.saas.core.base.serializers import BaseSerializer
+from django_resaas.serializers import BaseSerializer
 from health.models.pedidoexamemedico import PedidoExameMedico
 from rest_framework import serializers
 from django_resaas.saas.serializers.user import UserSerializer

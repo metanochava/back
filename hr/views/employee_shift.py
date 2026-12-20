@@ -1,6 +1,6 @@
 # hr/views/employee_shift.py
 
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 
 from hr.models.employee_shift import EmployeeShift
 from hr.serializers.employee_shift import EmployeeShiftSerializer

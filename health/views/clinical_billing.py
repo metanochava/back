@@ -1,7 +1,7 @@
 """Clinical billing and material rules (who keeps them: the clinic's
 administration - Health Administrator), and the read-only records of what
 was charged / consumed per act. PROTECTED (BaseAPIView, per action)."""
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 
 from health.models.clinical_billing import ClinicalBillingRule, ClinicalCharge, ExamMaterialRule, MaterialConsumption
 from health.serializers.clinical_billing import (

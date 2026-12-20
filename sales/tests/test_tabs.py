@@ -92,10 +92,10 @@ class TabTests(TestCase):
         first = self.client.post(f"{BASE}{tab}/close/", {"tax": str(vat.id)}, format="json")
         self.assertEqual(first.status_code, 202, first.content)
         sale = Sale.objects.get(id=tab)
-        self.assertEqual((sale.estado, sale.total), (Sale.ESTADO_CONFIRMADA, Decimal("232.00")))
+        self.assertEqual((sale.estado, sale.total.amount), (Sale.ESTADO_CONFIRMADA, Decimal("232.00")))
         again = self.client.post(f"{BASE}{tab}/close/", {}, format="json")
         self.assertEqual(again.status_code, 202)
-        self.assertEqual(Sale.objects.get(id=tab).total, Decimal("232.00"))
+        self.assertEqual(Sale.objects.get(id=tab).total.amount, Decimal("232.00"))
         # a closed tab takes no orders and leaves the open list; its name is free again
         self.assertEqual(self._order(tab, self.beer).status_code, 409)
         self.assertEqual(self.client.get(BASE + "open_tabs/").data["data"], [])
@@ -117,7 +117,7 @@ class TabTests(TestCase):
         new = response.data["data"]
         self.assertEqual(new["tab_label"], "Table 4 (2)")
         self.assertEqual(Decimal(str(new["total"])), Decimal("150.00"))
-        self.assertEqual(Sale.objects.get(id=tab).total, Decimal("200.00"))
+        self.assertEqual(Sale.objects.get(id=tab).total.amount, Decimal("200.00"))
         bad = self.client.post(f"{BASE}{tab}/split/", {"items": [{"item": lines["Beer"], "quantidade": "9"}]},
                                format="json")
         self.assertEqual(bad.status_code, 400)

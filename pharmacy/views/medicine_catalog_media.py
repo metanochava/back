@@ -1,4 +1,4 @@
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 
 from pharmacy.models.medicine_catalog_media import MedicineCatalogMedia
 from pharmacy.serializers.medicine_catalog_media import MedicineCatalogMediaSerializer

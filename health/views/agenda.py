@@ -10,7 +10,7 @@ from django_resaas.saas.core.base.permissions import isPermited
 from django_resaas.saas.core.exceptions import ResaasAPIException
 from django.utils import timezone
 
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 from hr.models.employee import Employee
 
 from health.models.agenda import Agenda

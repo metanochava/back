@@ -1,8 +1,7 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class SaleItem(BaseModel):
+class SaleItem(models.BaseModel):
 
     sale = models.ForeignKey(
         "sales.Sale",
@@ -36,12 +35,12 @@ class SaleItem(BaseModel):
         decimal_places=3
     )
 
-    preco_unitario = models.DecimalField(
+    preco_unitario = models.MoneyField(default_currency="MZN", 
         max_digits=14,
         decimal_places=2
     )
 
-    desconto_valor = models.DecimalField(
+    desconto_valor = models.MoneyField(default_currency="MZN", 
         max_digits=14,
         decimal_places=2,
         default=0
@@ -86,7 +85,7 @@ class SaleItem(BaseModel):
 
     @property
     def subtotal(self):
-        return (self.quantidade * self.preco_unitario) - self.desconto_valor
+        return (self.quantidade * self.preco_unitario.amount) - self.desconto_valor.amount
 
     @property
     def tax_amount(self):

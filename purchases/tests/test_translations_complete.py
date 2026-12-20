@@ -5,6 +5,7 @@ import re
 
 import pytest
 from django.apps import apps
+from djmoney.models.fields import CurrencyField
 
 from django_resaas.saas.lang import ptpt as saas_ptpt
 from purchases.lang import ptpt
@@ -29,7 +30,7 @@ def _labels():
         yield Model._meta.verbose_name
         yield Model._meta.verbose_name_plural
         for field in Model._meta.get_fields():
-            for _, label in getattr(field, "choices", None) or ():
+            for _, label in (getattr(field, "choices", None) if not isinstance(field, CurrencyField) else None) or ():
                 yield label
     for profile in PURCHASES_PROFILES:
         yield profile["name"]

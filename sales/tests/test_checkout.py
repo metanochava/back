@@ -57,7 +57,7 @@ class CheckoutTests(TestCase):
         self.assertEqual(response.status_code, 201, response.content)
         sale = Sale.objects.get(id=response.data["data"]["id"])
         self.assertEqual(sale.estado, Sale.ESTADO_CONFIRMADA)
-        self.assertEqual(sale.total, Decimal("250.00"))              # the client's price is ignored
+        self.assertEqual(sale.total.amount, Decimal("250.00"))              # the client's price is ignored
         self.assertEqual(sorted(sale.itens.values_list("product_nome", flat=True)), ["Beer", "Water"])
         self.assertEqual(Decimal(str(response.data["data"]["total"])), Decimal("250.00"))
 
@@ -74,7 +74,7 @@ class CheckoutTests(TestCase):
 
         response = self._checkout([self._line(self.beer, "12")], customer=str(customer.id))
         self.assertEqual(response.status_code, 201, response.content)
-        self.assertEqual(Sale.objects.get(id=response.data["data"]["id"]).total, Decimal("960.00"))
+        self.assertEqual(Sale.objects.get(id=response.data["data"]["id"]).total.amount, Decimal("960.00"))
 
     def test_the_same_key_never_creates_a_second_sale(self):
         key = uuid.uuid4()
@@ -103,7 +103,7 @@ class CheckoutTests(TestCase):
         self.assertEqual(response.status_code, 201, response.content)
         sale = Sale.objects.get(id=response.data["data"]["id"])
         # (200 - 20) + 16% = 208.80
-        self.assertEqual((sale.desconto_total, sale.tax_total, sale.total),
+        self.assertEqual((sale.desconto_total.amount, sale.tax_total.amount, sale.total.amount),
                          (Decimal("20.00"), Decimal("28.80"), Decimal("208.80")))
         too_much = self._checkout([self._line(self.beer, "1", desconto_valor="101")])
         self.assertEqual(too_much.status_code, 400)

@@ -89,10 +89,10 @@ class OrdersAndKitchenTests(TestCase):
         self.assertEqual(accepted.status_code, 202, accepted.content)
         self.table.refresh_from_db()
         sale = Sale.objects.get(id=self.table.current_sale_id)
-        self.assertEqual(sale.total, Decimal("350.00"))
+        self.assertEqual(sale.total.amount, Decimal("350.00"))
         self.client.post(f"/api/hospitality/tableorders/{order_id}/accept/", {}, format="json")
         sale.refresh_from_db()
-        self.assertEqual(sale.total, Decimal("350.00"))                                   # not twice
+        self.assertEqual(sale.total.amount, Decimal("350.00"))                                   # not twice
         self.assertEqual(self.client.post(f"/api/hospitality/tableorders/{order_id}/reject/", {},
                                           format="json").status_code, 400)
 

@@ -1,10 +1,9 @@
 from django.conf import settings
-from django.db import models
-
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class CounterSale(BaseModel):
+
+class CounterSale(models.BaseModel):
     """
     A sale made at the pharmacy counter - walk-in, or the collection of an
     online order. The commercial record is the confirmed and paid sales.Sale
@@ -17,7 +16,7 @@ class CounterSale(BaseModel):
     online_order = models.OneToOneField("pharmacy.OnlineOrder", verbose_name="Online order",
                                         on_delete=models.PROTECT, null=True, blank=True,
                                         related_name="counter_sale")
-    total = models.DecimalField(verbose_name="Total", max_digits=14, decimal_places=2)
+    total = models.MoneyField(default_currency="MZN", verbose_name="Total", max_digits=14, decimal_places=2)
     payment_method = models.CharField(verbose_name="Payment method", max_length=20)
     payment_reference = models.CharField(verbose_name="Payment reference", max_length=100, blank=True, default="")
     prescription_required = models.BooleanField(verbose_name="Prescription required", default=False)

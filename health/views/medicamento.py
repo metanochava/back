@@ -1,9 +1,9 @@
 
-from django_resaas.saas.core.base.views import BaseAPIView
+from django_resaas.views import BaseAPIView
 from django_resaas.saas.core.decorators.action import resaas_action
 from rest_framework.response import Response
 from health.services import prescription_service
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import registerView
 from health.models.medicamento import Medicamento
 from health.serializers.medicamento import MedicamentoSerializer
 

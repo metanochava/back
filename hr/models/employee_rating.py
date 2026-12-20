@@ -1,7 +1,6 @@
 from django.core.validators import MaxValueValidator, MinValueValidator
-from django.db import models
+from django_resaas.db import models
 
-from django_resaas.saas.core.base.models import BaseModel
 
 
 class EmployeeRatingCommentStatus(models.TextChoices):
@@ -10,7 +9,7 @@ class EmployeeRatingCommentStatus(models.TextChoices):
     REJECTED = "rejected", "Rejected"
 
 
-class EmployeeRating(BaseModel):
+class EmployeeRating(models.BaseModel):
     """A rating (1-5 stars, optional comment) given to an employee.
 
     Generic (HR): any employee may be rated. The module that owns the

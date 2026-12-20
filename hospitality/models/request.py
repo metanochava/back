@@ -1,11 +1,10 @@
 from django.conf import settings
-from django.db import models
+from django_resaas.db import models
 from django.db.models import Q
 
-from django_resaas.saas.core.base.models import BaseModel
 
 
-class TableRequest(BaseModel):
+class TableRequest(models.BaseModel):
     """What a customer asks from the table's QR page: the waiter, or the
     bill. One open request per table and kind (tapping again changes
     nothing); the staff mark it handled (who and when)."""

@@ -1,4 +1,7 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
+
+from django_resaas.fields.phone import normalize_phone, validate_phone as validate_phone_number
 
 
 class PublicAppointmentRequestSerializer(serializers.Serializer):
@@ -21,3 +24,12 @@ class PublicAppointmentRequestSerializer(serializers.Serializer):
     reason = serializers.CharField(max_length=1000, required=False, allow_blank=True)
     # honeypot: hidden in the form, so only bots fill it in
     website = serializers.CharField(required=False, allow_blank=True)
+
+    def validate_phone(self, value):
+        # same rule as the model field (E.164 after removing spaces and separators)
+        value = normalize_phone(value)
+        try:
+            validate_phone_number(value)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages)
+        return value

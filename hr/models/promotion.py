@@ -1,10 +1,9 @@
 # hr/models/promotion.py
 
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class Promotion(BaseModel):
+class Promotion(models.BaseModel):
     """Immutable history record of a merit-based position/grade change
     (pedido secção 19: previous_position/new_position/effective_date/
     approved_by/reason). Created exclusively through

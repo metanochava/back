@@ -1,8 +1,7 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class StockMovement(BaseModel):
+class StockMovement(models.BaseModel):
     """
     Livro-razão de stock. Append-only: nunca é editado nem apagado
     fisicamente depois de criado — correções são sempre novos
@@ -64,7 +63,7 @@ class StockMovement(BaseModel):
         help_text="Obrigatório para movimentos do tipo 'ajuste'"
     )
 
-    custo_unitario = models.DecimalField(
+    custo_unitario = models.MoneyField(default_currency="MZN", 
         max_digits=14,
         decimal_places=2,
         null=True,

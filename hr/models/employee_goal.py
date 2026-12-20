@@ -1,10 +1,9 @@
-from django.db import models
+from django_resaas.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
-from django_resaas.saas.core.base.models import BaseModel
 from hr.models.employee_goal_status import EmployeeGoalStatus
 
 
-class EmployeeGoal(BaseModel):
+class EmployeeGoal(models.BaseModel):
     """A concrete objective for one Employee within a PerformanceCycle
     (pedido secção 33: "Goal -> Employee -> Target -> Progress ->
     Result"). Deliberately NOT split into a reusable template + per-
@@ -30,13 +29,9 @@ class EmployeeGoal(BaseModel):
     description = models.TextField(blank=True)
     target = models.CharField(max_length=255, blank=True)
 
-    # 0-100, one decimal of ponderation precision is plenty for a manual
-    # weighted-average read-out; nothing here computes a cycle-wide score
-    # yet, weight is captured so a future report can.
-    weight = models.DecimalField(
-        max_digits=5, decimal_places=2, null=True, blank=True,
-        validators=[MinValueValidator(0), MaxValueValidator(100)],
-    )
+    # 0-100 (PercentageField checks the range); nothing here computes a cycle-wide
+    # score yet, weight is captured so a future report can.
+    weight = models.PercentageField(null=True, blank=True)
 
     progress = models.PositiveSmallIntegerField(
         default=0,

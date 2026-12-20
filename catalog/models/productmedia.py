@@ -1,9 +1,8 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from django_resaas.saas.core.utils import upload_path
 
 
-class ProductMedia(BaseModel):
+class ProductMedia(models.BaseModel):
     """
     Galeria de um produto: imagens e/ou vídeo. Um único FileField
     genérico — FileFieldsMixin já classifica automaticamente o

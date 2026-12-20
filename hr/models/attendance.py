@@ -1,9 +1,8 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from hr.models.attendance_source import AttendanceSource
 
 
-class Attendance(BaseModel):
+class Attendance(models.BaseModel):
     employee = models.ForeignKey(
         'hr.Employee',
         on_delete=models.CASCADE,

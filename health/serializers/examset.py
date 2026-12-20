@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from django_resaas.saas.core.base.serializers import BaseSerializer
+from django_resaas.serializers import BaseSerializer
 from django_resaas.saas.core.utils.translate import Translate
 from health.models.examemedico import ExameMedico
 from health.models.examset import ExamSet

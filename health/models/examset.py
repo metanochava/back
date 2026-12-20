@@ -1,10 +1,9 @@
 from django.conf import settings
-from django.db import models
+from django_resaas.db import models
 from django.db.models import Q
-from django_resaas.saas.core.base.models import BaseModel
 
 
-class ExamSet(BaseModel):
+class ExamSet(models.BaseModel):
     """A named set of exams added to an exam request in one click (e.g.
     "Pre-operative", "Diabetes follow-up").
 

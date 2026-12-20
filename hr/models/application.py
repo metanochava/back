@@ -1,9 +1,8 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from hr.models.application_status import ApplicationStatus
 
 
-class Application(BaseModel):
+class Application(models.BaseModel):
     job_opening = models.ForeignKey(
         'hr.JobOpening',
         on_delete=models.CASCADE,

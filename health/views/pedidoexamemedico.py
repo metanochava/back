@@ -1,11 +1,11 @@
 from health.services import clinical_billing_service, reprint
 import uuid
 
-from django_resaas.saas.core.base.views import BaseAPIView
+from django_resaas.views import BaseAPIView
 from health.services.document_edit_policy import DocumentEditWindowMixin, author_name
 from health.services.document_signer import signer_role, with_category
 from django_resaas.saas.core.utils.translate import Translate
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import registerView
 from health.models.pedidoexamemedico import PedidoExameMedico
 from health.serializers.pedidoexamemedico import PedidoExameMedicoSerializer
 from health.models.resultadoexamemedico import ResultadoExameMedico

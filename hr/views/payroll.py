@@ -4,7 +4,7 @@ from django.db import transaction
 from rest_framework.response import Response
 from rest_framework import status
 
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 from django_resaas.saas.core.decorators.action import resaas_action
 
 from hr.models.payroll import Payroll
@@ -80,7 +80,7 @@ class PayrollAPIView(BaseAPIView):
 
         context["section_title"] = "Payroll Register"
         context["total_net_salary"] = sum(
-            (payroll.net_salary or 0) for payroll in queryset
+            (payroll.net_salary.amount or 0) for payroll in queryset
         )
 
         return context

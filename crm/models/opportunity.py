@@ -1,10 +1,9 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from crm.models.lead import Lead
 from crm.models.stage import Stage
 
 
-class Opportunity(BaseModel):
+class Opportunity(models.BaseModel):
     """A deal in the pipeline. status follows its stage: open, won or lost."""
 
     STATUS_OPEN = "open"
@@ -24,7 +23,7 @@ class Opportunity(BaseModel):
     customer_id = models.UUIDField("Customer", null=True, blank=True)
 
     stage = models.ForeignKey(Stage, on_delete=models.PROTECT, related_name="opportunities")
-    amount = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    amount = models.MoneyField(default_currency="MZN", max_digits=14, decimal_places=2, default=0)
     expected_close_date = models.DateField(null=True, blank=True)
     owner = models.ForeignKey(
         "useraccess.User", on_delete=models.PROTECT, null=True, blank=True, related_name="crm_opportunities"

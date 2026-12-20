@@ -1,4 +1,4 @@
-from django_resaas.saas.core.base.serializers import BaseSerializer
+from django_resaas.serializers import BaseSerializer
 from pharmacy.models.counter_sale import CounterSale
 
 

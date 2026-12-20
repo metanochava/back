@@ -1,8 +1,7 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class Lead(BaseModel):
+class Lead(models.BaseModel):
     """A potential customer not yet qualified. Converting it creates an
     Opportunity (crm.services.convert_lead)."""
 
@@ -33,7 +32,7 @@ class Lead(BaseModel):
     name = models.CharField(max_length=200, help_text="Contact person")
     company_name = models.CharField(max_length=200, null=True, blank=True)
     email = models.EmailField(null=True, blank=True)
-    phone = models.CharField(max_length=30, null=True, blank=True)
+    phone = models.PhoneNumberField(max_length=30, null=True, blank=True)
     source = models.CharField(max_length=20, choices=SOURCE_CHOICES, default="other")
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_NEW)
     owner = models.ForeignKey(

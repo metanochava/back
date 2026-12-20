@@ -1,15 +1,14 @@
 # hr/models/certification.py
 
-from django.db import models
+from django_resaas.db import models
 
-from django_resaas.saas.core.base.models import BaseModel
 
 
 def certificate_file_path(instance, file_name):
     return f"hr/certifications/{instance.employee_id}/{file_name}"
 
 
-class Certification(BaseModel):
+class Certification(models.BaseModel):
     """A certificate an Employee holds - either issued off an internal
     EmployeeTraining (training set) or standalone, an external
     certification the employee already had before joining (training left

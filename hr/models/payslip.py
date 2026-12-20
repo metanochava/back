@@ -1,9 +1,8 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from django_resaas.saas.core.utils import upload_path
 
 
-class Payslip(BaseModel):
+class Payslip(models.BaseModel):
     payroll = models.OneToOneField(
         'hr.Payroll',
         on_delete=models.CASCADE,

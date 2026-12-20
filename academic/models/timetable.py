@@ -1,10 +1,9 @@
-from django.db import models
+from django_resaas.db import models
 from django.db.models import Q
 
-from django_resaas.saas.core.base.models import BaseModel
 
 
-class TimetableSlot(BaseModel):
+class TimetableSlot(models.BaseModel):
     """One lesson of a class's week: a subject, at a weekday and time, with a
     teacher and a room. A class, a teacher or a room is never in two slots
     at the same time in a year (academic.services.timetable_service). The
@@ -40,7 +39,7 @@ class TimetableSlot(BaseModel):
         crud = True
 
 
-class PriorSchooling(BaseModel):
+class PriorSchooling(models.BaseModel):
     """A student's schooling before this institution (a transfer in): kept as
     it was declared, so the student's history is complete."""
 

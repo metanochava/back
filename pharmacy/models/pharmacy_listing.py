@@ -1,9 +1,8 @@
-from django.db import models
-
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class PharmacyListing(BaseModel):
+
+class PharmacyListing(models.BaseModel):
     """
     A pharmacy (Branch) on the marketplace. Only a published listing of an
     Entity with the farmacia module active is shown; nothing is published by
@@ -15,7 +14,7 @@ class PharmacyListing(BaseModel):
     """
 
     published = models.BooleanField(verbose_name="Published", default=False)
-    public_phone = models.CharField(verbose_name="Public phone", max_length=40, blank=True, default="")
+    public_phone = models.PhoneNumberField(verbose_name="Public phone", max_length=40, blank=True, default="")
     opening_hours = models.TextField(verbose_name="Opening hours", blank=True, default="")
     # ISO 4217 code of the prices this pharmacy charges (e.g. MZN)
     currency = models.CharField(verbose_name="Currency", max_length=3)

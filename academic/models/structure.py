@@ -2,13 +2,12 @@
 grading scales, levels, programmes, grade levels, subjects, curricula,
 academic years and periods. Configured once by the Entity; everything else
 (classes, enrolments, grades) hangs from it."""
-from django.db import models
+from django_resaas.db import models
 from django.db.models import Q
 
-from django_resaas.saas.core.base.models import BaseModel
 
 
-class GradingScale(BaseModel):
+class GradingScale(models.BaseModel):
     KIND_NUMERIC = "numeric"
     KIND_QUALITATIVE = "qualitative"
     KIND_CHOICES = ((KIND_NUMERIC, "Numeric"), (KIND_QUALITATIVE, "Qualitative"))
@@ -41,7 +40,7 @@ class GradingScale(BaseModel):
         return self.name
 
 
-class EducationLevel(BaseModel):
+class EducationLevel(models.BaseModel):
     name = models.CharField(max_length=80)
     code = models.CharField(max_length=20)
     order = models.PositiveSmallIntegerField(default=0)
@@ -68,7 +67,7 @@ class EducationLevel(BaseModel):
         return self.name
 
 
-class Programme(BaseModel):
+class Programme(models.BaseModel):
     level = models.ForeignKey(EducationLevel, on_delete=models.PROTECT, related_name="programmes")
     name = models.CharField(max_length=150)
     code = models.CharField(max_length=20)
@@ -95,7 +94,7 @@ class Programme(BaseModel):
         return self.name
 
 
-class GradeLevel(BaseModel):
+class GradeLevel(models.BaseModel):
     """A class / curricular year of a programme ("5th grade", "1st year")."""
 
     programme = models.ForeignKey(Programme, on_delete=models.CASCADE, related_name="grade_levels")
@@ -122,7 +121,7 @@ class GradeLevel(BaseModel):
         return f"{self.programme} - {self.name}"
 
 
-class Subject(BaseModel):
+class Subject(models.BaseModel):
     name = models.CharField(max_length=120)
     code = models.CharField(max_length=20)
     weekly_hours = models.DecimalField(max_digits=5, decimal_places=1, null=True, blank=True)
@@ -148,7 +147,7 @@ class Subject(BaseModel):
         return self.name
 
 
-class AcademicYear(BaseModel):
+class AcademicYear(models.BaseModel):
     STATUS_PLANNED = "planned"
     STATUS_OPEN = "open"
     STATUS_CLOSED = "closed"
@@ -181,7 +180,7 @@ class AcademicYear(BaseModel):
         return self.name
 
 
-class AcademicPeriod(BaseModel):
+class AcademicPeriod(models.BaseModel):
     """A term / semester of an academic year (or the whole year)."""
 
     academic_year = models.ForeignKey(AcademicYear, on_delete=models.CASCADE, related_name="periods")
@@ -209,7 +208,7 @@ class AcademicPeriod(BaseModel):
         return f"{self.academic_year} - {self.name}"
 
 
-class CurriculumItem(BaseModel):
+class CurriculumItem(models.BaseModel):
     """What a grade level studies: a subject, optionally in one period."""
 
     grade_level = models.ForeignKey(GradeLevel, on_delete=models.CASCADE, related_name="curriculum")

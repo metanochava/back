@@ -176,6 +176,8 @@ FRONT_OFFICE_PROFILES = [
             # read the product categories (the pickers of the sale and product forms)
             "list_productcategory", "view_productcategory",
             "add_person", "add_document", "add_personcontact",
+            # duplicate check before registering a patient (POST persons/match/)
+            "match_person",
             # editing a patient (change_paciente) also saves the Person, its
             # contacts and documents (quasar_resaas usePersonIntake.saveExisting),
             # loads them (list_*) and picks the document type

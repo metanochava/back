@@ -1,9 +1,8 @@
-from django.db import models
-
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class PostingRule(BaseModel):
+
+class PostingRule(models.BaseModel):
     """
     Turns a business event into an automatic journal entry, configured per
     Entity without code: when `event` is emitted with an amount, post

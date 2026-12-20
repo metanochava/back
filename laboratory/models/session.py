@@ -1,10 +1,9 @@
-from django.db import models
+from django_resaas.db import models
 from django.db.models import Q
 
-from django_resaas.saas.core.base.models import BaseModel
 
 
-class LabSession(BaseModel):
+class LabSession(models.BaseModel):
     """A practical session of a class in a room: planned -> running -> ended
     (or cancelled). Students are seated at workstations; exercises
     (pedagogica assignments) are distributed; while it runs, its teacher may
@@ -43,7 +42,7 @@ class LabSession(BaseModel):
         crud = True
 
 
-class SeatAssignment(BaseModel):
+class SeatAssignment(models.BaseModel):
     """A student (enrolment) at a workstation in a session: one workstation
     per student and one student per workstation."""
 
@@ -70,7 +69,7 @@ class SeatAssignment(BaseModel):
         crud = True
 
 
-class SessionExercise(BaseModel):
+class SessionExercise(models.BaseModel):
     """An exercise distributed in a session: a pedagogica assignment of the
     session's class."""
 
@@ -88,7 +87,7 @@ class SessionExercise(BaseModel):
         crud = True
 
 
-class RemoteAccessSession(BaseModel):
+class RemoteAccessSession(models.BaseModel):
     """A teacher's remote access to a seated student's workstation, during a
     running session, with a reason and a time limit; never hidden - the
     student sees it (remote_access_service), every start and end is audited."""

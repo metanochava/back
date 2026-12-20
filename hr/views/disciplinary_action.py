@@ -1,6 +1,6 @@
 # hr/views/disciplinary_action.py
 
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 
 from hr.models.disciplinary_action import DisciplinaryAction
 from hr.serializers.disciplinary_action import DisciplinaryActionSerializer

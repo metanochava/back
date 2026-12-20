@@ -1,10 +1,9 @@
-from django.db import models
+from django_resaas.db import models
 
-from django_resaas.saas.core.base.models import BaseModel
 from health.models.clinical_document_state import active_state_field
 
 
-class ResultParameterValue(BaseModel):
+class ResultParameterValue(models.BaseModel):
 
     # a patient document: Active from creation (saude/models/clinical_document_state.py)
     state = active_state_field()

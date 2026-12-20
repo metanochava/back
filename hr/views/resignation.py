@@ -4,7 +4,7 @@ from django.db import transaction
 from rest_framework.response import Response
 from rest_framework import status
 
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 from django_resaas.saas.core.decorators.action import resaas_action
 
 from hr.models.resignation import Resignation

@@ -1,9 +1,8 @@
-from django.db import models
-
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class PurchaseOrder(BaseModel):
+
+class PurchaseOrder(models.BaseModel):
     """
     A purchase order to a Supplier. Status, totals, number and the audit
     fields are never accepted from the client: purchases.services derives
@@ -52,7 +51,7 @@ class PurchaseOrder(BaseModel):
 
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_DRAFT)
 
-    total = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    total = models.MoneyField(default_currency="MZN", max_digits=14, decimal_places=2, default=0)
 
     notes = models.TextField(null=True, blank=True)
 

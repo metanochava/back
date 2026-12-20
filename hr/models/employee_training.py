@@ -1,9 +1,8 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from hr.models.employee_training_status import EmployeeTrainingStatus
 
 
-class EmployeeTraining(BaseModel):
+class EmployeeTraining(models.BaseModel):
     """An Employee's enrollment in one TrainingSession. Created exclusively
     through TrainingSessionAPIView.enroll() (hr/views/training_session.py),
     which enforces capacity/no-duplicate-enrollment in the same

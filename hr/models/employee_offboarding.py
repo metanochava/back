@@ -1,9 +1,8 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from hr.models.employee_offboarding_status import EmployeeOffboardingStatus
 
 
-class EmployeeOffboarding(BaseModel):
+class EmployeeOffboarding(models.BaseModel):
     """Exit checklist for a terminated/resigned Employee - same
     progress/checklist shape as EmployeeOnboarding (Fase 5), but
     DELIBERATELY without a separate "OffboardingTemplate" model: offboarding

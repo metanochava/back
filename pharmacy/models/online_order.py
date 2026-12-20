@@ -1,10 +1,9 @@
 from django.conf import settings
-from django.db import models
-
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class OnlineOrder(BaseModel):
+
+class OnlineOrder(models.BaseModel):
     """
     A buyer's reservation at ONE pharmacy (its Entity and Branch): the stock is
     held (inventory StockReservation, source "pharmacy.online_order") until the
@@ -32,12 +31,12 @@ class OnlineOrder(BaseModel):
     buyer = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="Buyer", on_delete=models.PROTECT,
                               related_name="farmacia_online_orders")
     contact_name = models.CharField(verbose_name="Contact name", max_length=150)
-    contact_phone = models.CharField(verbose_name="Contact phone", max_length=40)
+    contact_phone = models.PhoneNumberField(verbose_name="Contact phone", max_length=40)
     status = models.CharField(verbose_name="Status", max_length=10, choices=STATUS_CHOICES, default=STATUS_RESERVED)
     # inventory.Warehouse.id that holds the stock (loose reference)
     warehouse_id = models.UUIDField(verbose_name="Warehouse")
     currency = models.CharField(verbose_name="Currency", max_length=3)
-    total = models.DecimalField(verbose_name="Total", max_digits=14, decimal_places=2)
+    total = models.MoneyField(default_currency="MZN", verbose_name="Total", max_digits=14, decimal_places=2)
     prescription_required = models.BooleanField(verbose_name="Prescription required", default=False)
     expires_at = models.DateTimeField(verbose_name="Reserved until")
     # one order per pharmacy and request: a retried request returns the same orders
@@ -74,7 +73,7 @@ class OnlineOrder(BaseModel):
         return self.reference
 
 
-class OnlineOrderItem(BaseModel):
+class OnlineOrderItem(models.BaseModel):
     """One line of an online order: snapshot of the offer when it was placed."""
 
     order = models.ForeignKey("pharmacy.OnlineOrder", verbose_name="Online order", on_delete=models.CASCADE,
@@ -86,7 +85,7 @@ class OnlineOrderItem(BaseModel):
     product_id = models.UUIDField(verbose_name="Product")
     medicine_name = models.CharField(verbose_name="Medicine", max_length=255)
     quantity = models.DecimalField(verbose_name="Quantity", max_digits=16, decimal_places=3)
-    unit_price = models.DecimalField(verbose_name="Unit price", max_digits=14, decimal_places=2)
+    unit_price = models.MoneyField(default_currency="MZN", verbose_name="Unit price", max_digits=14, decimal_places=2)
     prescription_required = models.BooleanField(verbose_name="Prescription required", default=False)
 
     class Meta:
@@ -101,7 +100,7 @@ class OnlineOrderItem(BaseModel):
 
     @property
     def subtotal(self):
-        return self.quantity * self.unit_price
+        return self.quantity * self.unit_price.amount
 
     def __str__(self):
         return f"{self.medicine_name} x{self.quantity}"

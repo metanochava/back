@@ -1,6 +1,6 @@
 from rest_framework.response import Response
 from django_resaas.saas.core.base.dashboard import TenantDashboardAPIView
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import registerView
 from health.models.atestadomedico import AtestadoMedico
 from health.models.guiatransferencia import GuiaTransferencia
 from health.models.relatoriomedico import RelatorioMedico

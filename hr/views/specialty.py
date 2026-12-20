@@ -1,6 +1,6 @@
 # hr/views/specialty.py
 
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 
 from hr.models.specialty import Specialty
 from hr.serializers.specialty import SpecialtySerializer

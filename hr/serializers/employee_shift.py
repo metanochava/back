@@ -1,7 +1,7 @@
 # hr/serializers/employee_shift.py
 
 from rest_framework import serializers
-from django_resaas.saas.core.base.serializers import BaseSerializer
+from django_resaas.serializers import BaseSerializer
 
 from hr.models.employee_shift import EmployeeShift
 from hr.models.employee import Employee

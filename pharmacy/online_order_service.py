@@ -338,7 +338,7 @@ def _sell(entity_id, branch_id, user, lines, online_order, payment_method, payme
             _close(order, user=user, status_value=OnlineOrder.STATUS_EXPIRED)
         if order.status != OnlineOrder.STATUS_RESERVED:
             raise not_reserved()
-        sold = [(item.product_id, item.quantity, item.unit_price, item.prescription_required)
+        sold = [(item.product_id, item.quantity, item.unit_price.amount, item.prescription_required)
                 for item in order.items.all()]
         warehouse_id = order.warehouse_id
         # the order's units become the sale's (reserved again below, under lock)
@@ -374,7 +374,7 @@ def _sell(entity_id, branch_id, user, lines, online_order, payment_method, payme
         sales_services.confirm_sale(sale=sale, user=user)
     except DjangoValidationError:
         raise insufficient_stock()
-    sales_services.add_payment(sale=sale, valor=sale.total, forma_pagamento=payment_method, user=user,
+    sales_services.add_payment(sale=sale, valor=sale.total.amount, forma_pagamento=payment_method, user=user,
                                referencia=(payment_reference or None))
 
     verified_by = user if prescription_required else None

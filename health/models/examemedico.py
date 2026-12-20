@@ -1,8 +1,7 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class ExameMedico(BaseModel):
+class ExameMedico(models.BaseModel):
 
     codigo = models.CharField(
         max_length=50,

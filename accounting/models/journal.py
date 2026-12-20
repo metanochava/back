@@ -1,9 +1,8 @@
-from django.db import models
-
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class Journal(BaseModel):
+
+class Journal(models.BaseModel):
     """A book entries are posted in (general, sales, purchases, cash, bank).
     Its code prefixes the number of every entry posted in it."""
 
