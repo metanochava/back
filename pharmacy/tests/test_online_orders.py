@@ -211,7 +211,7 @@ class CollectOrderTests(OnlineOrderTestCase):
 
         self.assertEqual(response.status_code, 201, response.content)
         sale = Sale.objects.get(id=response.json()["sale_id"])
-        self.assertEqual((sale.estado, sale.total, sale.entity_id), ("paga", Decimal("100.00"), self.a.entity.id))
+        self.assertEqual((sale.estado, sale.total.amount, sale.entity_id), ("paga", Decimal("100.00"), self.a.entity.id))
         self.assertEqual(Payment.objects.get(sale=sale).forma_pagamento, "mpesa")
         out = StockMovement.objects.filter(documento_origem_tipo="sale", documento_origem_id=sale.id)
         self.assertEqual(sum(m.quantidade for m in out), Decimal("-2"))
@@ -281,7 +281,7 @@ class CounterSaleTests(OnlineOrderTestCase):
 
         self.assertEqual(response.status_code, 201, response.content)
         sale = Sale.objects.get(id=response.json()["sale_id"])
-        self.assertEqual((sale.estado, sale.total, sale.stock_tracked), ("paga", Decimal("150.00"), True))
+        self.assertEqual((sale.estado, sale.total.amount, sale.stock_tracked), ("paga", Decimal("150.00"), True))
         self.assertEqual(self.available(self.a, self.a_paracetamol), Decimal("2"))
         self.assertEqual(response.json()["prescription_required"], False)
 

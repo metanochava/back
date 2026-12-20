@@ -12,7 +12,7 @@ from rest_framework import status
 from health.services import exam_request_service, lab_result_service
 from health.models.paciente import Paciente
 
-from django_resaas.saas.core.base.views import (
+from django_resaas.views import (
     BaseAPIView,
     registerView,
 )

@@ -1,10 +1,9 @@
 # hr/models/transfer.py
 
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class Transfer(BaseModel):
+class Transfer(models.BaseModel):
     """Immutable history record of a Branch/Department/Position change
     (pedido secção 18). Created exclusively through
     EmployeeAPIView.apply_transfer (hr/views/employee.py), which validates

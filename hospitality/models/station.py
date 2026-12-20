@@ -1,11 +1,10 @@
 from django.conf import settings
-from django.db import models
+from django_resaas.db import models
 from django.db.models import Q
 
-from django_resaas.saas.core.base.models import BaseModel
 
 
-class PrepStation(BaseModel):
+class PrepStation(models.BaseModel):
     """Where ordered items are prepared: the kitchen, the bar. Its catalogue
     categories (ids of catalog categories - catalog stays generic) decide
     which items reach its screen; an item of no station's category is served
@@ -35,7 +34,7 @@ class PrepStation(BaseModel):
         return self.name
 
 
-class PrepTicket(BaseModel):
+class PrepTicket(models.BaseModel):
     """What a station has to prepare for one tab: new -> preparing -> ready
     -> served (new -> ready is allowed). Orders on the tab join its NEW
     ticket; once the station starts it, the next orders make a new ticket."""
@@ -81,7 +80,7 @@ class PrepTicket(BaseModel):
         routes = {"list": "list_prepticket"}
 
 
-class PrepTicketLine(BaseModel):
+class PrepTicketLine(models.BaseModel):
     ticket = models.ForeignKey("hospitality.PrepTicket", on_delete=models.CASCADE, related_name="lines")
     product_id = models.UUIDField()
     product_nome = models.CharField(max_length=255)

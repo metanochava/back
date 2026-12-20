@@ -1,9 +1,8 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from hr.models.leave_balance_entry_type import LeaveBalanceEntryType
 
 
-class LeaveBalanceEntry(BaseModel):
+class LeaveBalanceEntry(models.BaseModel):
     """A ledger, not a decremented counter (pedido secção 26, explícito:
     "+ Annual allocation, - Approved leave, + Adjustment, - Expired days").
     An employee's current balance for a LeaveType is always the sum of

@@ -1,6 +1,6 @@
 # hr/views/interview.py
 
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 
 from hr.models.interview import Interview
 from hr.serializers.interview import InterviewSerializer

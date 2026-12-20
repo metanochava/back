@@ -1,9 +1,8 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from hr.models.leave_request_status import LeaveRequestStatus
 
 
-class LeaveRequest(BaseModel):
+class LeaveRequest(models.BaseModel):
     employee = models.ForeignKey(
         'hr.Employee',
         on_delete=models.CASCADE,

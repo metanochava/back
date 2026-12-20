@@ -1,8 +1,7 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class Customer(BaseModel):
+class Customer(models.BaseModel):
     """
     Cliente. Não duplica nome/email/telefone de uma Person — quando é
     individual, esses dados vêm sempre de 'person'.
@@ -58,7 +57,7 @@ class Customer(BaseModel):
         help_text="Prazo de pagamento em dias"
     )
 
-    credit_limit = models.DecimalField(
+    credit_limit = models.MoneyField(default_currency="MZN", 
         max_digits=14,
         decimal_places=2,
         default=0

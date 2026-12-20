@@ -1,11 +1,10 @@
-from django.db import models
+from django_resaas.db import models
 from django.core.exceptions import ValidationError
-from django_resaas.saas.core.base.models import BaseModel
 from hr.models.training_session_mode import TrainingSessionMode
 from hr.models.training_session_status import TrainingSessionStatus
 
 
-class TrainingSession(BaseModel):
+class TrainingSession(models.BaseModel):
     """A scheduled instance of a Course (pedido secção 35). instructor is
     plain free text rather than an Employee FK - an external trainer is a
     common case this project has no other record for, and forcing every

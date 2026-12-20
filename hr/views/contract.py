@@ -1,6 +1,6 @@
 # hr/views/contract.py
 
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 
 from hr.models.contract import Contract
 from hr.serializers.contract import ContractSerializer

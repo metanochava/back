@@ -6,7 +6,7 @@ A saude model that reaches the Paciente through its relations must declare
 from django.apps import apps
 from django.test import SimpleTestCase
 
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 # the patient itself: Inactive there means "merged into another" (patient_merge_service)
 NOT_DOCUMENTS = {"Paciente", "PatientMerge"}
@@ -30,7 +30,7 @@ class PatientDocumentsAreActiveTests(SimpleTestCase):
         inactive = [
             model.__name__
             for model in apps.get_app_config("health").get_models()
-            if issubclass(model, BaseModel)
+            if issubclass(model, models.BaseModel)
             and model.__name__ not in NOT_DOCUMENTS
             and _reaches_patient(model)
             and model._meta.get_field("state").default != "Active"

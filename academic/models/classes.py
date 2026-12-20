@@ -1,12 +1,11 @@
 """Class groups, students, guardians and enrolments. Identity stays in
 django_resaas Person (never copied); teachers are hr.Employee."""
-from django.db import models
+from django_resaas.db import models
 from django.db.models import Q
 
-from django_resaas.saas.core.base.models import BaseModel
 
 
-class ClassGroup(BaseModel):
+class ClassGroup(models.BaseModel):
     """A class ("5th A, morning") of an academic year and grade level, in a branch."""
 
     SHIFT_CHOICES = (("morning", "Morning"), ("afternoon", "Afternoon"), ("evening", "Evening"), ("full_day", "Full day"))
@@ -40,7 +39,7 @@ class ClassGroup(BaseModel):
         return f"{self.name} ({self.academic_year})"
 
 
-class Student(BaseModel):
+class Student(models.BaseModel):
     STATUS_ACTIVE = "active"
     STATUS_INACTIVE = "inactive"
     STATUS_GRADUATED = "graduated"
@@ -75,7 +74,7 @@ class Student(BaseModel):
         return f"{self.number} - {self.person}"
 
 
-class Guardian(BaseModel):
+class Guardian(models.BaseModel):
     RELATIONSHIP_CHOICES = (("mother", "Mother"), ("father", "Father"), ("grandparent", "Grandparent"),
                             ("sibling", "Sibling"), ("uncle_aunt", "Uncle / aunt"), ("legal_guardian", "Legal guardian"),
                             ("other", "Other"))
@@ -106,7 +105,7 @@ class Guardian(BaseModel):
         crud = True
 
 
-class Enrolment(BaseModel):
+class Enrolment(models.BaseModel):
     """A student in a programme / grade level (and class) for an academic year.
     Its status changes only through enrolment_service (never a PATCH), each
     change recorded in EnrolmentStatusChange."""
@@ -154,7 +153,7 @@ class Enrolment(BaseModel):
         crud = True
 
 
-class EnrolmentStatusChange(BaseModel):
+class EnrolmentStatusChange(models.BaseModel):
     """Who changed an enrolment's status, when, from what, to what and why."""
 
     enrolment = models.ForeignKey(Enrolment, on_delete=models.CASCADE, related_name="status_changes", editable=False)

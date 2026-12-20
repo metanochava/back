@@ -1,9 +1,8 @@
-from django.db import models
-
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class FiscalPeriod(BaseModel):
+
+class FiscalPeriod(models.BaseModel):
     """A period entries are dated in. When an Entity has periods, an entry can
     only be posted on a date inside an OPEN one; closing a period freezes it."""
 

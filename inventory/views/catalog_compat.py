@@ -2,7 +2,7 @@
 The old /api/inventory/<resource>/ routes stay for clients that still call
 them (same views, same permissions, the inventory module active). New code
 uses /api/catalog/. Remove once nothing calls them."""
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import registerView
 
 from catalog.views.price_list_item import PriceListItemAPIView
 from catalog.views.pricelist import PriceListAPIView

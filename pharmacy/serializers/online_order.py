@@ -1,7 +1,7 @@
 from django.utils import timezone
 from rest_framework import serializers
 
-from django_resaas.saas.core.base.serializers import BaseSerializer
+from django_resaas.serializers import BaseSerializer
 from pharmacy.models.online_order import OnlineOrder, OnlineOrderItem
 
 

@@ -55,7 +55,7 @@ class CrmTests(TestCase):
         self.assertEqual(response.status_code, 202, response.data)
         opportunity = Opportunity.objects.get(id=response.data["id"])
         self.assertEqual(opportunity.stage, self.stages["Prospecting"])
-        self.assertEqual(opportunity.amount, Decimal("5000"))
+        self.assertEqual(opportunity.amount.amount, Decimal("5000"))
         self.assertEqual(opportunity.lead, self.lead)
         self.lead.refresh_from_db()
         self.assertEqual(self.lead.status, Lead.STATUS_CONVERTED)

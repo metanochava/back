@@ -1,7 +1,7 @@
 # hr/serializers/payroll_item.py
 
 from rest_framework import serializers
-from django_resaas.saas.core.base.serializers import BaseSerializer
+from django_resaas.serializers import BaseSerializer
 
 from hr.models.payroll_item import PayrollItem
 from hr.models.payroll import Payroll

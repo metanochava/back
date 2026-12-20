@@ -1,8 +1,7 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class InventoryCountLine(BaseModel):
+class InventoryCountLine(models.BaseModel):
 
     inventory_count = models.ForeignKey(
         "inventory.InventoryCount",

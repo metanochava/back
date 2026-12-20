@@ -1,10 +1,9 @@
-from django.db import models
+from django_resaas.db import models
 
-from django_resaas.saas.core.base.models import BaseModel
 from django_resaas.saas.core.utils import upload_path
 
 
-class LessonPlan(BaseModel):
+class LessonPlan(models.BaseModel):
     """What a teacher plans to teach a class in a subject (objectives, content,
     activities, resources); a lesson can follow it."""
 
@@ -36,7 +35,7 @@ class LessonPlan(BaseModel):
         crud = True
 
 
-class Lesson(BaseModel):
+class Lesson(models.BaseModel):
     """A lesson as written on the digital board: the explanation in ordered
     blocks (text, image, document, diagram, drawing), with its date, subject
     and class. Published, the class's students consult it later; searchable
@@ -71,7 +70,7 @@ class Lesson(BaseModel):
         crud = True
 
 
-class LessonAttachment(BaseModel):
+class LessonAttachment(models.BaseModel):
     """An image, document or drawing used by a lesson's blocks."""
 
     KIND_IMAGE = "image"

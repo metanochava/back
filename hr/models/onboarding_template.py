@@ -1,10 +1,9 @@
 # hr/models/onboarding_template.py
 
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class OnboardingTemplate(BaseModel):
+class OnboardingTemplate(models.BaseModel):
     """A reusable checklist definition for an Entity (pedido secção 31) -
     optionally scoped to a Department/Position so a role can have its own
     onboarding, or left generic. EmployeeOnboarding (below) copies this

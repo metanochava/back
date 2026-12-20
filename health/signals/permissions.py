@@ -33,22 +33,22 @@ ACTION_PERMISSIONS = [
 # ActionSyncService não os cria sozinho: temos de os criar aqui, tal
 # como inventory/signals.py já faz para os seus próprios dashboards.
 DASHBOARD_PERMISSIONS = [
-    ("view_dashboard_saude_medicacao", "Can view Medicação dashboard"),
-    ("view_dashboard_saude_documentos_medicos", "Can view Documentos Médicos dashboard"),
-    ("view_dashboard_saude_exames", "Can view Exames dashboard"),
-    ("view_dashboard_saude_historico_clinico", "Can view Histórico Clínico dashboard"),
+    ("view_dashboard_health_medicacao", "Can view Medicação dashboard"),
+    ("view_dashboard_health_documentos_medicos", "Can view Documentos Médicos dashboard"),
+    ("view_dashboard_health_exames", "Can view Exames dashboard"),
+    ("view_dashboard_health_historico_clinico", "Can view Histórico Clínico dashboard"),
     # Dashboard do motor genérico (django_resaas.saas.core.dashboards),
     # declarado em saude/dashboard.py - nome distinto de
-    # 'view_saude_dashboard' (o dashboard antigo, DashBoarde.vue) e dos
+    # 'view_health_dashboard' (o dashboard antigo, DashBoarde.vue) e dos
     # 4 acima (dashboards por grupo do sidebar antigo), para não colidir
     # com nenhum dos dois.
-    ("view_dashboard_saude_clinica", "Can view Clínica dashboard"),
+    ("view_dashboard_health_clinica", "Can view Clínica dashboard"),
     # Operational dashboards per work area (saude/dashboard.py's
     # DASHBOARDS) - granted to the matching profiles by saude/profiles.py
-    ("view_dashboard_saude_reception", "Can view Reception dashboard"),
-    ("view_dashboard_saude_nursing", "Can view Nursing dashboard"),
-    ("view_dashboard_saude_doctor", "Can view Doctor dashboard"),
-    ("view_dashboard_saude_laboratory", "Can view Laboratory dashboard"),
+    ("view_dashboard_health_reception", "Can view Reception dashboard"),
+    ("view_dashboard_health_nursing", "Can view Nursing dashboard"),
+    ("view_dashboard_health_doctor", "Can view Doctor dashboard"),
+    ("view_dashboard_health_laboratory", "Can view Laboratory dashboard"),
     # Patient portal (saude/views/patient_portal.py) - capabilities of the
     # portal, always on the caller's OWN data (ownership is enforced by the
     # service, never by these codenames). Granted to the "Patient" profile.
@@ -118,13 +118,13 @@ def create_and_grant_dashboard_permissions(sender, **kwargs):
         created.append(perm)
 
     # The old saude dashboard (DashBoarde.vue, sidebar entry / route
-    # 'view_saude_dashboard', granted to Health Administrator by
+    # 'view_health_dashboard', granted to Health Administrator by
     # saude/profiles.py) was only created by the app scaffolding, under a
     # "sidebar" content type - never on a fresh database. Created here with
     # that SAME content type, so an existing row is reused, never duplicated.
     sidebar_type, _ = ContentType.objects.get_or_create(app_label="health", model="sidebar")
     perm, _ = Permission.objects.get_or_create(
-        codename="view_saude_dashboard",
+        codename="view_health_dashboard",
         content_type=sidebar_type,
         defaults={"name": "Can view saude dashboard"},
     )

@@ -23,11 +23,11 @@ def _receipt_context(request, sale, paper):
         "lines": [{
             "name": item.product_nome,
             "qty": item.quantidade,
-            "unit": item.preco_unitario,
-            "discount": item.desconto_valor,
-            "total": item.quantidade * item.preco_unitario - (item.desconto_valor or 0),
+            "unit": item.preco_unitario.amount,
+            "discount": item.desconto_valor.amount,
+            "total": item.quantidade * item.preco_unitario.amount - (item.desconto_valor.amount or 0),
         } for item in sale.itens.all()],
-        "payments": [{"method": t(methods.get(p.forma_pagamento, p.forma_pagamento)), "value": p.valor,
+        "payments": [{"method": t(methods.get(p.forma_pagamento, p.forma_pagamento)), "value": p.valor.amount,
                       "reference": p.referencia} for p in sale.pagamentos.all()],
         "labels": {key: t(text) for key, text in {
             "receipt": "Receipt", "customer": "Customer", "date": "Date", "item": "Item", "qty": "Qty",
@@ -52,7 +52,7 @@ def _receipt_verify(sale):
     return {
         "Receipt": _number(sale),
         "Date": timezone.localtime(sale.created_at).strftime("%Y-%m-%d %H:%M"),
-        "Total": f"{sale.total:.2f}",
+        "Total": f"{sale.total.amount:.2f}",
         "Status": states.get(sale.estado, sale.get_estado_display()),
         "__voided__": sale.estado == Sale.ESTADO_ANULADA,
     }

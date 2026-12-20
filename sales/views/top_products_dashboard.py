@@ -1,7 +1,7 @@
 from django.db.models import F, Sum, DecimalField, ExpressionWrapper
 from rest_framework.response import Response
 from django_resaas.saas.core.base.dashboard import TenantDashboardAPIView
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import registerView
 from sales.models import SaleItem
 from sales.views._common import _active_sales_in_period
 

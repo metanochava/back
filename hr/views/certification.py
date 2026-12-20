@@ -1,6 +1,6 @@
 # hr/views/certification.py
 
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 
 from hr.models.certification import Certification
 from hr.serializers.certification import CertificationSerializer

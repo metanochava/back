@@ -32,9 +32,9 @@ class TotalsTests(TestCase):
         self.sale.refresh_from_db()
 
         # (3*20) + (1*100) = 160 subtotal ; desconto 5 ; total 155
-        self.assertEqual(self.sale.subtotal, Decimal("160.00"))
-        self.assertEqual(self.sale.desconto_total, Decimal("5.00"))
-        self.assertEqual(self.sale.total, Decimal("155.00"))
+        self.assertEqual(self.sale.subtotal.amount, Decimal("160.00"))
+        self.assertEqual(self.sale.desconto_total.amount, Decimal("5.00"))
+        self.assertEqual(self.sale.total.amount, Decimal("155.00"))
 
     def test_totals_recalculated_when_item_removed(self):
         item = make_sale_item(
@@ -43,12 +43,12 @@ class TotalsTests(TestCase):
         )
         services.recalculate_totals(self.sale)
         self.sale.refresh_from_db()
-        self.assertEqual(self.sale.total, Decimal("60.00"))
+        self.assertEqual(self.sale.total.amount, Decimal("60.00"))
 
         item.delete(user=self.tenant["user"])
         services.recalculate_totals(self.sale)
         self.sale.refresh_from_db()
-        self.assertEqual(self.sale.total, Decimal("0.00"))
+        self.assertEqual(self.sale.total.amount, Decimal("0.00"))
 
     def test_client_supplied_total_is_ignored_by_serializer(self):
         from sales.serializers.sale import SaleSerializer

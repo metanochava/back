@@ -2,11 +2,10 @@
 reference ranges. Configuration only - no clinical values are seeded here
 or anywhere in code; reference ranges come from validated configuration."""
 from django.core.exceptions import ValidationError
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class ExamParameter(BaseModel):
+class ExamParameter(models.BaseModel):
 
     DECIMAL = "decimal"
     INTEGER = "integer"

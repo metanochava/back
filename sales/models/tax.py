@@ -1,9 +1,8 @@
-from django.db import models
-
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class Tax(BaseModel):
+
+class Tax(models.BaseModel):
     """A sales tax of the Entity (e.g. VAT 16%). A sale line keeps a copy of
     the rate it was sold with (SaleItem.tax_rate), so changing a tax never
     changes past sales. No country's tax rules are implied: the Entity

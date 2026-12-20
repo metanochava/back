@@ -1,9 +1,8 @@
-from django.db import models
-
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class EmergencyAccess(BaseModel):
+
+class EmergencyAccess(models.BaseModel):
     """
     Regista um acesso de emergência ("break-glass") a dados de uma
     Person que pode pertencer a outra Entity.

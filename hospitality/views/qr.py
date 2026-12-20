@@ -6,7 +6,7 @@ from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import registerView
 from django_resaas.saas.core.exceptions import ResaasAPIException
 from django_resaas.saas.core.utils.full_path import FullPath
 

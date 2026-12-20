@@ -40,6 +40,11 @@ def _period_bounds(filters):
     return date_to - timedelta(days=30), date_to
 
 
+def _amount(value):
+    """Decimal of an aggregate over a MoneyField (the library returns Money for it)."""
+    return getattr(value, "amount", value)
+
+
 @register_provider("sales.period_summary", aliases=["sales.resumo_periodo"])
 class ResumoPeriodoProvider(BaseDashboardProvider):
     """Widget 'stat'."""
@@ -56,7 +61,7 @@ class ResumoPeriodoProvider(BaseDashboardProvider):
             receita=Coalesce(Sum("total"), Value(Decimal("0")), output_field=DecimalField(max_digits=16, decimal_places=2))
         )["receita"]
 
-        return {"value": float(receita), "formatted_value": f"{receita:.2f}"}
+        return {"value": float(_amount(receita)), "formatted_value": f"{_amount(receita):.2f}"}
 
 
 @register_provider("sales.sales_by_status", aliases=["sales.vendas_por_estado"])
@@ -98,7 +103,7 @@ class ReceitaPorDiaProvider(BaseDashboardProvider):
         while current <= date_to:
             labels.append(current.isoformat())
             match = next((v for k, v in totals.items() if k and k.date() == current), 0)
-            values.append(float(match or 0))
+            values.append(float(_amount(match) or 0))
             current += timedelta(days=1)
 
         return {"labels": labels, "series": [{"name": "Receita", "data": values}]}
@@ -118,7 +123,7 @@ class PagamentosPorFormaProvider(BaseDashboardProvider):
         totals = dict(qs.values("forma_pagamento").annotate(total=Sum("valor")).values_list("forma_pagamento", "total"))
 
         labels = [label for codigo, label in FORMA_LABELS.items() if totals.get(codigo)]
-        values = [float(totals[codigo]) for codigo in FORMA_LABELS if totals.get(codigo)]
+        values = [float(_amount(totals[codigo])) for codigo in FORMA_LABELS if totals.get(codigo)]
 
         return {"labels": labels, "series": [{"name": "Pagamentos", "data": values}]}
 
@@ -151,7 +156,7 @@ class TopProdutosProvider(BaseDashboardProvider):
             {
                 "id": row["product_nome"], "produto": row["product_nome"],
                 "quantidade": float(row["quantidade_total"] or 0),
-                "receita": float(row["receita"] or 0),
+                "receita": float(_amount(row["receita"]) or 0),
             }
             for row in top[start:start + page_size]
         ]
@@ -185,7 +190,7 @@ class VendasRecentesProvider(BaseDashboardProvider):
                     # Customer.display_name já resolve empresa vs.
                     # pessoa singular - não reinventa essa lógica aqui.
                     "title": s.customer.display_name if s.customer else "-",
-                    "description": f"{ESTADO_LABELS.get(s.estado, s.estado)} — {s.total}",
+                    "description": f"{ESTADO_LABELS.get(s.estado, s.estado)} — {s.total.amount}",
                     "icon": "receipt_long",
                     "date": s.data.isoformat(),
                     "status": ESTADO_LABELS.get(s.estado, s.estado),

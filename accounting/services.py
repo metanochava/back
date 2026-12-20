@@ -128,8 +128,8 @@ def validate_lines(entry, lines):
     if len(lines) < 2:
         raise _invalid("A journal entry needs at least two lines.", code="journal_entry_too_few_lines")
 
-    debit = sum((line.debit for line in lines), ZERO)
-    credit = sum((line.credit for line in lines), ZERO)
+    debit = sum((line.debit.amount for line in lines), ZERO)
+    credit = sum((line.credit.amount for line in lines), ZERO)
 
     for line in lines:
         account = line.account

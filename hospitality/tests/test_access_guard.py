@@ -10,7 +10,7 @@ from django.test import SimpleTestCase
 from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
 
-from django_resaas.saas.core.base.views import BaseAPIView
+from django_resaas.views import BaseAPIView
 
 import hospitality.views
 

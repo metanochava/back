@@ -1,11 +1,10 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from hr.models.disciplinary_case_severity import DisciplinaryCaseSeverity
 from hr.models.disciplinary_case_status import DisciplinaryCaseStatus
 from hr.models.disciplinary_case_type import DisciplinaryCaseType
 
 
-class DisciplinaryCase(BaseModel):
+class DisciplinaryCase(models.BaseModel):
     """Sensitive record (pedido secção 41): access must be gated by its
     OWN dedicated permissions (view/add/change/delete_disciplinarycase,
     generated automatically by the same signal every other hr model gets -

@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from django_resaas.saas.core.base.serializers import BaseSerializer
+from django_resaas.serializers import BaseSerializer
 from crm import services
 from crm.models import Opportunity
 from crm.serializers._common import _entity_id
@@ -37,6 +37,6 @@ class OpportunitySerializer(BaseSerializer):
         stage = attrs.get("stage")
         if stage is not None and (stage.is_won or stage.is_lost):
             raise serializers.ValidationError({"stage": ["Choose an open stage."]})
-        if attrs.get("amount") is not None and attrs["amount"] < 0:
+        if attrs.get("amount") is not None and getattr(attrs["amount"], "amount", attrs["amount"]) < 0:
             raise serializers.ValidationError({"amount": ["Amounts cannot be negative."]})
         return attrs

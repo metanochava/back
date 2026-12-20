@@ -1,10 +1,9 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from hr.models.interview_mode import InterviewMode
 from hr.models.interview_outcome import InterviewOutcome
 
 
-class Interview(BaseModel):
+class Interview(models.BaseModel):
     application = models.ForeignKey(
         'hr.Application',
         on_delete=models.CASCADE,

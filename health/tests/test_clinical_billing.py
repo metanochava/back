@@ -43,7 +43,7 @@ class ClinicalBillingTests(TestCase):
         agenda = _appointment(self.tenant, self.maria, self.doctor, estado="concluida")
 
         sale = billing.charge_consultation(agenda, self.user)
-        self.assertEqual(sale.total, Decimal("1500"))
+        self.assertEqual(sale.total.amount, Decimal("1500"))
         self.assertEqual(sale.customer.person_id, self.maria.person_id)
         self.assertEqual(sale.itens.get().product_nome, "General consultation")
         self.assertIsNone(billing.charge_consultation(agenda, self.user))   # repeated: nothing more
@@ -56,7 +56,7 @@ class ClinicalBillingTests(TestCase):
                                            **_audit(self.tenant))
         agenda = _appointment(self.tenant, self.maria, self.doctor, estado="concluida", especialidade=specialty)
 
-        self.assertEqual(billing.charge_consultation(agenda, self.user).total, Decimal("3000"))
+        self.assertEqual(billing.charge_consultation(agenda, self.user).total.amount, Decimal("3000"))
 
     def test_without_rules_or_without_sales_nothing_is_charged(self):
         agenda = _appointment(self.tenant, self.maria, self.doctor, estado="concluida")
@@ -85,7 +85,7 @@ class ClinicalBillingTests(TestCase):
         item = _item(self.tenant, self.maria, exam)
 
         sale = billing.charge_exam_request(item.pedido, self.user)
-        self.assertEqual(sale.total, Decimal("800"))
+        self.assertEqual(sale.total.amount, Decimal("800"))
         self.assertIsNone(billing.charge_exam_request(item.pedido, self.user))
 
     def test_a_rule_takes_only_this_clinics_catalogued_items(self):

@@ -1,8 +1,7 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class Sale(BaseModel):
+class Sale(models.BaseModel):
     """
     Cabeçalho de venda. Totais e estado nunca são aceites diretamente
     do cliente — são sempre derivados por sales.services.
@@ -58,25 +57,25 @@ class Sale(BaseModel):
         )
     )
 
-    subtotal = models.DecimalField(
+    subtotal = models.MoneyField(default_currency="MZN", 
         max_digits=14,
         decimal_places=2,
         default=0
     )
 
-    desconto_total = models.DecimalField(
+    desconto_total = models.MoneyField(default_currency="MZN", 
         max_digits=14,
         decimal_places=2,
         default=0
     )
 
-    tax_total = models.DecimalField(
+    tax_total = models.MoneyField(default_currency="MZN", 
         max_digits=14,
         decimal_places=2,
         default=0
     )
 
-    total = models.DecimalField(
+    total = models.MoneyField(default_currency="MZN", 
         max_digits=14,
         decimal_places=2,
         default=0
@@ -155,7 +154,7 @@ class Sale(BaseModel):
 
     @property
     def saldo_devedor(self):
-        return self.total - self.total_pago
+        return self.total.amount - self.total_pago
 
     @property
     def cliente_label(self):

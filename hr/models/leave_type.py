@@ -1,10 +1,9 @@
 # hr/models/leave_type.py
 
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class LeaveType(BaseModel):
+class LeaveType(models.BaseModel):
     """Annual/Sick/Maternity/... - each Entity defines its own set
     (pedido secção 24: not a hardcoded global choices list).
 

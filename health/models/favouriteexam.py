@@ -1,9 +1,8 @@
-from django.db import models
+from django_resaas.db import models
 from django.db.models import Q
-from django_resaas.saas.core.base.models import BaseModel
 
 
-class FavouriteExam(BaseModel):
+class FavouriteExam(models.BaseModel):
     """An exam on the Entity's quick list of the exam request.
 
     The list is shared by everyone in the Entity, whatever the branch (the

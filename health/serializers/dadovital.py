@@ -1,4 +1,4 @@
-from django_resaas.saas.core.base.serializers import BaseSerializer
+from django_resaas.serializers import BaseSerializer
 from health.models.dadovital import DadoVital
 from health.services import vital_signs_service
 from rest_framework import serializers

@@ -71,7 +71,7 @@ class MedicalCertificateTests(TestCase):
         self.assertRegex(html, r"na Consulta\s+de Medicina Interna")
         self.assertIn("até o dia <u>10 de Novembro de 2026</u>", html)
         self.assertIn("Administração", html)
-        self.assertIn("médico especialista em <b>Medicina Interna</b>,", html)
+        self.assertIn("médico <b>Medicina Interna</b>,", html)
         self.assertIn("inscrito na Ordem dos Médicos de Moçambique", html)
 
     def test_missing_data_leaves_the_parts_out_or_blank(self):

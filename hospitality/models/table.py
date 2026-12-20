@@ -1,8 +1,7 @@
 import secrets
 
-from django.db import models
+from django_resaas.db import models
 
-from django_resaas.saas.core.base.models import BaseModel
 
 
 def new_qr_token():
@@ -11,7 +10,7 @@ def new_qr_token():
     return secrets.token_urlsafe(24)
 
 
-class DiningTable(BaseModel):
+class DiningTable(models.BaseModel):
     """A table of a bar or a restaurant. Its QR code opens the public page
     (menu, call the waiter, ask for the bill); its open tab is a draft sale
     of the sales module (current_sale_id - sales never knows about tables)."""

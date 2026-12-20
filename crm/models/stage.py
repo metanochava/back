@@ -1,9 +1,8 @@
-from django.db import models
+from django_resaas.db import models
 from django.db.models import Q
-from django_resaas.saas.core.base.models import BaseModel
 
 
-class Stage(BaseModel):
+class Stage(models.BaseModel):
     """A stage of the Entity's sales pipeline. Moving an opportunity to a
     stage marked is_won / is_lost closes it (crm.services.move_opportunity)."""
 

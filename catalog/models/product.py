@@ -1,9 +1,8 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from django_resaas.saas.core.utils import upload_path
 
 
-class Product(BaseModel):
+class Product(models.BaseModel):
 
     codigo = models.CharField(
         max_length=50,
@@ -28,7 +27,7 @@ class Product(BaseModel):
         default="un"
     )
 
-    preco_base = models.DecimalField(
+    preco_base = models.MoneyField(default_currency="MZN", 
         max_digits=14,
         decimal_places=2,
         default=0

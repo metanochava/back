@@ -53,7 +53,7 @@ CLINICAL_PROFILES = [
             # exam sets (saude/views/examset.py): own ones; the Entity's need manage_entity_examset
             "list_examset", "add_examset", "change_examset", "delete_examset",
             "view_resultadoexamemedico", "lab_evolution_paciente",
-            "view_dashboard_saude_doctor",
+            "view_dashboard_health_doctor",
             # PDF of the documents the doctor already sees (same content, another
             # format): consultation, prescription, certificate, referral, report,
             # exam request and result, and the patient card
@@ -87,7 +87,7 @@ CLINICAL_PROFILES = [
             # Clinical Summary of the patient record (ClinicalListCard): lists the patient's allergies / conditions / medication and removes an entry
             "list_alergiacorrente", "list_doencacorrente", "list_medicacaocorrente", "delete_alergiacorrente", "delete_doencacorrente", "delete_medicacaocorrente",
             # statistics dashboards of the clinical work (medication, documents, exams, clinical history)
-            "view_dashboard_saude_medicacao", "view_dashboard_saude_documentos_medicos", "view_dashboard_saude_exames", "view_dashboard_saude_historico_clinico",
+            "view_dashboard_health_medicacao", "view_dashboard_health_documentos_medicos", "view_dashboard_health_exames", "view_dashboard_health_historico_clinico",
             # --- held by the Doctor group in dev and production, codified on
             # 2026-10-04: the code is the source of truth for the profile ---
             "add_agenda", "change_agenda", "check_in_agenda", "check_out_agenda", "delete_agenda", "hard_delete_agenda", "pdf_agenda", "pdf_list_agenda", "restore_agenda",
@@ -149,7 +149,7 @@ CLINICAL_PROFILES = [
     {
         "name": "Nurse",
         "permissions": [
-            "view_paciente", "list_paciente",
+            "view_paciente", "list_paciente", "add_paciente", "change_paciente",
             "view_agenda", "list_agenda", "view_consulta",
             "view_episodioclinico",
             "view_observacaoclinica", "add_observacaoclinica", "change_observacaoclinica",
@@ -160,7 +160,7 @@ CLINICAL_PROFILES = [
             "view_vacina", "add_vacina", "change_vacina",
             "view_imunizacao", "add_imunizacao", "change_imunizacao",
             "view_internamento", "view_procedimento",
-            "view_dashboard_saude_nursing",
+            "view_dashboard_health_nursing",
             # Clinical Summary of the patient record: lists allergies / conditions / medication; removes a medication it records
             "list_alergiacorrente", "list_doencacorrente", "list_medicacaocorrente", "delete_medicacaocorrente",
         ],
@@ -173,7 +173,11 @@ FRONT_OFFICE_PROFILES = [
         "permissions": [
             "view_paciente", "add_paciente", "change_paciente", "list_paciente",
             "register_paciente", "search_candidates_paciente",
+            # read the product categories (the pickers of the sale and product forms)
+            "list_productcategory", "view_productcategory",
             "add_person", "add_document", "add_personcontact",
+            # duplicate check before registering a patient (POST persons/match/)
+            "match_person",
             # editing a patient (change_paciente) also saves the Person, its
             # contacts and documents (quasar_resaas usePersonIntake.saveExisting),
             # loads them (list_*) and picks the document type
@@ -217,7 +221,7 @@ FRONT_OFFICE_PROFILES = [
             # online booking requests from the public site
             "view_appointmentrequest", "list_appointmentrequest",
             "confirm_appointmentrequest", "reject_appointmentrequest",
-            "view_dashboard_saude_reception",
+            "view_dashboard_health_reception",
         ],
     },
 ]
@@ -242,9 +246,9 @@ LABORATORY_PROFILES = [
             # the results list page (list_resultadopedidoexamemedico route)
             "list_resultadoexamemedico",
             "view_resultparametervalue", "add_resultparametervalue",
-            "view_dashboard_saude_laboratory",
+            "view_dashboard_health_laboratory",
             # exams statistics dashboard
-            "view_dashboard_saude_exames",
+            "view_dashboard_health_exames",
         ],
     },
     {
@@ -272,11 +276,11 @@ LABORATORY_PROFILES = [
             "release_resultadoexamemedico",
             "amend_resultadoexamemedico",
             "lab_evolution_paciente",
-            "view_dashboard_saude_laboratory",
+            "view_dashboard_health_laboratory",
             # the results list page (list_resultadopedidoexamemedico route)
             "list_resultadoexamemedico",
             # exam catalogue: the exams themselves (types and classes above); exams statistics dashboard
-            "list_examemedico", "add_examemedico", "change_examemedico", "view_dashboard_saude_exames",
+            "list_examemedico", "add_examemedico", "change_examemedico", "view_dashboard_health_exames",
             # --- granted to the Laboratory Technician group in the database (dev),
             # codified on 2026-10-04: the code is the source of truth ---
             # results: PDF, delete / restore / hard delete; their parameter values
@@ -315,8 +319,8 @@ RADIOLOGY_PROFILES = [
             "record_result_itempedidoexamemedico",
             "view_resultadoexamemedico", "add_resultadoexamemedico", "list_resultadoexamemedico",
             "view_resultparametervalue", "add_resultparametervalue",
-            "view_dashboard_saude_laboratory",
-            "view_dashboard_saude_exames",
+            "view_dashboard_health_laboratory",
+            "view_dashboard_health_exames",
         ],
     },
     {
@@ -341,8 +345,8 @@ RADIOLOGY_PROFILES = [
             "pdf_resultadoexamemedico", "pdf_list_resultadoexamemedico",
             # the clinical context of the request
             "view_consulta", "list_consulta",
-            "view_dashboard_saude_laboratory",
-            "view_dashboard_saude_exames",
+            "view_dashboard_health_laboratory",
+            "view_dashboard_health_exames",
         ],
     },
 ]
@@ -360,7 +364,7 @@ PHARMACY_PROFILES = [
             # farmacia/profiles.py reutiliza este mesmo Group global e
             # acrescenta as permissões próprias do módulo.
             # medication catalogue upkeep; medication statistics dashboard
-            "add_medicamento", "change_medicamento", "view_dashboard_saude_medicacao",
+            "add_medicamento", "change_medicamento", "view_dashboard_health_medicacao",
             # --- held by the Pharmacist group in dev and production, codified on
             # 2026-10-04: the code is the source of truth for the profile ---
             "add_itemreceita",
@@ -411,13 +415,13 @@ MANAGEMENT_PROFILES = [
             "list_examset", "add_examset", "change_examset", "delete_examset",
             "manage_entity_examset",
             "view_resultadoexamemedico",
-            "view_dashboard_saude_clinica",
+            "view_dashboard_health_clinica",
             # Clinical Summary lists (read)
             "list_alergiacorrente", "list_doencacorrente", "list_medicacaocorrente",
             # doctors and their schedules; exam and medication catalogues
             "add_medico", "change_medico", "add_horariomedico", "change_horariomedico", "list_examemedico", "add_examemedico", "change_examemedico", "list_medicamento", "view_medicamento", "add_medicamento", "change_medicamento",
             # health dashboards (general and the statistics ones)
-            "view_saude_dashboard", "view_dashboard_saude_medicacao", "view_dashboard_saude_documentos_medicos", "view_dashboard_saude_exames", "view_dashboard_saude_historico_clinico",
+            "view_health_dashboard", "view_dashboard_health_medicacao", "view_dashboard_health_documentos_medicos", "view_dashboard_health_exames", "view_dashboard_health_historico_clinico",
             # the doctors' ratings (hr EmployeeRating): read and moderate their comments
             "list_employeerating", "view_employeerating", "moderate_employeerating",
             # what clinical acts charge and consume (saude/views/clinical_billing.py)

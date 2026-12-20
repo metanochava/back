@@ -1,6 +1,6 @@
 # hr/views/employee_salary.py
 
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 
 from hr.models.employee_salary import EmployeeSalary
 from hr.serializers.employee_salary import EmployeeSalarySerializer

@@ -1,8 +1,7 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class InventoryCount(BaseModel):
+class InventoryCount(models.BaseModel):
 
     ESTADO_ABERTO = "aberto"
     ESTADO_CONCLUIDO = "concluido"

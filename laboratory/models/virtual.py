@@ -1,10 +1,9 @@
-from django.db import models
+from django_resaas.db import models
 from django.db.models import Q
 
-from django_resaas.saas.core.base.models import BaseModel
 
 
-class VirtualLab(BaseModel):
+class VirtualLab(models.BaseModel):
     """A virtual laboratory (formerly a Lab Manager "lab"): a group of virtual
     machines (Docker containers, one per student) on a shared network or one
     isolated network per machine. `name` names the Docker resources
@@ -39,7 +38,7 @@ class VirtualLab(BaseModel):
         crud = True
 
 
-class VirtualMachine(BaseModel):
+class VirtualMachine(models.BaseModel):
     """A student's virtual machine (formerly a Lab Manager "machine"): a
     Docker container with a persistent home volume, SSH / HTTP / HTTPS on
     ports Docker assigns. The password is never stored: it is shown once

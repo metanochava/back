@@ -1,9 +1,8 @@
-from django.db import models
-
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class Supplier(BaseModel):
+
+class Supplier(models.BaseModel):
     """A supplier of the Entity. An individual supplier is a Person (its name,
     e-mail and phone come from there, never copied); a company is named here,
     as sales.Customer does."""
@@ -36,7 +35,7 @@ class Supplier(BaseModel):
 
     tax_id = models.CharField("Tax ID", max_length=50, null=True, blank=True, help_text="NUIT/NIF")
     email = models.EmailField(null=True, blank=True)
-    phone = models.CharField(max_length=30, null=True, blank=True)
+    phone = models.PhoneNumberField(max_length=30, null=True, blank=True)
     address = models.CharField(max_length=255, null=True, blank=True)
 
     payment_terms = models.PositiveIntegerField(default=0, help_text="Payment terms in days")

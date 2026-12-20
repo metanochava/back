@@ -11,14 +11,13 @@ records only; the clinical models stay as they are.
 Catalogued items are loose ids (catalog), sales and movements loose ids
 (sales / inventory): saude never imports their models.
 """
-from django.db import models
+from django_resaas.db import models
 from django.db.models import Q
 
-from django_resaas.saas.core.base.models import BaseModel
 from health.models.clinical_document_state import active_state_field
 
 
-class ClinicalBillingRule(BaseModel):
+class ClinicalBillingRule(models.BaseModel):
     KIND_CONSULTATION = "consultation"
     # an urgent consultation (Agenda.urgente) has its own rules: never falls
     # back to the normal consultation's
@@ -61,7 +60,7 @@ class ClinicalBillingRule(BaseModel):
         crud = True
 
 
-class ExamMaterialRule(BaseModel):
+class ExamMaterialRule(models.BaseModel):
     exame = models.ForeignKey("health.ExameMedico", on_delete=models.CASCADE, related_name="material_rules",
                               verbose_name="Exam")
     product_id = models.UUIDField(verbose_name="Catalogued item")
@@ -83,7 +82,7 @@ class ExamMaterialRule(BaseModel):
         crud = True
 
 
-class ClinicalCharge(BaseModel):
+class ClinicalCharge(models.BaseModel):
     """The sale (draft, in sales) made for one clinical act - one per act."""
 
     # a patient's record: Active from creation (saude/models/clinical_document_state.py)
@@ -106,7 +105,7 @@ class ClinicalCharge(BaseModel):
         crud = False
 
 
-class MaterialConsumption(BaseModel):
+class MaterialConsumption(models.BaseModel):
     """The goods consumed for one performed act - one per act; `failed` keeps
     why it could not be done (no stock): the clinical act is never blocked."""
 

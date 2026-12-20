@@ -2,7 +2,7 @@
 
 from rest_framework import serializers
 
-from django_resaas.saas.core.base.serializers import BaseSerializer
+from django_resaas.serializers import BaseSerializer
 
 from hr.models.employee_onboarding import EmployeeOnboarding
 from hr.models.employee_onboarding_task import EmployeeOnboardingTask

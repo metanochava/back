@@ -67,14 +67,14 @@ class ClinicWithTheThreeModulesTests(TestCase):
         response = reception.post(f"/api/saude/agendas/{agenda.id}/check_out/")
         self.assertIn(response.status_code, (200, 202), response.content)
         consultation_sale = Sale.objects.get(id=response.data["charge"]["sale_id"])
-        self.assertEqual(consultation_sale.total, Decimal("1500"))
+        self.assertEqual(consultation_sale.total.amount, Decimal("1500"))
 
         # 2) the exam request: checked in -> charged; the request alone consumes nothing
         item = _item(self.tenant, self.maria, self.exam)
         response = reception.post(f"{PEDIDOS}{item.pedido_id}/check_in/")
         self.assertIn(response.status_code, (200, 202), response.content)
         # the check-in answers {"data": <request>} (ApiResponse.all)
-        self.assertEqual(Sale.objects.get(id=response.data["data"]["charge"]["sale_id"]).total, Decimal("400"))
+        self.assertEqual(Sale.objects.get(id=response.data["data"]["charge"]["sale_id"]).total.amount, Decimal("400"))
         self.assertEqual(self._on_hand(), Decimal("10"))
         reception.post(f"{PEDIDOS}{item.pedido_id}/check_in/")   # again: nothing more
         self.assertEqual(ClinicalCharge.objects.count(), 2)

@@ -1,9 +1,8 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from health.models.clinical_document_state import active_state_field
 
 
-class Procedimento(BaseModel):
+class Procedimento(models.BaseModel):
 
     # a patient document: Active from creation (saude/models/clinical_document_state.py)
     state = active_state_field()
@@ -33,6 +32,19 @@ class Procedimento(BaseModel):
         blank=True,
         on_delete=models.SET_NULL,
         related_name="procedimentos"
+    )
+
+    # the treatment's place in the reception/treatment queue; null = not in the queue
+    estado = models.CharField(
+        max_length=30,
+        null=True,
+        blank=True,
+        choices=[
+            ("pendente", "Pending"),
+            ("em_curso", "In progress"),
+            ("realizado", "Done"),
+            ("cancelado", "Cancelled"),
+        ],
     )
 
     class Meta:

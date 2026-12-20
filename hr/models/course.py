@@ -1,11 +1,10 @@
 # hr/models/course.py
 
-from django.db import models
-
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class Course(BaseModel):
+
+class Course(models.BaseModel):
     """A catalog entry an Entity can run TrainingSessions against (pedido
     secção 35). provider is a plain free-text field ("Internal" vs an
     external vendor's name) - a choices field would force a fixed vendor

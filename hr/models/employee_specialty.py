@@ -1,7 +1,6 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
-class EmployeeSpecialty(BaseModel):
+class EmployeeSpecialty(models.BaseModel):
     employee = models.ForeignKey(
         'hr.Employee',
         on_delete=models.CASCADE,

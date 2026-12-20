@@ -1,10 +1,9 @@
-from django.db import models
+from django_resaas.db import models
 from django.db.models import Q
 
-from django_resaas.saas.core.base.models import BaseModel
 
 
-class Room(BaseModel):
+class Room(models.BaseModel):
     """A room of the branch: a classroom or a laboratory. academica's
     timetable keeps a room by id and name (TimetableSlot.room_id / room_name)."""
 
@@ -30,7 +29,7 @@ class Room(BaseModel):
         crud = True
 
 
-class Network(BaseModel):
+class Network(models.BaseModel):
     """A network of a room (or of the branch): range, VLAN, gateway."""
 
     room = models.ForeignKey(Room, null=True, blank=True, on_delete=models.SET_NULL, related_name="networks")
@@ -51,7 +50,7 @@ class Network(BaseModel):
         crud = True
 
 
-class Workstation(BaseModel):
+class Workstation(models.BaseModel):
     """A computer of a room. product_id: the catalogued item it is (optional,
     catalog stays generic); labmanager_ref: its id in the Lab Manager."""
 
@@ -82,7 +81,7 @@ class Workstation(BaseModel):
         crud = True
 
 
-class Equipment(BaseModel):
+class Equipment(models.BaseModel):
     """Other equipment of a room (projector, kit, microscope...)."""
 
     STATUS_CHOICES = (("available", "Available"), ("in_use", "In use"), ("maintenance", "Maintenance"),
@@ -107,7 +106,7 @@ class Equipment(BaseModel):
         crud = True
 
 
-class Environment(BaseModel):
+class Environment(models.BaseModel):
     """A work environment for practical sessions (software, a container
     image of the Lab Manager)."""
 

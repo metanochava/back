@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from django_resaas.saas.core.base.serializers import BaseSerializer
+from django_resaas.serializers import BaseSerializer
 from crm import services
 from crm.models import Activity
 from crm.serializers._common import _entity_id

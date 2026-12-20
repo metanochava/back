@@ -39,14 +39,14 @@ class TaxTests(TestCase):
         self.assertEqual(Decimal(str(response.data["tax_amount"])), Decimal("14.40"))  # (100 - 10) * 16%
 
         self.sale.refresh_from_db()
-        self.assertEqual(self.sale.tax_total, Decimal("14.40"))
-        self.assertEqual(self.sale.total, Decimal("104.40"))
+        self.assertEqual(self.sale.tax_total.amount, Decimal("14.40"))
+        self.assertEqual(self.sale.total.amount, Decimal("104.40"))
 
         # changing the tax later never changes the line already written
         self.vat.rate = Decimal("17.00")
         self.vat.save()
         services.recalculate_totals(self.sale)
-        self.assertEqual(self.sale.tax_total, Decimal("14.40"))
+        self.assertEqual(self.sale.tax_total.amount, Decimal("14.40"))
 
     def test_client_cannot_set_the_rate(self):
         response = self._line(tax_rate="0")

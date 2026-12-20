@@ -1,9 +1,8 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from hr.models.onboarding_task_category import OnboardingTaskCategory
 
 
-class OnboardingTemplateTask(BaseModel):
+class OnboardingTemplateTask(models.BaseModel):
     template = models.ForeignKey(
         'hr.OnboardingTemplate',
         on_delete=models.CASCADE,

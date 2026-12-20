@@ -1,7 +1,7 @@
 from django.db.models import Count
 from rest_framework.response import Response
 from django_resaas.saas.core.base.dashboard import TenantDashboardAPIView
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import registerView
 from health.models.itemreceita import ItemReceita
 from health.models.medicacaocorrente import MedicacaoCorrente
 from health.models.receitamedica import ReceitaMedica
@@ -10,7 +10,7 @@ from health.models.receitamedica import ReceitaMedica
 @registerView("dashboard_medicacao")
 class MedicacaoDashboardAPIView(TenantDashboardAPIView):
     module_name = "health"
-    permission_codename = "view_dashboard_saude_medicacao"
+    permission_codename = "view_dashboard_health_medicacao"
 
     def get(self, request, *args, **kwargs):
         receitas_qs = self.apply_scope(request, ReceitaMedica.objects.all())

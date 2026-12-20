@@ -1,10 +1,9 @@
 # hr/models/employee_offboarding_task.py
 
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class EmployeeOffboardingTask(BaseModel):
+class EmployeeOffboardingTask(models.BaseModel):
     offboarding = models.ForeignKey(
         'hr.EmployeeOffboarding',
         on_delete=models.CASCADE,

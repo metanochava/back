@@ -24,7 +24,7 @@ SECRET_KEY = os.environ.get("SECRET_KEY")
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 AUTH_USER_MODEL = 'useraccess.User'
-ADMIN_SITE_URL = "https://mytech.co.mz"
+
 
 
 
@@ -91,13 +91,13 @@ RESAAS_DEFAULT_MODULES = ["hr"]
 
 MY_APPS = [
     'django_resaas.saas',
-    'django_resaas.notifications',
-    'django_resaas.documents',
-    'django_resaas.reports',
     'django_resaas.organizations',
     'django_resaas.useraccess',
+    'django_resaas.notifications',
     'django_resaas.settings',
     'django_resaas.menu',
+    'django_resaas.documents',
+    'django_resaas.reports',
     'django_resaas.workflow',
 
     'catalog',    # goods, services, categories, variants, prices (horizontal)
@@ -277,6 +277,13 @@ REST_FRAMEWORK = {
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     )
 }
+
+# DEBUG only (dev, approved): session login for the DRF browsable API.
+# Never enabled in production, where the API is JWT-only.
+if DEBUG:
+    REST_FRAMEWORK['DEFAULT_AUTHENTICATION_CLASSES'] += (
+        'rest_framework.authentication.SessionAuthentication',
+    )
 
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=4),

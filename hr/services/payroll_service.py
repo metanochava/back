@@ -141,11 +141,11 @@ def calculate_payroll(payroll, *, actor=None):
     PayrollItem.objects.bulk_create(items)
 
     earnings = sum(
-        (i.amount for i in items if i.component.component_type == 'earning'),
+        (i.amount.amount for i in items if i.component.component_type == 'earning'),
         Decimal('0'),
     )
     deductions = sum(
-        (i.amount for i in items if i.component.component_type == 'deduction'),
+        (i.amount.amount for i in items if i.component.component_type == 'deduction'),
         Decimal('0'),
     )
 

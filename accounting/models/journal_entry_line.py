@@ -1,9 +1,8 @@
-from django.db import models
+from django_resaas.db import models
 from django.db.models import Q
-from django_resaas.saas.core.base.models import BaseModel
 
 
-class JournalEntryLine(BaseModel):
+class JournalEntryLine(models.BaseModel):
     """One side of an entry: exactly one of debit / credit is > 0."""
 
     entry = models.ForeignKey(
@@ -11,8 +10,8 @@ class JournalEntryLine(BaseModel):
     )
     account = models.ForeignKey("accounting.Account", on_delete=models.PROTECT, related_name="lines")
     description = models.CharField(max_length=255, null=True, blank=True)
-    debit = models.DecimalField(max_digits=16, decimal_places=2, default=0)
-    credit = models.DecimalField(max_digits=16, decimal_places=2, default=0)
+    debit = models.MoneyField(default_currency="MZN", max_digits=16, decimal_places=2, default=0)
+    credit = models.MoneyField(default_currency="MZN", max_digits=16, decimal_places=2, default=0)
 
     class Meta:
         verbose_name = "Journal entry line"

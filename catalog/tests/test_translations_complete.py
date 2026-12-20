@@ -2,6 +2,7 @@
 pt-pt translation (catalog/lang, inventory/lang where the catalogue's keys
 were written, or the shared core) - same guard as the other modules."""
 from django.apps import apps
+from djmoney.models.fields import CurrencyField
 
 from catalog.lang import ptpt as catalog_ptpt
 from catalog.sidebar import ALL as CATALOG_SIDEBAR
@@ -21,6 +22,9 @@ def test_choices_are_translated():
     missing = []
     for model in apps.get_app_config("catalog").get_models():
         for field in model._meta.fields:
+            # ISO 4217 currency codes/names (djmoney) are standard data, not UI copy
+            if isinstance(field, CurrencyField):
+                continue
             for _, label in (field.choices or []):
                 if str(label) not in PT:
                     missing.append(f"{model.__name__}.{field.name}: {label}")

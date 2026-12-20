@@ -1,6 +1,6 @@
 # hr/views/candidate.py
 
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 
 from hr.models.candidate import Candidate
 from hr.serializers.candidate import CandidateSerializer

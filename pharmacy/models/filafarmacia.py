@@ -1,8 +1,7 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class FilaFarmacia(BaseModel):
+class FilaFarmacia(models.BaseModel):
     """
     Entrada da fila de farmácia — uma por Receita Médica que entra no
     circuito de dispensação. A prescrição em si continua a pertencer

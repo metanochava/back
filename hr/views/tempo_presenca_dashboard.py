@@ -2,7 +2,7 @@ from datetime import timedelta
 from django.utils import timezone
 from rest_framework.response import Response
 from django_resaas.saas.core.base.dashboard import TenantDashboardAPIView
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import registerView
 from hr.models.attendance import Attendance
 from hr.models.employee_shift import EmployeeShift
 from hr.models.holiday import Holiday

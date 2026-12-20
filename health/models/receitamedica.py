@@ -1,9 +1,8 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from health.models.clinical_document_state import active_state_field
 
 
-class ReceitaMedica(BaseModel):
+class ReceitaMedica(models.BaseModel):
 
     # Active from creation (the right-menu history lists only Active ones)
     state = active_state_field()
@@ -22,6 +21,18 @@ class ReceitaMedica(BaseModel):
     hora = models.TimeField(
         null=True,
         blank=True
+    )
+
+    # the prescription's place in the pharmacy queue; null = not in the queue
+    estado = models.CharField(
+        max_length=30,
+        null=True,
+        blank=True,
+        choices=[
+            ("pendente", "Pending"),
+            ("dispensada", "Dispensed"),
+            ("cancelada", "Cancelled"),
+        ],
     )
 
     class Meta:

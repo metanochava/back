@@ -2,8 +2,8 @@ from django.db.models import Prefetch
 
 from rest_framework.response import Response
 
-from django_resaas.saas.core.base.views import BaseAPIView
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import BaseAPIView
+from django_resaas.views import registerView
 from django_resaas.organizations.models.entity import Entity
 
 from health.models.tipoexamemedico import TipoExameMedico

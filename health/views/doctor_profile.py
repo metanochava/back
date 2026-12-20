@@ -15,7 +15,7 @@ from rest_framework.response import Response
 from django_resaas.saas.core.base.access import ActionPermissionMixin, ExplicitAccessMixin
 from django_resaas.saas.core.base.dashboard import is_module_active
 from django_resaas.saas.core.base.permissions import isPermited
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import registerView
 from django_resaas.saas.core.exceptions import ResaasAPIException
 from django_resaas.saas.core.tenant.context import ResaasContextService
 

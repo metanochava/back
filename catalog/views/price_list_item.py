@@ -1,4 +1,4 @@
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 from catalog.models.price_list_item import PriceListItem
 from catalog.serializers.price_list_item import PriceListItemSerializer
 

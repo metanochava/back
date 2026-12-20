@@ -3,7 +3,7 @@
 from rest_framework.response import Response
 from rest_framework import status
 
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 
 from hr.models.termination import Termination
 from hr.serializers.termination import TerminationSerializer

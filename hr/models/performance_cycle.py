@@ -1,10 +1,9 @@
-from django.db import models
+from django_resaas.db import models
 from django.core.exceptions import ValidationError
-from django_resaas.saas.core.base.models import BaseModel
 from hr.models.performance_cycle_status import PerformanceCycleStatus
 
 
-class PerformanceCycle(BaseModel):
+class PerformanceCycle(models.BaseModel):
     """An evaluation period (e.g. "2026 H1") an Entity's Goals/Reviews are
     scoped to (pedido secção 32/34)."""
 

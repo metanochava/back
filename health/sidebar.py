@@ -6,8 +6,8 @@ ALL = [{
     {
         "icon": "space_dashboard",
         "menu": "Dashboard",
-        "role": "view_saude_dashboard",
-        "route": "view_saude_dashboard",
+        "role": "view_health_dashboard",
+        "route": "view_health_dashboard",
     },
 
     # 📊 CLÍNICA (dashboard dinâmico - saude/dashboard.py, motor
@@ -17,8 +17,8 @@ ALL = [{
     {
         "icon": "medical_services",
         "menu": "Clinic",
-        "role": "view_dashboard_saude_clinica",
-        "route": "dashboard_saude_clinica",
+        "role": "view_dashboard_health_clinica",
+        "route": "dashboard_health_clinica",
     },
 
     # ❤️ PORTAL DO PACIENTE (only profiles with view_patient_portal - the
@@ -80,8 +80,8 @@ ALL = [{
             {
                 "icon": "space_dashboard",
                 "menu": "Dashboard",
-                "role": "view_dashboard_saude_medicacao",
-                "route": "view_dashboard_saude_medicacao",
+                "role": "view_dashboard_health_medicacao",
+                "route": "view_dashboard_health_medicacao",
             },
             {
                 "add_role": "add_receitamedica",
@@ -111,8 +111,8 @@ ALL = [{
             {
                 "icon": "space_dashboard",
                 "menu": "Dashboard",
-                "role": "view_dashboard_saude_documentos_medicos",
-                "route": "view_dashboard_saude_documentos_medicos",
+                "role": "view_dashboard_health_documentos_medicos",
+                "route": "view_dashboard_health_documentos_medicos",
             },
             {
                 "add_role": "add_atestadomedico",
@@ -158,8 +158,8 @@ ALL = [{
             {
                 "icon": "space_dashboard",
                 "menu": "Dashboard",
-                "role": "view_dashboard_saude_exames",
-                "route": "view_dashboard_saude_exames",
+                "role": "view_dashboard_health_exames",
+                "route": "view_dashboard_health_exames",
             },
             {
                 "add_role": "add_pedidoexamemedico",
@@ -218,8 +218,8 @@ ALL = [{
             {
                 "icon": "space_dashboard",
                 "menu": "Dashboard",
-                "role": "view_dashboard_saude_historico_clinico",
-                "route": "view_dashboard_saude_historico_clinico",
+                "role": "view_dashboard_health_historico_clinico",
+                "route": "view_dashboard_health_historico_clinico",
             },
             {
                 "add_role": "add_dadovital",

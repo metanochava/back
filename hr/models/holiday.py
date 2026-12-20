@@ -1,8 +1,7 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class Holiday(BaseModel):
+class Holiday(models.BaseModel):
     name = models.CharField(max_length=150)
     date = models.DateField()
 

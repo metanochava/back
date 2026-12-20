@@ -1,7 +1,7 @@
 from django.db.models import Avg, Sum
 from rest_framework.response import Response
 from django_resaas.saas.core.base.dashboard import TenantDashboardAPIView
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import registerView
 from hr.models.employee_salary import EmployeeSalary
 from hr.models.payroll import Payroll
 from hr.models.payroll_period import PayrollPeriod

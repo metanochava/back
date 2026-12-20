@@ -1,7 +1,7 @@
 from django.db.models import Count
 from rest_framework.response import Response
 from django_resaas.saas.core.base.dashboard import TenantDashboardAPIView
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import registerView
 from health.models.alergiacorrente import AlergiaCorrente
 from health.models.doencacorrente import DoencaCorrente
 from health.models.dadovital import DadoVital
@@ -10,7 +10,7 @@ from health.models.dadovital import DadoVital
 @registerView("dashboard_historico_clinico")
 class HistoricoClinicoDashboardAPIView(TenantDashboardAPIView):
     module_name = "health"
-    permission_codename = "view_dashboard_saude_historico_clinico"
+    permission_codename = "view_dashboard_health_historico_clinico"
 
     def get(self, request, *args, **kwargs):
         doencas_qs = self.apply_scope(request, DoencaCorrente.objects.all())

@@ -6,7 +6,7 @@ from django.utils.dateparse import parse_datetime
 from rest_framework.response import Response
 from rest_framework import status
 
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 from django_resaas.saas.core.decorators.action import resaas_action
 
 from hr.models.application import Application

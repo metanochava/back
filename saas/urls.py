@@ -29,7 +29,7 @@ router, extra_patterns = build_saas_urls()
 # every app's admin.py ran, because each app also sets site_title/index_title
 from django.utils.translation import gettext_lazy as _
 
-
+admin.site.site_url = "https://mytech.co.mz"
 admin.site.site_header = _("Mytech")
 admin.site.site_title = _("Mytech")
 admin.site.index_title = _("Mytech")
@@ -40,10 +40,17 @@ urlpatterns = [
     path('', home, name='home'),
     path('api/', include(router.urls)),
     path('api/', include('django_resaas.urls')),
-    path('admin/', admin.site.urls),
 
 ]
 
 urlpatterns += extra_patterns
+
+# DEBUG only (dev, approved): Django Admin and the DRF browsable API login
+# (session). Not registered in production.
+if settings.DEBUG:
+    urlpatterns += [
+        path('admin/', admin.site.urls),
+        path('api-auth/', include('rest_framework.urls')),
+    ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 

@@ -1,6 +1,6 @@
 from rest_framework.response import Response
 from django_resaas.saas.core.base.dashboard import TenantDashboardAPIView
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import registerView
 from health.models.atestadomedico import AtestadoMedico
 from health.models.guiatransferencia import GuiaTransferencia
 from health.models.relatoriomedico import RelatorioMedico
@@ -9,7 +9,7 @@ from health.models.relatoriomedico import RelatorioMedico
 @registerView("dashboard_documentos_medicos")
 class DocumentosMedicosDashboardAPIView(TenantDashboardAPIView):
     module_name = "health"
-    permission_codename = "view_dashboard_saude_documentos_medicos"
+    permission_codename = "view_dashboard_health_documentos_medicos"
 
     def get(self, request, *args, **kwargs):
         atestados_qs = self.apply_scope(request, AtestadoMedico.objects.all())

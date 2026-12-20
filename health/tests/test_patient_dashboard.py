@@ -1,4 +1,4 @@
-"""Patient dashboard (saude_patient): the Patient profile's home, built on the
+"""Patient dashboard (health_patient): the Patient profile's home, built on the
 dashboard engine but scoped by OWNERSHIP - only the caller's own Paciente,
 released results only, never another patient's data."""
 from decimal import Decimal
@@ -19,7 +19,7 @@ from health.tests.test_structured_lab_results import _fake_request, _item, _para
 from testutils.tenant import bootstrap_tenant
 
 LIST = "/api/django_resaas/dashboards/"
-DASH = "/api/django_resaas/dashboard/saude_patient/"
+DASH = "/api/django_resaas/dashboard/health_patient/"
 
 
 def _widget(client, name):
@@ -48,21 +48,21 @@ class PatientDashboardTests(TestCase):
             validado=True, released=released, released_at=timezone.now() if released else None)
 
     def test_the_dashboard_is_valid_and_registered(self):
-        self.assertIsNotNone(DashboardRegistry.get("saude_patient"))
+        self.assertIsNotNone(DashboardRegistry.get("health_patient"))
         self.assertFalse([e for e in DashboardRegistry.get_errors() if "health" in e])
 
     def test_the_patient_gets_this_dashboard_and_no_operational_one(self):
         names = {d["name"] for d in self.client_maria.get(LIST).data}
 
-        self.assertIn("saude_patient", names)
-        for operational in ("health", "saude_reception", "saude_nursing", "saude_doctor", "saude_laboratory"):
+        self.assertIn("health_patient", names)
+        for operational in ("health", "health_reception", "health_nursing", "health_doctor", "health_laboratory"):
             self.assertNotIn(operational, names)
 
     def test_a_staff_profile_does_not_get_it(self):
         nurse = _client_with(self.tenant, list(Group.objects.get(name="Nurse")
                                                .permissions.values_list("codename", flat=True)))
 
-        self.assertNotIn("saude_patient", {d["name"] for d in nurse.get(LIST).data})
+        self.assertNotIn("health_patient", {d["name"] for d in nurse.get(LIST).data})
         self.assertEqual(nurse.get(DASH).status_code, 403)
 
     def test_widgets_show_only_the_patients_own_data(self):

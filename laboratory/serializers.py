@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from academic.models import Enrolment
-from django_resaas.saas.core.base.serializers import BaseSerializer
+from django_resaas.serializers import BaseSerializer
 from laboratory import models as m
 from laboratory.services import session_service
 

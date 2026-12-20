@@ -1,5 +1,4 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from hr.models.candidate_source import CandidateSource
 
 
@@ -7,7 +6,7 @@ def resume_path(instance, file_name):
     return f"hr/candidates/{instance.id}/{file_name}"
 
 
-class Candidate(BaseModel):
+class Candidate(models.BaseModel):
     """A candidate is NOT a Person and NOT an Employee (pedido secção 30) -
     it only carries the identity data needed to run a recruitment process.
     A Person is looked up/created (see services/recruitment_service.py
@@ -31,7 +30,7 @@ class Candidate(BaseModel):
 
     full_name = models.CharField(max_length=200)
     email = models.EmailField(null=True, blank=True)
-    phone = models.CharField(max_length=30, null=True, blank=True)
+    phone = models.PhoneNumberField(max_length=30, null=True, blank=True)
 
     resume = models.FileField(upload_to=resume_path, null=True, blank=True)
 

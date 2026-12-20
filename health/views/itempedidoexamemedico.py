@@ -1,6 +1,6 @@
 
-from django_resaas.saas.core.base.views import BaseAPIView
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import BaseAPIView
+from django_resaas.views import registerView
 from django.db.models import Count, Prefetch, Q
 
 from health.models.itempedidoexamemedico import ItemPedidoExameMedico

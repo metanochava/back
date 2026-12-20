@@ -26,12 +26,12 @@ DASHBOARD = {
     "name": "health",
     "label": "Clinic",
     "icon": "medical_services",
-    "route": "dashboard_saude_clinica",
+    "route": "dashboard_health_clinica",
     "order": 10,
 
     "visible": True,
 
-    "permission": "view_dashboard_saude_clinica",
+    "permission": "view_dashboard_health_clinica",
 
     "tooltip": "Clinical overview: active patients, appointments and consultations for the selected period.",
 
@@ -465,7 +465,7 @@ def _operational(name, label, icon, permission, order, tooltip, widgets):
 
 DASHBOARDS = [
     _operational(
-        "saude_reception", "Reception", "how_to_reg", "view_dashboard_saude_reception", 1,
+        "health_reception", "Reception", "how_to_reg", "view_dashboard_health_reception", 1,
         "Today's appointments, arrivals and waiting times.",
         [
             _stat("appointments_today", "Appointments Today", "saude.reception.appointments_today",
@@ -527,7 +527,7 @@ DASHBOARDS = [
         ],
     ),
     _operational(
-        "saude_nursing", "Nursing", "monitor_heart", "view_dashboard_saude_nursing", 2,
+        "health_nursing", "Nursing", "monitor_heart", "view_dashboard_health_nursing", 2,
         "Patients waiting, vital signs to record and patients ready for the doctor.",
         [
             _stat("waiting_now", "Patients Waiting", "saude.flow.waiting_now",
@@ -546,7 +546,7 @@ DASHBOARDS = [
         ],
     ),
     _operational(
-        "saude_doctor", "My Patients", "medical_services", "view_dashboard_saude_doctor", 3,
+        "health_doctor", "My Patients", "medical_services", "view_dashboard_health_doctor", 3,
         "Your appointments today, your queue and your patients' results.",
         [
             _stat("my_appointments_today", "My Appointments Today", "saude.doctor.my_appointments_today",
@@ -606,7 +606,7 @@ DASHBOARDS = [
         ],
     ),
     _operational(
-        "saude_laboratory", "Laboratory", "science", "view_dashboard_saude_laboratory", 4,
+        "health_laboratory", "Laboratory", "science", "view_dashboard_health_laboratory", 4,
         "Exam requests from doctors and exam-only patients: collection, processing and results to validate.",
         [
             _stat("requests_today", "Exam Requests Today", "saude.lab.requests_today",
@@ -756,7 +756,7 @@ def _patient_list(name, label, provider, icon, permission, order, tooltip):
 
 
 DASHBOARDS.append(_operational(
-    "saude_patient", "My Health", "favorite", "view_patient_portal", 0,
+    "health_patient", "My Health", "favorite", "view_patient_portal", 0,
     "Your appointments, exams, results and vital signs.",
     [
         _stat("next_appointment", "Next appointment", "saude.patient.next_appointment",

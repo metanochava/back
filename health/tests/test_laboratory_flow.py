@@ -31,7 +31,7 @@ RECEPTION = ["view_pedidoexamemedico", "add_pedidoexamemedico", "add_itempedidoe
              "check_in_pedidoexamemedico", "view_paciente"]
 TECHNICIAN = ["view_pedidoexamemedico", "view_itempedidoexamemedico", "change_itempedidoexamemedico",
               "view_resultadoexamemedico", "add_resultadoexamemedico", "change_resultadoexamemedico",
-              "check_in_pedidoexamemedico", "view_dashboard_saude_laboratory"]
+              "check_in_pedidoexamemedico", "view_dashboard_health_laboratory"]
 SCIENTIST = TECHNICIAN + ["validate_resultadoexamemedico"]
 
 
@@ -392,7 +392,7 @@ class LaboratoryDashboardTests(TestCase):
     def test_queue_has_both_entry_flows_checked_in_first(self):
         client = _client_with(self.tenant, SCIENTIST)
 
-        rows = _widget(client, "saude_laboratory", "lab_queue").data["data"]["rows"]
+        rows = _widget(client, "health_laboratory", "lab_queue").data["data"]["rows"]
 
         self.assertEqual([r["origin"] for r in rows], ["Direct (exam only)", "Doctor request"])
         self.assertEqual(rows[0]["patient"], "Direct Flow")
@@ -404,27 +404,27 @@ class LaboratoryDashboardTests(TestCase):
     def test_counts(self):
         client = _client_with(self.tenant, SCIENTIST)
 
-        self.assertEqual(_widget(client, "saude_laboratory", "requests_today").data["data"]["value"], 2)
-        self.assertEqual(_widget(client, "saude_laboratory", "pending_collection").data["data"]["value"], 1)
-        self.assertEqual(_widget(client, "saude_laboratory", "in_process").data["data"]["value"], 1)
-        self.assertEqual(_widget(client, "saude_laboratory", "results_to_validate_count").data["data"]["value"], 1)
+        self.assertEqual(_widget(client, "health_laboratory", "requests_today").data["data"]["value"], 2)
+        self.assertEqual(_widget(client, "health_laboratory", "pending_collection").data["data"]["value"], 1)
+        self.assertEqual(_widget(client, "health_laboratory", "in_process").data["data"]["value"], 1)
+        self.assertEqual(_widget(client, "health_laboratory", "results_to_validate_count").data["data"]["value"], 1)
 
     def test_results_to_validate_list_only_for_who_can_validate(self):
         technician = _client_with(self.tenant, TECHNICIAN)
-        widgets = {w["name"] for w in technician.get("/api/django_resaas/dashboard/saude_laboratory/").data["dashboard"]["widgets"]}
+        widgets = {w["name"] for w in technician.get("/api/django_resaas/dashboard/health_laboratory/").data["dashboard"]["widgets"]}
 
         self.assertNotIn("results_to_validate", widgets)
-        self.assertEqual(_widget(technician, "saude_laboratory", "results_to_validate").status_code, 403)
+        self.assertEqual(_widget(technician, "health_laboratory", "results_to_validate").status_code, 403)
 
-        items = _widget(_client_with(self.tenant, SCIENTIST), "saude_laboratory", "results_to_validate").data["data"]["items"]
+        items = _widget(_client_with(self.tenant, SCIENTIST), "health_laboratory", "results_to_validate").data["data"]["items"]
         self.assertEqual([i["description"] for i in items], ["Glucose"])
 
     def test_another_entity_sees_none_of_it(self):
         other = bootstrap_tenant("lab-dash-other", modules=("health", "hr"))
         client = _client_with(other, SCIENTIST)
 
-        self.assertEqual(_widget(client, "saude_laboratory", "lab_queue").data["data"]["rows"], [])
-        self.assertEqual(_widget(client, "saude_laboratory", "results_to_validate_count").data["data"]["value"], 0)
+        self.assertEqual(_widget(client, "health_laboratory", "lab_queue").data["data"]["rows"], [])
+        self.assertEqual(_widget(client, "health_laboratory", "results_to_validate_count").data["data"]["value"], 0)
 
 
 class LaboratoryDashboardPhase15Tests(TestCase):
@@ -462,7 +462,7 @@ class LaboratoryDashboardPhase15Tests(TestCase):
             released_at=now - timedelta(days=1), **_audit(self.tenant))
 
     def _value(self, client, widget):
-        return _widget(client, "saude_laboratory", widget).data["data"]
+        return _widget(client, "health_laboratory", widget).data["data"]
 
     def test_the_new_cards(self):
         client = _client_with(self.tenant, SCIENTIST)
@@ -481,12 +481,12 @@ class LaboratoryDashboardPhase15Tests(TestCase):
         self.assertEqual(self._value(client, "completed_today")["value"], 0)
 
     def test_cards_follow_their_permissions(self):
-        client = _client_with(self.tenant, ["view_dashboard_saude_laboratory", "view_pedidoexamemedico"])
-        names = {w["name"] for w in client.get("/api/django_resaas/dashboard/saude_laboratory/").data["dashboard"]["widgets"]}
+        client = _client_with(self.tenant, ["view_dashboard_health_laboratory", "view_pedidoexamemedico"])
+        names = {w["name"] for w in client.get("/api/django_resaas/dashboard/health_laboratory/").data["dashboard"]["widgets"]}
 
         self.assertIn("average_waiting", names)
         self.assertFalse({"patients_waiting", "completed_today", "released_today"} & names)
-        self.assertEqual(_widget(client, "saude_laboratory", "released_today").status_code, 403)
+        self.assertEqual(_widget(client, "health_laboratory", "released_today").status_code, 403)
 
 
 class LaboratoryProfilesTests(TestCase):
@@ -501,8 +501,8 @@ class LaboratoryProfilesTests(TestCase):
         self.assertIn("validate_resultadoexamemedico", codenames("Laboratory Technician"))
         self.assertNotIn("validate_resultadoexamemedico", codenames("Clinical Lab Technician"))
         self.assertTrue({"add_pedidoexamemedico", "check_in_pedidoexamemedico"} <= codenames("Receptionist"))
-        self.assertTrue(Permission.objects.filter(codename="view_dashboard_saude_laboratory").exists())
-        added = {"view_dashboard_saude_laboratory", "check_in_pedidoexamemedico",
+        self.assertTrue(Permission.objects.filter(codename="view_dashboard_health_laboratory").exists())
+        added = {"view_dashboard_health_laboratory", "check_in_pedidoexamemedico",
                  "validate_resultadoexamemedico", "add_pedidoexamemedico", "add_itempedidoexamemedico"}
         for missing in report["permissions_missing"].values():
             self.assertFalse(added & set(missing), missing)

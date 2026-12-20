@@ -1,4 +1,4 @@
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 from health.models.exam_parameter import ExamParameter
 from health.serializers.exam_parameter import ExamParameterSerializer
 

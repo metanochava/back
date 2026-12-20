@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from django_resaas.saas.core.base.serializers import BaseSerializer
+from django_resaas.serializers import BaseSerializer
 
 from accounting.models import Account, FiscalPeriod, Journal, JournalEntry, JournalEntryLine, PostingRule
 
@@ -61,8 +61,9 @@ class JournalEntryLineSerializer(BaseSerializer):
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
-        debit = attrs.get("debit", getattr(self.instance, "debit", 0)) or 0
-        credit = attrs.get("credit", getattr(self.instance, "credit", 0)) or 0
+        # MoneyField values are Money once validated: compare their amounts
+        debit = getattr(attrs.get("debit", getattr(self.instance, "debit", 0)), "amount", None) or 0
+        credit = getattr(attrs.get("credit", getattr(self.instance, "credit", 0)), "amount", None) or 0
         if debit < 0 or credit < 0:
             raise serializers.ValidationError({"debit": ["Amounts cannot be negative."]})
         if (debit > 0) == (credit > 0):

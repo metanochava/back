@@ -38,7 +38,17 @@ class PendingLeaveApprovalsProvider(BaseDashboardProvider):
 
     def resolve(self):
         qs = self.scoped_queryset(LeaveRequest.objects.all())
-        value = qs.filter(status=LeaveRequestStatus.PENDING).count()
+        qs = qs.filter(status=LeaveRequestStatus.PENDING)
+
+        # the global "period" filter: requests whose leave starts in the period
+        period = self.filters.get("period")
+        if period:
+            if period.get("from"):
+                qs = qs.filter(start_date__gte=period["from"])
+            if period.get("to"):
+                qs = qs.filter(start_date__lte=period["to"])
+
+        value = qs.count()
 
         return {
             "value": value,

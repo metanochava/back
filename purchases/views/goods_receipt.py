@@ -1,4 +1,4 @@
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 from purchases.models import GoodsReceipt
 from purchases.serializers import GoodsReceiptSerializer
 

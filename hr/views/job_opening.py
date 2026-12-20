@@ -1,6 +1,6 @@
 # hr/views/job_opening.py
 
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 
 from hr.models.job_opening import JobOpening
 from hr.serializers.job_opening import JobOpeningSerializer

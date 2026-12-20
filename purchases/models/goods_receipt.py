@@ -1,8 +1,7 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class GoodsReceipt(BaseModel):
+class GoodsReceipt(models.BaseModel):
     """
     A delivery received against a PurchaseOrder. Created only by
     purchases.services.receive_order, never edited afterwards (the API is

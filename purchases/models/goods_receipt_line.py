@@ -1,8 +1,7 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class GoodsReceiptLine(BaseModel):
+class GoodsReceiptLine(models.BaseModel):
 
     receipt = models.ForeignKey(
         "purchases.GoodsReceipt", on_delete=models.CASCADE, related_name="lines", verbose_name="Goods receipt"
@@ -12,7 +11,7 @@ class GoodsReceiptLine(BaseModel):
     )
 
     quantity = models.DecimalField(max_digits=16, decimal_places=3)
-    unit_cost = models.DecimalField(max_digits=14, decimal_places=2)
+    unit_cost = models.MoneyField(default_currency="MZN", max_digits=14, decimal_places=2)
 
     # lot received (products with lot tracking in inventory)
     lot_number = models.CharField(max_length=100, null=True, blank=True)

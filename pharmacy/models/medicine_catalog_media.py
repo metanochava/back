@@ -1,6 +1,5 @@
-from django.db import models
+from django_resaas.db import models
 
-from django_resaas.saas.core.base.models import TimeModel
 # imported, not referenced by name: django_resaas.saas.models does not import
 # file.py, so "documents.File" would stay an unresolved lazy relation
 from django_resaas.documents.models.file import File
@@ -9,7 +8,7 @@ from pharmacy.models.medicine_catalog_item import VIDEO_EXTENSIONS
 MAX_MEDIA_PER_ITEM = 10
 
 
-class MedicineCatalogMedia(TimeModel):
+class MedicineCatalogMedia(models.TimeModel):
     """
     A photo or video of a catalogue medicine's gallery (the main photo is
     MedicineCatalogItem.main_photo). The file itself is a django_resaas File

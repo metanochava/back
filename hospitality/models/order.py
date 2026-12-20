@@ -1,10 +1,9 @@
 from django.conf import settings
-from django.db import models
-
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class TableOrder(BaseModel):
+
+class TableOrder(models.BaseModel):
     """What a customer orders from the table's QR page. It waits for a member
     of staff: accepted, its lines go on the table's tab (at the catalog's
     price, sales.order_on_tab); rejected, nothing is charged. client_key (the
@@ -38,7 +37,7 @@ class TableOrder(BaseModel):
         routes = {"list": "list_tableorder"}
 
 
-class TableOrderLine(BaseModel):
+class TableOrderLine(models.BaseModel):
     order = models.ForeignKey("hospitality.TableOrder", on_delete=models.CASCADE, related_name="lines")
     product_id = models.UUIDField()
     product_nome = models.CharField(max_length=255)

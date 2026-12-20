@@ -1,10 +1,9 @@
-from django.db import models
+from django_resaas.db import models
 from django.db.models import Q
-from django_resaas.saas.core.base.models import BaseModel
 from inventory.models.batch import Batch
 
 
-class BatchStock(BaseModel):
+class BatchStock(models.BaseModel):
     """Balance of a lot in a warehouse. Written only by
     inventory.services.apply_movement, together with StockItem: for a product
     with batch tracking, StockItem.quantidade is the sum of its BatchStock."""

@@ -1,10 +1,9 @@
 from django.core.exceptions import ValidationError
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from hr.models.job_opening_status import JobOpeningStatus
 
 
-class JobOpening(BaseModel):
+class JobOpening(models.BaseModel):
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
 

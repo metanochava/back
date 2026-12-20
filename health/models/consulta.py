@@ -1,9 +1,8 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from health.models.clinical_document_state import active_state_field
 
 
-class Consulta(BaseModel):
+class Consulta(models.BaseModel):
 
     # Active from creation (the right-menu history lists only Active ones)
     state = active_state_field()

@@ -43,12 +43,11 @@ jobs:
           cache: pip
       # WeasyPrint (PDF) needs Pango at import time
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0
-      - run: pip install -r requirements.txt "django_resaas>=0.0.659" pytest pytest-django
+      # django_resaas from the release tag on GitHub (the PyPI index stops at 0.0.667)
+      - run: pip install -r requirements.txt "django_resaas @ git+https://github.com/metanochava/django_resaas.git@0.0.694" pytest pytest-django
       - run: pip check
       - run: python manage.py check
-      - run: python manage.py makemigrations --check --dry-run
-      # the real migrations, once, on an empty database
-      - run: python manage.py migrate --noinput
+      # migrations are not versioned in git (gitignored): no makemigrations/migrate check here
       # every module's tests (testpaths in pyproject.toml); tables from the models
       - run: python -m pytest --nomigrations -q -rfE
 

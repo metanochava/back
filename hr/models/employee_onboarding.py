@@ -1,9 +1,8 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 from hr.models.employee_onboarding_status import EmployeeOnboardingStatus
 
 
-class EmployeeOnboarding(BaseModel):
+class EmployeeOnboarding(models.BaseModel):
     employee = models.ForeignKey(
         'hr.Employee',
         on_delete=models.CASCADE,

@@ -1,11 +1,10 @@
 from decimal import Decimal
 
-from django.db import models
-
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class PurchaseOrderLine(BaseModel):
+
+class PurchaseOrderLine(models.BaseModel):
     """
     One line of a PurchaseOrder: an inventory product (loose product_id, with
     a name/code snapshot taken when the line is added) or a free description
@@ -24,7 +23,7 @@ class PurchaseOrderLine(BaseModel):
     description = models.CharField(max_length=255, null=True, blank=True)
 
     quantity = models.DecimalField(max_digits=16, decimal_places=3)
-    unit_cost = models.DecimalField(max_digits=14, decimal_places=2)
+    unit_cost = models.MoneyField(default_currency="MZN", max_digits=14, decimal_places=2)
 
     received_quantity = models.DecimalField(max_digits=16, decimal_places=3, default=0)
 
@@ -54,7 +53,7 @@ class PurchaseOrderLine(BaseModel):
 
     @property
     def line_total(self):
-        return (self.quantity or Decimal("0")) * (self.unit_cost or Decimal("0"))
+        return (self.quantity or Decimal("0")) * (self.unit_cost.amount or Decimal("0"))
 
     @property
     def outstanding_quantity(self):

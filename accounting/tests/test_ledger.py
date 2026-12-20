@@ -256,8 +256,8 @@ class PostingRuleTests(TestCase):
         self.assertEqual(entries.count(), 1)
         e = entries.get()
         self.assertEqual(e.status, JournalEntry.STATUS_POSTED)
-        self.assertEqual(e.lines.get(account=self.cash).debit, Decimal("80.00"))
-        self.assertEqual(e.lines.get(account=self.revenue).credit, Decimal("80.00"))
+        self.assertEqual(e.lines.get(account=self.cash).debit.amount, Decimal("80.00"))
+        self.assertEqual(e.lines.get(account=self.revenue).credit.amount, Decimal("80.00"))
 
     def test_cancelled_sale_reverses_its_entry(self):
         self._emit(PostingRule.EVENT_SALE_CONFIRMED)
@@ -296,7 +296,7 @@ class SalesIntegrationTests(TestCase):
 
         sales_services.confirm_sale(sale=sale, user=tenant["user"])
         e = JournalEntry.objects.get(source_event="sales.sale.confirmed", source_id=str(sale.id))
-        self.assertEqual(e.lines.get(account=revenue).credit, Decimal("30.00"))
+        self.assertEqual(e.lines.get(account=revenue).credit.amount, Decimal("30.00"))
 
         sales_services.cancel_sale(sale=sale, user=tenant["user"])
         e.refresh_from_db()

@@ -1,9 +1,8 @@
-from django.db import models
-
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class PatientLookup(BaseModel):
+
+class PatientLookup(models.BaseModel):
     """
     Audit of every patient lookup by code at a pharmacy: who (created_by),
     where (entity/branch), the code typed, and what it gave. Append only - the

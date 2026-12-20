@@ -1,7 +1,7 @@
 from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import registerView
 from django_resaas.saas.core.base.response_mixin import ResaasResponseMixin
 from django_resaas.saas.core.exceptions import ResaasAPIException
 from django_resaas.saas.core.services.site_service import entity_for_origin

@@ -43,7 +43,7 @@ class OrderApiTests(TestCase):
         order = PurchaseOrder.objects.get(id=response.data["id"])
         self.assertEqual(order.status, PurchaseOrder.STATUS_DRAFT)
         self.assertEqual(order.number, f"PO-{timezone.localdate().year}-00001")
-        self.assertEqual(order.total, Decimal("0"))
+        self.assertEqual(order.total.amount, Decimal("0"))
 
         second = self.client.post("/api/purchases/purchaseorders/", {"supplier": str(self.supplier.id)}, format="json")
         self.assertEqual(PurchaseOrder.objects.get(id=second.data["id"]).number, f"PO-{timezone.localdate().year}-00002")
@@ -56,7 +56,7 @@ class OrderApiTests(TestCase):
         }, format="json")
         self.assertEqual(response.status_code, 201, response.data)
         order.refresh_from_db()
-        self.assertEqual(order.total, Decimal("50.00"))
+        self.assertEqual(order.total.amount, Decimal("50.00"))
 
         services.submit_order(order=order, user=self.tenant["user"])
 
@@ -261,7 +261,7 @@ class StockIntegrationTests(TestCase):
         movement = StockMovement.objects.get(documento_origem_id=response.data["receipt"]["id"])
         self.assertEqual(movement.tipo, StockMovement.TIPO_ENTRADA)
         self.assertEqual(movement.quantidade, Decimal("4"))
-        self.assertEqual(movement.custo_unitario, Decimal("2.50"))
+        self.assertEqual(movement.custo_unitario.amount, Decimal("2.50"))
         self.assertEqual(StockItem.objects.get(product=self.product, warehouse=self.warehouse).quantidade, Decimal("4"))
 
     def test_another_entitys_warehouse_is_refused(self):

@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from django_resaas.saas.core.base.serializers import BaseSerializer
+from django_resaas.serializers import BaseSerializer
 from purchases.models import PurchaseOrderLine
 
 
@@ -39,7 +39,7 @@ class PurchaseOrderLineSerializer(BaseSerializer):
             raise serializers.ValidationError({"quantity": ["The quantity must be greater than zero."]})
 
         unit_cost = attrs.get("unit_cost")
-        if unit_cost is not None and unit_cost < 0:
+        if unit_cost is not None and getattr(unit_cost, "amount", unit_cost) < 0:
             raise serializers.ValidationError({"unit_cost": ["The cost cannot be negative."]})
 
         return attrs

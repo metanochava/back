@@ -1,9 +1,8 @@
 import os
 import uuid
 
-from django.db import models
+from django_resaas.db import models
 
-from django_resaas.saas.core.base.models import TimeModel
 # imported, not referenced by name: django_resaas.saas.models does not import
 # file.py, so "documents.File" would stay an unresolved lazy relation
 from django_resaas.documents.models.file import File
@@ -25,7 +24,7 @@ def medicine_photo_path(instance, file_name):
     return f"farmacia/catalogue/{item_id}/{uuid.uuid4()}{ext}"
 
 
-class MedicineCatalogItem(TimeModel):
+class MedicineCatalogItem(models.TimeModel):
     """
     One medicine of the platform's common catalogue: a substance in one
     strength, dosage form and presentation. Platform scoped (no Entity):

@@ -8,7 +8,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.throttling import SimpleRateThrottle
 
 from django_resaas.saas.core.base.access import ExplicitAccessMixin
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import registerView
 from django_resaas.saas.core.exceptions import ResaasAPIException
 from django_resaas.saas.core.utils.pagination import ResaasPagination
 
@@ -103,10 +103,10 @@ def buyer_order(order, pharmacy):
         "pharmacy": pharmacy,
         "items": [
             {"medicine": item.medicine_name, "quantity": str(item.quantity.normalize()),
-             "unit_price": str(item.unit_price), "prescription_required": item.prescription_required}
+             "unit_price": str(item.unit_price.amount), "prescription_required": item.prescription_required}
             for item in order.items.all()
         ],
-        "total": str(order.total),
+        "total": str(order.total.amount),
         "currency": order.currency,
         "prescription_required": order.prescription_required,
         "expires_at": order.expires_at.isoformat(),

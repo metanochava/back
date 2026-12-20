@@ -100,7 +100,7 @@ class PharmacyDemoSeedTests(TestCase):
         item.refresh_from_db()
         product.refresh_from_db()
         self.assertEqual((item.code, item.prescription_required), ("REAL-1", True))   # reused, untouched
-        self.assertEqual(product.preco_base, Decimal("99"))
+        self.assertEqual(product.preco_base.amount, Decimal("99"))
         self.assertEqual(StockMovement.objects.filter(entity=self.real.entity).count(), movements)
         self.assertEqual(PharmacyOffer.objects.filter(entity=self.real.entity).count(), 1)
         self.assertEqual(PharmacyOffer.objects.filter(catalog_item=item).count(), 4)

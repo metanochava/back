@@ -1,9 +1,8 @@
-from django.db import models
-
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class CalendarEvent(BaseModel):
+
+class CalendarEvent(models.BaseModel):
     """The pedagogical calendar: tests, homework, activities, meetings,
     holidays - of a class (or the whole school when no class)."""
 
@@ -31,7 +30,7 @@ class CalendarEvent(BaseModel):
         crud = True
 
 
-class ProgressNote(BaseModel):
+class ProgressNote(models.BaseModel):
     """A teacher's note on a student's progress (an observation, something
     positive, a concern), optionally shared with the student and guardians."""
 
@@ -56,7 +55,7 @@ class ProgressNote(BaseModel):
         crud = True
 
 
-class ClassMessage(BaseModel):
+class ClassMessage(models.BaseModel):
     """A teacher's message to a class (and its guardians): homework reminders,
     news of the subject."""
 

@@ -171,10 +171,10 @@ def _widget(client, dashboard, widget):
     return client.get(f"/api/django_resaas/dashboard/{dashboard}/widget/{widget}/")
 
 
-RECEPTION = ["view_dashboard_saude_reception", "view_agenda", "view_paciente", "add_paciente"]
-NURSING = ["view_dashboard_saude_nursing", "view_agenda", "view_dadovital", "add_dadovital", "view_paciente"]
+RECEPTION = ["view_dashboard_health_reception", "view_agenda", "view_paciente", "add_paciente"]
+NURSING = ["view_dashboard_health_nursing", "view_agenda", "view_dadovital", "add_dadovital", "view_paciente"]
 DOCTOR = [
-    "view_dashboard_saude_doctor", "view_agenda", "view_paciente", "view_dadovital", "add_dadovital",
+    "view_dashboard_health_doctor", "view_agenda", "view_paciente", "view_dadovital", "add_dadovital",
     "view_pedidoexamemedico", "view_resultadoexamemedico",
 ]
 
@@ -262,38 +262,38 @@ class OperationalDashboardsTests(TestCase):
 
         names = {d["name"] for d in client.get("/api/django_resaas/dashboards/").data}
 
-        self.assertIn("saude_reception", names)
-        self.assertNotIn("saude_nursing", names)
-        self.assertNotIn("saude_doctor", names)
-        self.assertEqual(client.get("/api/django_resaas/dashboard/saude_doctor/").status_code, 403)
+        self.assertIn("health_reception", names)
+        self.assertNotIn("health_nursing", names)
+        self.assertNotIn("health_doctor", names)
+        self.assertEqual(client.get("/api/django_resaas/dashboard/health_doctor/").status_code, 403)
 
     def test_dashboards_are_listed_with_their_module(self):
         client = _client_with(self.tenant, RECEPTION + NURSING)
 
         listed = {d["name"]: d for d in client.get("/api/django_resaas/dashboards/").data}
 
-        self.assertEqual(listed["saude_reception"]["module"], "health")
-        self.assertEqual(listed["saude_nursing"]["module"], "health")
+        self.assertEqual(listed["health_reception"]["module"], "health")
+        self.assertEqual(listed["health_nursing"]["module"], "health")
 
     def test_widgets_without_their_permission_are_not_returned_nor_served(self):
-        client = _client_with(self.tenant, ["view_dashboard_saude_nursing", "view_agenda"])
+        client = _client_with(self.tenant, ["view_dashboard_health_nursing", "view_agenda"])
 
-        widgets = {w["name"] for w in client.get("/api/django_resaas/dashboard/saude_nursing/").data["dashboard"]["widgets"]}
+        widgets = {w["name"] for w in client.get("/api/django_resaas/dashboard/health_nursing/").data["dashboard"]["widgets"]}
 
         self.assertEqual(widgets, {"waiting_now"})
-        self.assertEqual(_widget(client, "saude_nursing", "vitals_pending").status_code, 403)
+        self.assertEqual(_widget(client, "health_nursing", "vitals_pending").status_code, 403)
 
     # -------------------------------------------------- reception
 
     def test_reception_counts_and_queue(self):
         client = _client_with(self.tenant, RECEPTION)
 
-        self.assertEqual(_widget(client, "saude_reception", "appointments_today").data["data"]["value"], 3)
-        self.assertEqual(_widget(client, "saude_reception", "checked_in_today").data["data"]["value"], 3)
-        self.assertEqual(_widget(client, "saude_reception", "waiting_now").data["data"]["value"], 3)
-        self.assertEqual(_widget(client, "saude_reception", "average_waiting").data["data"]["value"], 12)
+        self.assertEqual(_widget(client, "health_reception", "appointments_today").data["data"]["value"], 3)
+        self.assertEqual(_widget(client, "health_reception", "checked_in_today").data["data"]["value"], 3)
+        self.assertEqual(_widget(client, "health_reception", "waiting_now").data["data"]["value"], 3)
+        self.assertEqual(_widget(client, "health_reception", "average_waiting").data["data"]["value"], 12)
 
-        rows = _widget(client, "saude_reception", "reception_queue").data["data"]["rows"]
+        rows = _widget(client, "health_reception", "reception_queue").data["data"]["rows"]
         self.assertEqual([r["patient"] for r in rows], ["Maria Flow", "Carlos Flow", "Rui Flow"])
         self.assertEqual(rows[0]["waiting"], 20)
         self.assertEqual(rows[0]["waiting_band"], "Attention")
@@ -303,10 +303,10 @@ class OperationalDashboardsTests(TestCase):
     def test_nursing_vital_signs_status(self):
         client = _client_with(self.tenant, NURSING)
 
-        self.assertEqual(_widget(client, "saude_nursing", "vitals_pending").data["data"]["value"], 2)
-        self.assertEqual(_widget(client, "saude_nursing", "ready_for_doctor").data["data"]["value"], 1)
+        self.assertEqual(_widget(client, "health_nursing", "vitals_pending").data["data"]["value"], 2)
+        self.assertEqual(_widget(client, "health_nursing", "ready_for_doctor").data["data"]["value"], 1)
 
-        rows = _widget(client, "saude_nursing", "nursing_queue").data["data"]["rows"]
+        rows = _widget(client, "health_nursing", "nursing_queue").data["data"]["rows"]
         self.assertEqual(rows[-1]["patient"], "Maria Flow")
         self.assertEqual(rows[-1]["vital_signs"], "Recorded")
         self.assertTrue(all(r["vital_signs"] == "Pending" for r in rows[:-1]))
@@ -315,17 +315,17 @@ class OperationalDashboardsTests(TestCase):
         client = _client_with(self.tenant, NURSING)
         DadoVital.objects.filter(paciente=self.maria).update(created_at=timezone.now() - timedelta(hours=3))
 
-        self.assertEqual(_widget(client, "saude_nursing", "vitals_pending").data["data"]["value"], 3)
+        self.assertEqual(_widget(client, "health_nursing", "vitals_pending").data["data"]["value"], 3)
 
     # -------------------------------------------------- doctor
 
     def test_doctor_sees_only_their_own_work(self):
         client = _client_with(self.tenant, DOCTOR)
 
-        self.assertEqual(_widget(client, "saude_doctor", "my_appointments_today").data["data"]["value"], 2)
-        self.assertEqual(_widget(client, "saude_doctor", "waiting_for_me").data["data"]["value"], 2)
+        self.assertEqual(_widget(client, "health_doctor", "my_appointments_today").data["data"]["value"], 2)
+        self.assertEqual(_widget(client, "health_doctor", "waiting_for_me").data["data"]["value"], 2)
 
-        rows = _widget(client, "saude_doctor", "my_queue").data["data"]["rows"]
+        rows = _widget(client, "health_doctor", "my_queue").data["data"]["rows"]
         self.assertEqual({r["patient"] for r in rows}, {"Maria Flow", "Carlos Flow"})
         self.assertEqual({r["vital_signs"] for r in rows}, {"Recorded", "Pending"})
 
@@ -338,7 +338,7 @@ class OperationalDashboardsTests(TestCase):
                               hora_inicio="10:00", estado="marcada", **_audit(self.tenant))
         client = _client_with(self.tenant, DOCTOR)
 
-        data = _widget(client, "saude_doctor", "my_calendar").data["data"]
+        data = _widget(client, "health_doctor", "my_calendar").data["data"]
 
         titles = sorted((e["start"][:10], e["title"]) for e in data["events"])
         self.assertEqual(titles, sorted([
@@ -352,7 +352,7 @@ class OperationalDashboardsTests(TestCase):
     def test_reception_calendar_shows_every_doctor_of_the_unit(self):
         client = _client_with(self.tenant, RECEPTION)
 
-        events = _widget(client, "saude_reception", "reception_calendar").data["data"]["events"]
+        events = _widget(client, "health_reception", "reception_calendar").data["data"]["events"]
 
         me = self.me.person.full_name
         self.assertEqual(sorted(e["title"] for e in events), sorted([
@@ -365,7 +365,7 @@ class OperationalDashboardsTests(TestCase):
                               hora_inicio="08:00", estado="marcada", **_audit(other))
         client = _client_with(self.tenant, DOCTOR)
 
-        events = _widget(client, "saude_doctor", "my_calendar").data["data"]["events"]
+        events = _widget(client, "health_doctor", "my_calendar").data["data"]["events"]
 
         self.assertNotIn("Ana Flow", [e["title"] for e in events])
 
@@ -385,10 +385,10 @@ class OperationalDashboardsTests(TestCase):
             paciente=self.maria, item_pedido=item, nome="Glucose", validado=False, **_audit(self.tenant))
 
         client = _client_with(self.tenant, DOCTOR)
-        items = _widget(client, "saude_doctor", "recent_results").data["data"]["items"]
+        items = _widget(client, "health_doctor", "recent_results").data["data"]["items"]
 
         self.assertEqual([i["description"] for i in items], ["Hemoglobin"])
-        self.assertEqual(_widget(client, "saude_doctor", "pending_exams").data["data"]["value"], 1)
+        self.assertEqual(_widget(client, "health_doctor", "pending_exams").data["data"]["value"], 1)
 
     # -------------------------------------------------- tenant isolation
 
@@ -396,9 +396,9 @@ class OperationalDashboardsTests(TestCase):
         other = bootstrap_tenant("flow-dash-other", modules=("health", "hr"))
         client = _client_with(other, RECEPTION + NURSING)
 
-        self.assertEqual(_widget(client, "saude_reception", "appointments_today").data["data"]["value"], 0)
-        self.assertEqual(_widget(client, "saude_reception", "reception_queue").data["data"]["rows"], [])
-        self.assertEqual(_widget(client, "saude_nursing", "vitals_pending").data["data"]["value"], 0)
+        self.assertEqual(_widget(client, "health_reception", "appointments_today").data["data"]["value"], 0)
+        self.assertEqual(_widget(client, "health_reception", "reception_queue").data["data"]["rows"], [])
+        self.assertEqual(_widget(client, "health_nursing", "vitals_pending").data["data"]["value"], 0)
 
 
 def _exame(tenant, nome="Blood count"):
@@ -424,10 +424,10 @@ class OperationalProfilesSeedTests(TestCase):
         def codenames(name):
             return set(Group.objects.get(name=name).permissions.values_list("codename", flat=True))
 
-        self.assertIn("view_dashboard_saude_reception", codenames("Receptionist"))
-        self.assertIn("view_dashboard_saude_nursing", codenames("Nurse"))
-        self.assertTrue({"view_dashboard_saude_doctor", "add_dadovital"} <= codenames("Doctor"))
-        self.assertNotIn("view_dashboard_saude_doctor", codenames("Nurse"))
+        self.assertIn("view_dashboard_health_reception", codenames("Receptionist"))
+        self.assertIn("view_dashboard_health_nursing", codenames("Nurse"))
+        self.assertTrue({"view_dashboard_health_doctor", "add_dadovital"} <= codenames("Doctor"))
+        self.assertNotIn("view_dashboard_health_doctor", codenames("Nurse"))
         self.assertFalse(Group.objects.filter(name__in=["General Practitioner", "Registered Nurse", "Medical Receptionist"]).exists())
 
     def test_seed_is_idempotent_and_keeps_custom_permissions(self):

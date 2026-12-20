@@ -1,6 +1,6 @@
 
-from django_resaas.saas.core.base.views import BaseAPIView
-from django_resaas.saas.core.base.views import registerView
+from django_resaas.views import BaseAPIView
+from django_resaas.views import registerView
 from health.models.examemedico import ExameMedico
 from health.serializers.examemedico import ExameMedicoSerializer
 from rest_framework.decorators import action

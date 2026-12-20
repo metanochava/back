@@ -1,5 +1,5 @@
 from rest_framework.exceptions import ValidationError
-from django_resaas.saas.core.base.views import BaseAPIView, registerView
+from django_resaas.views import BaseAPIView, registerView
 from accounting import services
 from accounting.models import JournalEntryLine
 from accounting.serializers import JournalEntryLineSerializer

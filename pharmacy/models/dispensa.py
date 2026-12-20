@@ -1,8 +1,7 @@
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class Dispensa(BaseModel):
+class Dispensa(models.BaseModel):
     """
     Um evento de dispensação sobre uma entrada da fila de farmácia.
     Pode ser parcial — uma FilaFarmacia pode ter várias Dispensa ao

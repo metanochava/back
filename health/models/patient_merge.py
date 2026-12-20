@@ -1,9 +1,8 @@
-from django.db import models
-
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class PatientMerge(BaseModel):
+
+class PatientMerge(models.BaseModel):
     """
     Regista uma fusão de identidade (duas Person que afinal são a
     mesma pessoa) - nunca apaga a Person fundida, só a marca

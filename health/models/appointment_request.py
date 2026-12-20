@@ -1,12 +1,11 @@
 from django.conf import settings
-from django.db import models
+from django_resaas.db import models
 from django.db.models import Q
 
-from django_resaas.saas.core.base.models import BaseModel
 from health.models.clinical_document_state import active_state_field
 
 
-class AppointmentRequest(BaseModel):
+class AppointmentRequest(models.BaseModel):
 
     # a patient document: Active from creation (saude/models/clinical_document_state.py)
     state = active_state_field()
@@ -40,7 +39,7 @@ class AppointmentRequest(BaseModel):
 
     # what the visitor typed (read only for staff)
     name = models.CharField(max_length=150)
-    phone = models.CharField(max_length=30)
+    phone = models.PhoneNumberField(max_length=30)
     email = models.EmailField(null=True, blank=True)
     specialty = models.CharField(max_length=150, null=True, blank=True)
     reason = models.TextField(null=True, blank=True)

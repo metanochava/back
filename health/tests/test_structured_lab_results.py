@@ -34,7 +34,7 @@ TECHNICIAN = [
     "add_resultadoexamemedico", "change_resultadoexamemedico", "view_resultadoexamemedico",
     "collect_itempedidoexamemedico", "reject_sample_itempedidoexamemedico", "view_examparameter",
     "record_result_itempedidoexamemedico",
-    "view_dashboard_saude_laboratory",
+    "view_dashboard_health_laboratory",
 ]
 SCIENTIST = TECHNICIAN + [
     "validate_resultadoexamemedico", "release_resultadoexamemedico", "amend_resultadoexamemedico",
@@ -489,7 +489,7 @@ class LaboratoryQueueActionsTests(LabFixture):
 
     def test_queue_rows_say_whether_the_patient_checked_in(self):
         rows = _widget(_client_with(self.tenant, self.QUEUE + ["view_pedidoexamemedico"]),
-                       "saude_laboratory", "lab_queue").data["data"]["rows"]
+                       "health_laboratory", "lab_queue").data["data"]["rows"]
 
         row = next(r for r in rows if r["id"] == str(self.item.pedido_id))
         self.assertEqual(row["checked_in"], "no")
@@ -876,19 +876,19 @@ class LabDashboardStructuredTests(LabFixture):
 
     def test_record_release_and_attention_widgets(self):
         scientist = _client_with(self.tenant, SCIENTIST)
-        self.assertEqual(_widget(scientist, "saude_laboratory", "results_to_record").data["data"]["value"], 1)
+        self.assertEqual(_widget(scientist, "health_laboratory", "results_to_record").data["data"]["value"], 1)
 
         self.record(_client_with(self.tenant, TECHNICIAN), {**self.VALID, "hb": "5.0"})  # below critical_low 7
         result = ResultadoExameMedico.objects.get()
         scientist.post(f"{RESULTS}{result.id}/validate/")
 
-        self.assertEqual(_widget(scientist, "saude_laboratory", "results_to_record").data["data"]["value"], 0)
-        self.assertEqual(_widget(scientist, "saude_laboratory", "results_to_release").data["data"]["value"], 1)
-        attention = _widget(scientist, "saude_laboratory", "attention").data["data"]["items"]
+        self.assertEqual(_widget(scientist, "health_laboratory", "results_to_record").data["data"]["value"], 0)
+        self.assertEqual(_widget(scientist, "health_laboratory", "results_to_release").data["data"]["value"], 1)
+        attention = _widget(scientist, "health_laboratory", "attention").data["data"]["items"]
         self.assertEqual([i["status"] for i in attention], ["Critical low"])
 
         technician = _client_with(self.tenant, TECHNICIAN)
-        self.assertEqual(_widget(technician, "saude_laboratory", "results_to_release").status_code, 403)
+        self.assertEqual(_widget(technician, "health_laboratory", "results_to_release").status_code, 403)
 
 
 class LabProfilesStructuredTests(TestCase):

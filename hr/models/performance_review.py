@@ -1,6 +1,5 @@
-from django.db import models
+from django_resaas.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
-from django_resaas.saas.core.base.models import BaseModel
 from hr.models.review_status import ReviewStatus
 from hr.models.review_type import ReviewType
 
@@ -15,7 +14,7 @@ ALLOWED_TRANSITIONS = {
 }
 
 
-class PerformanceReview(BaseModel):
+class PerformanceReview(models.BaseModel):
     employee = models.ForeignKey(
         'hr.Employee',
         on_delete=models.CASCADE,

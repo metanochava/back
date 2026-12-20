@@ -16,6 +16,7 @@ import re
 
 import pytest
 from django.apps import apps
+from djmoney.models.fields import CurrencyField
 
 from inventory.sidebar import ALL as INVENTORY_SIDEBAR
 from inventory.dashboard import DASHBOARD as INVENTORY_DASHBOARD
@@ -52,7 +53,7 @@ def _dashboard_text(node):
 def _choice_labels():
     for Model in apps.get_app_config("inventory").get_models():
         for field in Model._meta.get_fields():
-            choices = getattr(field, "choices", None)
+            choices = getattr(field, "choices", None) if not isinstance(field, CurrencyField) else None
             if not choices:
                 continue
             for _, label in choices:

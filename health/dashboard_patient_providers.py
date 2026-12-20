@@ -1,4 +1,4 @@
-"""Providers of the Patient dashboard (saude/dashboard.py, "saude_patient").
+"""Providers of the Patient dashboard (saude/dashboard.py, "health_patient").
 
 OWNERSHIP, not tenant scope: every widget shows only the authenticated
 user's own Paciente of the context Entity with portal_access

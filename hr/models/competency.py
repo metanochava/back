@@ -1,10 +1,9 @@
 # hr/models/competency.py
 
-from django.db import models
-from django_resaas.saas.core.base.models import BaseModel
+from django_resaas.db import models
 
 
-class Competency(BaseModel):
+class Competency(models.BaseModel):
     """An Entity's catalog of ratable competencies (e.g. "Communication",
     "Technical Skills"), reused across PerformanceReviews via
     ReviewCompetencyRating - pedido secção 32."""
