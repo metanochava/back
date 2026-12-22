@@ -261,13 +261,6 @@ REST_FRAMEWORK = {
     )
 }
 
-# DEBUG only (dev, approved): session login for the DRF browsable API.
-# Never enabled in production, where the API is JWT-only.
-if DEBUG:
-    REST_FRAMEWORK['DEFAULT_AUTHENTICATION_CLASSES'] += (
-        'rest_framework.authentication.SessionAuthentication',
-    )
-
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=4),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
