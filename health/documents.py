@@ -85,15 +85,30 @@ def _vital_signs_context(request, record, paper):
         "rows": rows,
         "calcs": calcs,
         "compact": compact,
-        "fonts": _sheet_sizes(paper),
+        "fonts": {**_sheet_sizes(paper), "param": _param_size(paper, rows, calcs, per_line)},
         "per_line": per_line,
         "pairs": [rows[i:i + per_line] for i in range(0, len(rows), per_line)],
+        "calc_pairs": [calcs[i:i + per_line] for i in range(0, len(calcs), per_line)],
         "labels": {key: t(text) for key, text in {
-            "title": "Vital signs", "patient": "Patient", "nid": "NID", "age": "Age", "years": "years",
+            "title": "Vital signs and anthropometrics", "patient": "Patient", "nid": "NID", "age": "Age", "years": "years",
             "date": "Date", "type": "Type", "recorded_by": "Recorded by", "measurement": "Measurement",
             "value": "Value", "calculations": "Calculations",
         }.items()},
     }
+
+
+def _param_size(paper, rows, calcs, per_line):
+    """Font size of the parameter cells: smaller when the longest line of
+    parameters would not fit the sheet's width (so no value wraps in its cell)."""
+    factor = 105 / 74 if paper.get("width") == 105 and not paper.get("thermal") else 1.0
+    base = 5.5 * factor
+    usable_mm = max((paper.get("width") or 74) - 7, 20)  # the sheet minus its side margins
+    lines = [rows[i:i + per_line] for i in range(0, len(rows), per_line)]
+    lines += [calcs[i:i + per_line] for i in range(0, len(calcs), per_line)]
+    longest = max((sum(len(f"{c['sigla']}: {c['value']} {c['unit']}") for c in line) for line in lines), default=0)
+    needed_mm = longest * 0.55 * base * 0.3528  # average glyph width, pt -> mm
+    scale = min(1.0, usable_mm / needed_mm) if needed_mm else 1.0
+    return f"{base * max(scale, 0.6):.2f}pt"
 
 
 def _sheet_sizes(paper):
