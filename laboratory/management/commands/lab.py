@@ -38,7 +38,7 @@ from django.utils.dateparse import parse_datetime
 
 from django_resaas.saas.core.exceptions import ResaasAPIException
 from django_resaas.saas.core.services import audit_service
-from django_resaas.saas.models.audit_log import AuditLog
+from django_resaas.organizations.models.audit_log import AuditLog
 
 from laboratory.models import Environment, VirtualLab, VirtualMachine
 from laboratory.services import docker_client as docker

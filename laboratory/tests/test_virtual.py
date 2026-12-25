@@ -19,7 +19,7 @@ from django.test import TestCase
 from academic import models as a
 from academic.tests.test_enrolment import _audit, _client, _structure
 from academic.tests.test_portal import _user_client
-from django_resaas.saas.models.audit_log import AuditLog
+from django_resaas.organizations.models.audit_log import AuditLog
 from django_resaas.useraccess.models.person import Person
 from laboratory import models as m
 from laboratory.profiles import ACTION_PERMISSIONS, FAMILY, VIRTUAL_TECHNICIAN
