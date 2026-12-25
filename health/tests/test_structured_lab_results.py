@@ -10,7 +10,7 @@ from django.test import TestCase
 from django.utils import timezone
 
 from django_resaas.saas.core.utils.group_creator import group_creator
-from django_resaas.saas.models.audit_log import AuditLog
+from django_resaas.organizations.models.audit_log import AuditLog
 from django_resaas.saas.models.group import Group
 
 from health.models.exam_parameter import ExamParameter
@@ -24,10 +24,10 @@ from health.services import exam_request_service, lab_result_service
 from health.tests.test_operational_dashboards import _audit, _client_with, _exame, _patient, _widget
 from testutils.tenant import bootstrap_tenant
 
-ITEMS = "/api/saude/itempedidoexamemedicos/"
-RESULTS = "/api/saude/resultadoexamemedicos/"
-PARAMS = "/api/saude/examparameters/"
-RANGES = "/api/saude/examreferenceranges/"
+ITEMS = "/api/health/itempedidoexamemedicos/"
+RESULTS = "/api/health/resultadoexamemedicos/"
+PARAMS = "/api/health/examparameters/"
+RANGES = "/api/health/examreferenceranges/"
 
 TECHNICIAN = [
     "view_itempedidoexamemedico", "change_itempedidoexamemedico", "view_pedidoexamemedico",
@@ -479,8 +479,8 @@ class LaboratoryQueueActionsTests(LabFixture):
         client = _client_with(self.tenant, self.QUEUE)
         pedido = self.item.pedido
 
-        client.post(f"/api/saude/pedidoexamemedicos/{pedido.id}/check_in/")
-        client.post(f"/api/saude/pedidoexamemedicos/{pedido.id}/check_in/")
+        client.post(f"/api/health/pedidoexamemedicos/{pedido.id}/check_in/")
+        client.post(f"/api/health/pedidoexamemedicos/{pedido.id}/check_in/")
 
         logs = AuditLog.objects.filter(object_id=str(pedido.id), action="LAB_CHECKED_IN")
         self.assertEqual(logs.count(), 1)
@@ -518,7 +518,7 @@ class EvolutionTests(LabFixture):
         self._history(_patient(self.tenant, "Other"), ["5.0"])
 
         data = _client_with(self.tenant, DOCTOR).get(
-            f"/api/saude/pacientes/{self.patient.id}/lab_evolution/", {"parameter": "hb"}).data
+            f"/api/health/pacientes/{self.patient.id}/lab_evolution/", {"parameter": "hb"}).data
 
         self.assertEqual([p["value"] for p in data["points"]], ["11.8", "12.4", "13.1", "14.2"])
         self.assertEqual(data["parameter"], {"code": "hb", "name": "Hemoglobin", "unit": "g/dL",
@@ -530,7 +530,7 @@ class EvolutionTests(LabFixture):
         self._history(self.patient, ["12.0"])
 
         params = {p["code"]: p for p in _client_with(self.tenant, DOCTOR).get(
-            f"/api/saude/pacientes/{self.patient.id}/lab_parameters/").data}
+            f"/api/health/pacientes/{self.patient.id}/lab_parameters/").data}
 
         self.assertTrue(params["hb"]["graphable"])
         self.assertFalse(params["malaria"]["graphable"])
@@ -540,7 +540,7 @@ class EvolutionTests(LabFixture):
         other = bootstrap_tenant("slr-evo-other", modules=("health", "hr"))
 
         response = _client_with(other, DOCTOR).get(
-            f"/api/saude/pacientes/{self.patient.id}/lab_evolution/", {"parameter": "hb"})
+            f"/api/health/pacientes/{self.patient.id}/lab_evolution/", {"parameter": "hb"})
 
         self.assertEqual(response.status_code, 404)
 
@@ -558,7 +558,7 @@ class EvolutionTests(LabFixture):
         ResultadoExameMedico.objects.filter(paciente=self.patient).update(released=True)
 
         doctor = _client_with(self.tenant, DOCTOR).get(
-            f"/api/saude/pacientes/{self.patient.id}/lab_evolution/", {"parameter": "hb"}).data
+            f"/api/health/pacientes/{self.patient.id}/lab_evolution/", {"parameter": "hb"}).data
         patient = patient_portal_service.trend(self.patient, "hb")
 
         self.assertEqual([p["value"] for p in doctor["points"]], ["12", "13"])
@@ -567,13 +567,13 @@ class EvolutionTests(LabFixture):
 
     def test_an_unparseable_date_is_a_400_not_an_ignored_filter(self):
         response = _client_with(self.tenant, DOCTOR).get(
-            f"/api/saude/pacientes/{self.patient.id}/lab_evolution/", {"parameter": "hb", "from": "14/09/2026"})
+            f"/api/health/pacientes/{self.patient.id}/lab_evolution/", {"parameter": "hb", "from": "14/09/2026"})
 
         self.assertEqual(response.status_code, 400)
 
     def test_evolution_needs_permission(self):
         response = _client_with(self.tenant, ["view_paciente", "view_resultadoexamemedico"]).get(
-            f"/api/saude/pacientes/{self.patient.id}/lab_evolution/", {"parameter": "hb"})
+            f"/api/health/pacientes/{self.patient.id}/lab_evolution/", {"parameter": "hb"})
 
         self.assertEqual(response.status_code, 403)
 
@@ -639,8 +639,8 @@ class ExamConfigurationTests(LabFixture):
         self.hb.save(update_fields=["graphable"])
 
         doctor = _client_with(self.tenant, DOCTOR)
-        params = {p["code"]: p for p in doctor.get(f"/api/saude/pacientes/{self.patient.id}/lab_parameters/").data}
-        evolution = doctor.get(f"/api/saude/pacientes/{self.patient.id}/lab_evolution/", {"parameter": "hb"}).data
+        params = {p["code"]: p for p in doctor.get(f"/api/health/pacientes/{self.patient.id}/lab_parameters/").data}
+        evolution = doctor.get(f"/api/health/pacientes/{self.patient.id}/lab_evolution/", {"parameter": "hb"}).data
         form = {p["code"]: p for p in _client_with(self.tenant, TECHNICIAN).get(
             f"{ITEMS}{self.item.id}/result_form/").data["parameters"]}
 
@@ -695,7 +695,7 @@ class LabHistoryTests(LabFixture):
 
     def _history(self, **params):
         return _client_with(self.tenant, self.HISTORY).get(
-            f"/api/saude/pacientes/{self.patient.id}/lab_history/", params)
+            f"/api/health/pacientes/{self.patient.id}/lab_history/", params)
 
     def test_history_is_validated_latest_revisions_newest_first_with_snapshots(self):
         old = self._validated("12.0", 30)
@@ -735,10 +735,10 @@ class LabHistoryTests(LabFixture):
         self.assertEqual(self._history(**{"from": "14/09/2026"}).status_code, 400)
         self.assertEqual(self._history(exam="not-an-id").status_code, 400)
         self.assertEqual(_client_with(self.tenant, ["view_paciente"]).get(
-            f"/api/saude/pacientes/{self.patient.id}/lab_history/").status_code, 403)
+            f"/api/health/pacientes/{self.patient.id}/lab_history/").status_code, 403)
         other = bootstrap_tenant("slr-history-other", modules=("health", "hr"))
         self.assertEqual(_client_with(other, self.HISTORY).get(
-            f"/api/saude/pacientes/{self.patient.id}/lab_history/").status_code, 404)
+            f"/api/health/pacientes/{self.patient.id}/lab_history/").status_code, 404)
 
     def test_the_exam_trail_lists_every_step_with_reasons(self):
         client = _client_with(self.tenant, SCIENTIST)
@@ -782,7 +782,7 @@ class DoctorLabSummaryTests(LabFixture):
 
     def _summary(self, permissions=DOCTOR, tenant=None):
         return _client_with(tenant or self.tenant, permissions).get(
-            f"/api/saude/pacientes/{self.patient.id}/lab_summary/")
+            f"/api/health/pacientes/{self.patient.id}/lab_summary/")
 
     def test_recent_released_results_with_previous_value_and_change(self):
         self._released("12.0", 60)
@@ -905,6 +905,9 @@ class LabProfilesStructuredTests(TestCase):
                      "add_examreferencerange"}
         self.assertTrue(sensitive <= scientist)
         self.assertFalse(sensitive & technician)
+        # both take back a result entered by mistake; neither one that is validated (409)
+        self.assertIn("delete_resultadoexamemedico", scientist)
+        self.assertIn("delete_resultadoexamemedico", technician)
         self.assertTrue({"collect_itempedidoexamemedico", "reject_sample_itempedidoexamemedico"} <= technician)
         self.assertNotIn("Laboratory Technician", report["permissions_missing"])
         self.assertNotIn("Clinical Lab Technician", report["permissions_missing"])
@@ -982,7 +985,7 @@ class ResultPdfTests(LabFixture):
         result = ResultadoExameMedico.objects.get(item_pedido=self.item)
         client = _client_with(self.tenant, ["view_resultadoexamemedico", "pdf_resultadoexamemedico"])
 
-        response = client.get(f"/api/saude/resultadoexamemedicos/{result.id}/pdf/")
+        response = client.get(f"/api/health/resultadoexamemedicos/{result.id}/pdf/")
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.content[:4], b"%PDF")

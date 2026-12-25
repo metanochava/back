@@ -399,6 +399,28 @@ def forbid_deleting_validated(result):
         )
 
 
+def forbid_deleting_another_users_result(request, result):
+    """delete_resultadoexamemedico deletes the results (and folders) the user
+    entered or uploaded; another user's also need delete_any_resultadoexamemedico."""
+    from django_resaas.saas.core.base.permissions import isPermited
+
+    if result.created_by_id == request.user.id:
+        return
+    if not isPermited(request=request, role="delete_any_resultadoexamemedico"):
+        raise ResaasAPIException("You can only delete the results you added.",
+                                 code="not_result_author", status_code=403)
+
+
+def forbid_deleting_folder_with_content(result):
+    """A results folder is deleted only when it is empty: its files (validated
+    ones included) would disappear from the explorer with it."""
+    if result.filhos.filter(na_lixeira=False, deleted_at__isnull=True).exists():
+        raise ConflictError(
+            "This folder has files or folders inside. Delete or move them first.",
+            code="folder_not_empty",
+        )
+
+
 def forbid_deleting_item_with_validated_result(item):
     from health.models.resultadoexamemedico import ResultadoExameMedico
 

@@ -2,6 +2,7 @@
 patient isolation, permissions, object scope, relation validation and
 result visibility by changing ids by hand. Every case here must keep
 failing closed."""
+from django.contrib.auth import get_user_model
 from django.utils import timezone
 
 from django_resaas.organizations.models.branch import Branch
@@ -16,10 +17,10 @@ from health.tests.test_structured_lab_results import (
 )
 from testutils.tenant import bootstrap_tenant
 
-PACIENTES = "/api/saude/pacientes/"
+PACIENTES = "/api/health/pacientes/"
 ALL_LAB = SCIENTIST + DOCTOR + [
     "start_processing_itempedidoexamemedico", "cancel_itempedidoexamemedico",
-    "delete_resultadoexamemedico", "hard_delete_resultadoexamemedico",
+    "delete_resultadoexamemedico", "delete_any_resultadoexamemedico", "hard_delete_resultadoexamemedico",
     "delete_itempedidoexamemedico", "hard_delete_itempedidoexamemedico",
 ]
 
@@ -136,6 +137,60 @@ class LabSecurityAuditTests(LabFixture):
         response = _client_with(self.tenant, ALL_LAB).delete(f"{RESULTS}{self.result.id}/")
 
         self.assertIn(response.status_code, (200, 202, 204))
+
+    def test_the_clinical_lab_technician_takes_back_only_an_unvalidated_result(self):
+        from health.profiles import SAUDE_PROFILES
+
+        profile = next(p for p in SAUDE_PROFILES if p["name"] == "Clinical Lab Technician")
+        client = _client_with(self.tenant, profile["permissions"])
+        # entered by this same user
+        ResultadoExameMedico.objects.filter(pk=self.result.pk).update(created_by=self.tenant["user"])
+        self._validate()
+        self.assertEqual(client.delete(f"{RESULTS}{self.result.id}/").status_code, 409)
+
+        ResultadoExameMedico.objects.filter(pk=self.result.pk).update(validado=False)
+        self.assertIn(client.delete(f"{RESULTS}{self.result.id}/").status_code, (200, 202, 204))
+        # the exam is open for a new result
+        self.assertIsNone(lab_result_service.latest_result(self.item))
+        again = client.post(f"{ITEMS}{self.item.id}/record_result/", {"values": self.VALID}, format="json")
+        self.assertIn(again.status_code, (200, 201, 202))
+
+    def test_the_clinical_lab_technician_deletes_a_file_uploaded_for_the_patient(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        from health.profiles import SAUDE_PROFILES
+
+        profile = next(p for p in SAUDE_PROFILES if p["name"] == "Clinical Lab Technician")
+        client = _client_with(self.tenant, profile["permissions"])
+        base = {"paciente": str(self.patient.id)}
+        folder = client.post(f"{RESULTS}explorer/", {**base, "tipo": "Folder", "nome": "2026"}, format="json")
+        self.assertIn(folder.status_code, (200, 201), folder.content)
+        folder = ResultadoExameMedico.objects.get(nome="2026")
+        upload = client.post(f"{RESULTS}explorer/", {
+            **base, "tipo": "File", "nome": "hemogram.pdf", "pai": str(folder.id),
+            "file": SimpleUploadedFile("hemogram.pdf", b"%PDF-1.4 test", content_type="application/pdf"),
+        }, format="multipart")
+        self.assertIn(upload.status_code, (200, 201), upload.content)
+        file = ResultadoExameMedico.objects.get(nome="hemogram.pdf")
+
+        # a folder with content stays
+        self.assertEqual(client.delete(f"{RESULTS}{folder.id}/").status_code, 409)
+        self.assertIn(client.delete(f"{RESULTS}{file.id}/").status_code, (200, 202, 204))
+        self.assertFalse(ResultadoExameMedico.objects.filter(pk=file.pk).exists())
+        self.assertIn(client.delete(f"{RESULTS}{folder.id}/").status_code, (200, 202, 204))
+
+    def test_deleting_another_users_result_needs_its_own_permission(self):
+        from health.profiles import SAUDE_PROFILES
+
+        other = get_user_model().objects.create(username="someone-else", email="someone@example.test")
+        ResultadoExameMedico.objects.filter(pk=self.result.pk).update(created_by=other)
+        for name in ("Clinical Lab Technician", "Laboratory Technician"):
+            profile = next(p for p in SAUDE_PROFILES if p["name"] == name)
+            client = _client_with(self.tenant, profile["permissions"] + ["hard_delete_resultadoexamemedico"])
+            for path in ("", "delete/", "hard_delete/"):
+                self.assertEqual(client.delete(f"{RESULTS}{self.result.id}/{path}").status_code, 403, (name, path))
+        self.assertTrue(ResultadoExameMedico.objects.filter(pk=self.result.pk, na_lixeira=False).exists())
+        self.assertIn(_client_with(self.tenant, ALL_LAB).delete(f"{RESULTS}{self.result.id}/").status_code, (200, 202, 204))
 
     # ---------------- cancelled exams ----------------
 
