@@ -531,6 +531,7 @@ key_value = {
     "The patient is not the one of this appointment.": "The patient is not the one of this appointment.",
     "Tympanic": "Tympanic",
     "Underweight": "Underweight",
+    "Vital signs and anthropometrics": "Vital signs and anthropometrics",
     "Vital signs form": "Vital signs form",
     "Vital signs recorded.": "Vital signs recorded.",
     "Waist circumference": "Waist circumference",

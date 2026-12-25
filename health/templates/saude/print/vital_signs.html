@@ -39,9 +39,9 @@
   /* smaller type on the slip: the parameters and the header */
   body.sheet, .sheet { font-size: {{ fonts.body }}; }
   .meta { display: block; line-height: 1.1; font-size: {{ fonts.body }}; text-align: center; }
-  .meta .recorded-at { font-weight: bold; }
-  /* the patient's name: upper case, bold, blue; never larger than the document's title */
-  .meta .patient-name { text-transform: uppercase; color: #1d4ed8; font-size: {% if paper.thermal %}{{ fonts.body }}{% else %}{{ fonts.title }}{% endif %}; font-weight: bold; }
+  .meta .recorded-at { font-weight: bold; color: #15803d; }
+  /* the patient's name: upper case, bold, blue; one point above the document's title */
+  .meta .patient-name { text-transform: uppercase; color: #1d4ed8; font-size: {% if paper.thermal %}{{ fonts.body }}{% else %}{{ fonts.name }}{% endif %}; font-weight: bold; }
   .param { font-size: {{ fonts.table }}; }
   .section-title { font-size: {{ fonts.body }}; }
   .rule { margin: 0.2mm 0; }

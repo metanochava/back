@@ -92,7 +92,7 @@ def _vital_signs_context(request, record, paper):
         "lines": _fit_lines(rows, paper),
         "calc_lines": _fit_lines(calcs, paper),
         "labels": {key: t(text) for key, text in {
-            "title": "Vital signs", "patient": "Patient", "nid": "NID", "age": "Age", "years": "years",
+            "title": "Vital signs and anthropometrics", "patient": "Patient", "nid": "NID", "age": "Age", "years": "years",
             "date": "Date", "type": "Type", "recorded_by": "Recorded by", "measurement": "Measurement",
             "value": "Value", "calculations": "Calculations",
         }.items()},
@@ -128,6 +128,8 @@ def _sheet_sizes(paper):
         # the parameters' table: a little smaller than the body
         "table": f"{5 * factor:.2f}pt",
         "title": f"{8 * factor:.1f}px",
+        # the patient's name: one point above the title (px -> pt: 0.75)
+        "name": f"{8 * factor * 0.75 + 1:.2f}pt",
         "cell": f"{56 * factor:.0f}px",
         "img": f"{52 * factor:.0f}px",
         "footer": f"{5 * factor:.2f}pt",
