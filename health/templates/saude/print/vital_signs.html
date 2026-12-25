@@ -40,13 +40,15 @@
   body.sheet, .sheet { font-size: {{ fonts.body }}; }
   .meta { display: block; line-height: 1.1; font-size: {{ fonts.body }}; text-align: center; }
   .meta .recorded-at { font-weight: bold; }
-  .meta .patient-name {font-size: {% if paper.thermal %}{{ fonts.body }}{% else %}10pt{% endif %}; font-weight: bold; }
-  .param, .section-title { font-size: {{ fonts.body }}; }
+  /* the patient's name: upper case, bold, blue */
+  .meta .patient-name { text-transform: uppercase; color: #1d4ed8; font-size: {% if paper.thermal %}{{ fonts.body }}{% else %}10pt{% endif %}; font-weight: bold; }
+  .param { font-size: {{ fonts.table }}; }
+  .section-title { font-size: {{ fonts.body }}; }
   .rule { margin: 0.2mm 0; }
   .params { margin-top: 0; }
-  /* "Label: value" parameters, two per line on the slip */
-  .params { line-height: 1.2; }
-  .param { display: inline-block; width: {% if compact %}{% if per_line == 3 %}33%{% else %}50%{% endif %}{% else %}100%{% endif %}; padding: {% if paper.thermal %}0.3mm 0.8mm{% else %}0.6mm 2.2mm{% endif %}; border-bottom: 0.2pt solid #ccc; vertical-align: top; }
+  .params { line-height: 1.2; width: 100%; border-collapse: collapse; table-layout: auto; }
+  /* one table row per line of parameters: the columns size to their content (no fixed widths) and no value wraps */
+  .param { white-space: nowrap; padding: {% if paper.thermal %}0.3mm 0.8mm{% else %}0.6mm 2.2mm{% endif %}; border-bottom: 0.2pt solid #ccc; vertical-align: top; text-align: left; }
   /* narrower page margins and cell padding on the sheets; the thermal rolls keep their own */
   {% if not paper.thermal %}
   @page { margin: 2mm 3.5mm; }
@@ -71,15 +73,15 @@
 <div class="meta"><span>{% if professional %}{{ labels.recorded_by }}: {{ professional }}{% endif %}</span></div>
 <div class="rule"></div>
 
-<div class="params">
-  {% for c in rows %}<span class="param"><span class="label">{{ c.sigla }}:</span> <span class="value lvl-{{ c.level }}">{{ c.value }} {{ c.unit }}</span></span>{% endfor %}
-</div>
+<table class="params">
+{% for line in lines %}<tr>{% for c in line %}<td class="param"><span class="label">{{ c.sigla }}:</span> <span class="value lvl-{{ c.level }}">{{ c.value }} {{ c.unit }}</span></td>{% endfor %}</tr>{% endfor %}
+</table>
 
 {% if calcs %}
 <div class="rule"></div>
-<div class="params">
-  {% for c in calcs %}<span class="param calc"><span class="label">{{ c.sigla }}:</span> <span class="value lvl-{{ c.level }}">{{ c.value }} {{ c.unit }}</span></span>{% endfor %}
-</div>
+<table class="params">
+{% for line in calc_lines %}<tr>{% for c in line %}<td class="param calc"><span class="label">{{ c.sigla }}:</span> <span class="value lvl-{{ c.level }}">{{ c.value }} {{ c.unit }}</span></td>{% endfor %}</tr>{% endfor %}
+</table>
 {% endif %}
 
 {% if paper.thermal and qr_b64 %}
