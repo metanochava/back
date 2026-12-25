@@ -109,7 +109,9 @@ class ResultadoExameMedicoAPIView(BaseAPIView):
     ##########################################################
 
     def perform_destroy(self, instance):
+        exam_request_service.forbid_deleting_another_users_result(self.request, instance)
         exam_request_service.forbid_deleting_validated(instance)
+        exam_request_service.forbid_deleting_folder_with_content(instance)
         super().perform_destroy(instance)
 
     # same action as BaseAPIView.hard_delete (re-declared: an override
@@ -120,6 +122,7 @@ class ResultadoExameMedicoAPIView(BaseAPIView):
             pk=pk, entity_id=request.entity_id, branch_id=request.branch_id,
         ).first()
         if instance is not None:
+            exam_request_service.forbid_deleting_another_users_result(request, instance)
             exam_request_service.forbid_deleting_validated(instance)
         return super().hard_delete(request, pk=pk)
 
@@ -486,6 +489,7 @@ class ResultadoExameMedicoAPIView(BaseAPIView):
 
         obj = self.get_object()
 
+        exam_request_service.forbid_deleting_another_users_result(request, obj)
         # a validated result is never moved to the trash (lab phase 16)
         exam_request_service.forbid_deleting_validated(obj)
 

@@ -61,6 +61,9 @@ DASHBOARD_PERMISSIONS = [
     ("view_own_vitals", "Can view own vital signs in the patient portal"),
     # exam sets of the whole Entity (saude/views/examset.py): create, change, remove
     ("manage_entity_examset", "Can manage the clinic's exam sets"),
+    # exam results entered or uploaded by someone else (saude/views/resultadoexamemedico.py):
+    # delete_resultadoexamemedico alone deletes only the user's own ones
+    ("delete_any_resultadoexamemedico", "Can delete exam results entered by other users"),
     ("rate_own_appointments", "Can rate the doctor of own completed appointments in the patient portal"),
 ]
 

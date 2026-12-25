@@ -131,7 +131,7 @@ CLINICAL_PROFILES = [
             "hard_delete_relatoriomedico", "pdf_list_relatoriomedico", "restore_relatoriomedico",
             "hard_delete_clinicalsummary", "pdf_list_clinicalsummary", "restore_clinicalsummary",
             "record_result_itempedidoexamemedico",
-            "add_resultadoexamemedico", "change_resultadoexamemedico", "delete_resultadoexamemedico", "pdf_list_resultadoexamemedico", "restore_resultadoexamemedico",
+            "add_resultadoexamemedico", "change_resultadoexamemedico", "delete_resultadoexamemedico", "delete_any_resultadoexamemedico", "pdf_list_resultadoexamemedico", "restore_resultadoexamemedico",
             "add_resultparametervalue", "change_resultparametervalue", "delete_resultparametervalue", "list_resultparametervalue", "pdf_list_resultparametervalue", "pdf_resultparametervalue", "restore_resultparametervalue", "view_resultparametervalue",
             "reject_sample_itempedidoexamemedico",
             "add_tipoexamemedico", "change_tipoexamemedico", "delete_tipoexamemedico", "hard_delete_tipoexamemedico", "pdf_list_tipoexamemedico", "pdf_tipoexamemedico", "restore_tipoexamemedico",
@@ -243,6 +243,9 @@ LABORATORY_PROFILES = [
             # laboratory queue (lab phase 7): collected -> processing, cancel an exam
             "start_processing_itempedidoexamemedico", "cancel_itempedidoexamemedico",
             "view_resultadoexamemedico", "add_resultadoexamemedico",
+            # taking back a result this user entered or uploaded (another user's needs
+            # delete_any_resultadoexamemedico; a validated one is never deleted: 409)
+            "delete_resultadoexamemedico",
             # the results list page (list_resultadopedidoexamemedico route)
             "list_resultadoexamemedico",
             "view_resultparametervalue", "add_resultparametervalue",
