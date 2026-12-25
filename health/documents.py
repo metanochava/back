@@ -88,6 +88,9 @@ def _vital_signs_context(request, record, paper):
         "fonts": _sheet_sizes(paper),
         "per_line": per_line,
         "pairs": [rows[i:i + per_line] for i in range(0, len(rows), per_line)],
+        # rows of parameters sized to the sheet's width (see _fit_lines): no row goes to a second line
+        "lines": _fit_lines(rows, paper),
+        "calc_lines": _fit_lines(calcs, paper),
         "labels": {key: t(text) for key, text in {
             "title": "Vital signs", "patient": "Patient", "nid": "NID", "age": "Age", "years": "years",
             "date": "Date", "type": "Type", "recorded_by": "Recorded by", "measurement": "Measurement",
@@ -96,12 +99,34 @@ def _vital_signs_context(request, record, paper):
     }
 
 
+def _fit_lines(items, paper):
+    """Groups parameters into table rows that fit the sheet's width.
+
+    The table's columns are shared by all its rows, each as wide as its widest
+    cell: the number of columns is the largest one whose columns fit together,
+    so no value wraps or leaves the sheet. The width of a cell is estimated from
+    its text and the table's font size (bold digits are about 0.7 em wide)."""
+    thermal = bool(paper.get("thermal"))
+    # the page margins: the roll's own, or the sheets' 3.5 mm (vital_signs.html)
+    margin_mm = (paper.get("margin") or 3) if thermal else 3.5
+    usable_mm = max((paper.get("width") or 74) - 2 * margin_mm, 20)
+    size_pt = float(_sheet_sizes(paper)["table"].rstrip("pt"))
+    pad_mm = 0.8 if thermal else 2.2
+    widths = [len(f"{item['sigla']}: {item['value']} {item['unit']}") * 0.7 * size_pt * 0.3528 + 2 * pad_mm
+              for item in items]
+    columns = next((n for n in range(len(items), 1, -1)
+                    if sum(max(widths[c::n]) for c in range(n)) <= usable_mm), 1)
+    return [items[i:i + columns] for i in range(0, len(items), columns)]
+
+
 def _sheet_sizes(paper):
     # the A7 sizes are the base; an A6 sheet (105 mm wide, 1.42 x the A7's 74 mm)
     # scales the text and the header images by the same proportion
     factor = 105 / 74 if paper.get("width") == 105 and not paper.get("thermal") else 1.0
     return {
         "body": f"{5.5 * factor:.2f}pt",
+        # the parameters' table: a little smaller than the body
+        "table": f"{5 * factor:.2f}pt",
         "title": f"{8 * factor:.1f}px",
         "cell": f"{56 * factor:.0f}px",
         "img": f"{52 * factor:.0f}px",

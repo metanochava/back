@@ -3,11 +3,11 @@ half an A6 sheet (A7) by default, on one page, tenant scoped, view_dadovital."""
 from datetime import timedelta
 
 from django.template.loader import render_to_string
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.utils import timezone
 
 from django_resaas.saas.core import printing
-from django_resaas.saas.core.printing.render import _context, page_css
+from django_resaas.saas.core.printing.render import _context, oriented, page_css
 from health.models.dadovital import DadoVital
 from health.tests.test_operational_dashboards import NURSING, _appointment, _client_with, _employee, _patient
 from testutils.tenant import bootstrap_tenant
@@ -87,3 +87,37 @@ class VitalSignsPrintTests(TestCase):
         client = _client_with(other, NURSING)
         response = client.get(f"/api/printing/saude.vital_signs/{self.record.id}/pdf/")
         self.assertEqual(response.status_code, 404)
+
+
+class FitLinesTests(SimpleTestCase):
+    """The parameters' columns are shared by every row: together they must fit the sheet."""
+
+    ROWS = [("T", "38.4", "°C"), ("SpO2", "93", "%"), ("FC", "110", "bpm"), ("PA", "220/140", "mmHg"),
+            ("FR", "24", "rpm"), ("P", "-", ""), ("GLIC", "128.5", "mmol/L"), ("GCS", "-", ""),
+            ("Peso", "162.55", "kg"), ("Alt", "-", ""), ("CA", "188.5", "cm"), ("Dor", "4", "/10")]
+
+    def test_no_value_leaves_the_sheet_on_any_paper(self):
+        from weasyprint import HTML
+
+        from health.documents import _fit_lines, _sheet_sizes
+
+        def boxes(box):
+            yield box
+            for child in getattr(box, "children", None) or []:
+                yield from boxes(child)
+
+        items = [{"sigla": s, "value": v, "unit": u, "level": "none"} for s, v, u in self.ROWS]
+        for code in printing.PAPER_FORMATS:
+            for landscape in (False, True):
+                paper = oriented({}, code, landscape)
+                lines = _fit_lines(items, paper)
+                self.assertEqual([i for line in lines for i in line], items)
+                html = render_to_string("saude/print/vital_signs.html", {
+                    "document": {"label": "Vital signs"},
+                    "paper": paper, "page_css": page_css(paper), "fonts": _sheet_sizes(paper), "lines": lines})
+                for page in HTML(string=html).render().pages:
+                    page_box = page._page_box
+                    right = page_box.margin_left + page_box.width
+                    for box in boxes(page_box):
+                        if type(box).__name__ == "TextBox":
+                            self.assertLessEqual(box.position_x + box.width, right + 0.5, (code, landscape, box.text))
