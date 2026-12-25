@@ -359,7 +359,7 @@ def item_trail(request, item):
     Entity."""
     from django.db.models import Q
 
-    from django_resaas.saas.models.audit_log import AuditLog
+    from django_resaas.organizations.models.audit_log import AuditLog
     from health.models.resultadoexamemedico import ResultadoExameMedico
     from health.services.lab_result_service import _person_of_user
 
