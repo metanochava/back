@@ -222,6 +222,10 @@ FRONT_OFFICE_PROFILES = [
             "view_appointmentrequest", "list_appointmentrequest",
             "confirm_appointmentrequest", "reject_appointmentrequest",
             "view_dashboard_health_reception",
+            # tickets of the Reception Queue tabs and their calling (never the triage)
+            "issue_ticket_receptionqueue", "view_queueticket", "list_queueticket", "add_queueticket",
+            "call_queueticket", "serve_queueticket", "check_in_queueticket", "cancel_queueticket",
+            "list_queue", "view_queue", "list_queuecounter", "view_queuecounter",
         ],
     },
 ]
@@ -433,6 +437,9 @@ MANAGEMENT_PROFILES = [
             "list_exammaterialrule", "view_exammaterialrule", "add_exammaterialrule",
             "change_exammaterialrule", "delete_exammaterialrule",
             "list_clinicalcharge", "view_clinicalcharge", "list_materialconsumption", "view_materialconsumption",
+            # which queue gives the tickets of each Reception Queue tab
+            "list_receptionqueue", "view_receptionqueue", "add_receptionqueue", "change_receptionqueue",
+            "delete_receptionqueue", "list_queue", "view_queue",
         ],
     },
 ]

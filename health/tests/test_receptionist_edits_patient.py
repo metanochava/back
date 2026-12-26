@@ -32,7 +32,7 @@ class ReceptionistEditsPatientTests(TestCase):
             entity=self.tenant["entity"], branch=self.tenant["branch"],
         )
         person = self.client.patch(f"{API}persons/{self.person.id}/", {"surname": "Cossa"}, format="json")
-        patient = self.client.patch(f"/api/saude/pacientes/{self.patient.id}/", {"religion": "Catholic"}, format="json")
+        patient = self.client.patch(f"/api/health/pacientes/{self.patient.id}/", {"religion": "Catholic"}, format="json")
 
         self.assertEqual(person.status_code, 200, person.content)
         self.assertEqual(patient.status_code, 200, patient.content)

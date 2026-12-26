@@ -99,6 +99,12 @@ def charge_of(source_type, source_id):
     return {"sale_id": str(charge.sale_id)} if charge else None
 
 
+def sales_due(entity_id, sale_ids):
+    """{sale_id: {"status", "amount"}} of the sales still to be paid."""
+    sales = _sales()
+    return sales.sales_due(entity_id, list(sale_ids)) if sales else {}
+
+
 def _charge(*, source_type, source_id, paciente, rules, branch_id, user, note):
     """A draft sale of the rules' items for the patient, once per act. None
     when nothing is charged (no rules / billing off / already charged)."""

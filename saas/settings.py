@@ -82,6 +82,7 @@ MY_APPS = [
     'django_resaas.documents',
     'django_resaas.reports',
     'django_resaas.workflow',
+    'django_resaas.queues',
 
     'catalog',    # goods, services, categories, variants, prices (horizontal)
     'inventory',

@@ -15,6 +15,9 @@ from hr.models.employee import Employee
 
 from health.models.agenda import Agenda
 from health.services import appointment_flow, booking_service, clinical_billing_service, consultation_service
+from django_resaas.queues.enums import CancelReason
+from health.models.reception_queue import ReceptionStage
+from health.services import reception_ticket_service
 from health.services.exam_request_service import require_professional, resolve_patient
 from health.serializers.agenda import AgendaSerializer
 
@@ -277,6 +280,7 @@ class AgendaAPIView(BaseAPIView):
         # the consultation is charged (a draft sale) when it has billing rules
         # and sales is active - once; never blocks the check-out
         clinical_billing_service.charge_consultation(agenda, request.user)
+        reception_ticket_service.withdraw(ReceptionStage.TREATMENT, agenda, request.user)
         data = dict(self.get_serializer(agenda).data)
         data["charge"] = clinical_billing_service.charge_of(clinical_billing_service.SOURCE_AGENDA, agenda.id)
         return Response(data)
@@ -287,6 +291,7 @@ class AgendaAPIView(BaseAPIView):
     @transaction.atomic
     def undo_check_in(self, request, *args, **kwargs):
         agenda = appointment_flow.undo_check_in(self._locked())
+        reception_ticket_service.withdraw(ReceptionStage.TREATMENT, agenda, request.user, CancelReason.MISTAKE)
         return Response(self.get_serializer(agenda).data)
 
     @resaas_action(detail=True, methods=["post"], label="Undo check-out", icon="undo", permission="check_out_agenda")

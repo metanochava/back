@@ -221,11 +221,12 @@ class ReceptionQueueProvider(FlowProvider):
             row["sale_id"] = sales.get(row["id"])
             row["billing"] = "charged" if row["sale_id"] else "not_charged"
 
-        return {
-            "columns": QUEUE_COLUMNS,
-            "rows": rows,
-            "pagination": pagination,
-        }
+        from health.services import reception_ticket_service
+
+        return reception_ticket_service.with_tickets(
+            self.request, "treatment", {"columns": QUEUE_COLUMNS, "rows": rows, "pagination": pagination},
+            can_issue=lambda row: row["estado"] in reception_ticket_service.HERE,
+        )
 
 
 # ============================================================
@@ -435,7 +436,7 @@ class DoctorRecentResultsProvider(FlowProvider):
 # LABORATORY (doctor requests and exam-only requests alike)
 # ============================================================
 
-from django.db.models import F, Min, Prefetch  # noqa: E402
+from django.db.models import F, Min, Prefetch, Q  # noqa: E402
 
 from health.models.pedidoexamemedico import PedidoExameMedico  # noqa: E402
 from health.services import exam_request_service  # noqa: E402
@@ -496,6 +497,10 @@ class LabQueueProvider(FlowProvider):
     """Requests with open exam items: checked-in patients first (by arrival),
     urgent first. Waiting = check-in -> first collection."""
 
+    def narrow(self, requests):
+        """The requests this queue shows, out of every open one."""
+        return requests
+
     def resolve(self):
         open_states = PENDING_COLLECTION + IN_PROCESS
         qs = (
@@ -510,7 +515,7 @@ class LabQueueProvider(FlowProvider):
             .annotate(first_collection=Min("items__data_colheita"))
             .order_by(F("checked_in_at").asc(nulls_last=True), "-urgente", "data", "hora")
         )
-        pedidos, pagination = self.paginate(qs)
+        pedidos, pagination = self.paginate(self.narrow(qs))
         now = timezone.now()
         rows = []
 
@@ -552,6 +557,71 @@ class LabQueueProvider(FlowProvider):
             "rows": rows,
             "pagination": pagination,
         }
+
+
+@register_provider("saude.reception.exam_queue")
+class ReceptionExamQueueProvider(LabQueueProvider):
+    """The reception's exams tab: the laboratory queue's requests of today
+    (requested today, or whose patient arrived today)."""
+
+    def narrow(self, requests):
+        return requests.filter(Q(data=_today()) | Q(checked_in_at__date=_today()))
+
+    def resolve(self):
+        from health.services import reception_ticket_service
+
+        return reception_ticket_service.with_tickets(self.request, "exams", super().resolve())
+
+
+@register_provider("saude.reception.payment_queue")
+class ReceptionPaymentQueueProvider(FlowProvider):
+    """The reception's payment tab: today's clinical charges whose sale is
+    neither paid nor voided, oldest first. `hidden` without sales active."""
+
+    def resolve(self):
+        from health.models.clinical_billing import ClinicalCharge
+        from health.services import clinical_billing_service, reception_ticket_service
+
+        columns = [
+            {"name": "patient", "label": "Patient"},
+            {"name": "charged_at", "label": "Time"},
+            {"name": "service", "label": "Service"},
+            {"name": "amount", "label": "Amount due", "align": "right"},
+            {"name": "status", "label": "Status", "badge": {"Draft": "warning", "Confirmed": "primary"}},
+        ]
+        empty = {"columns": columns, "rows": [], "pagination": {"count": 0, "next": False, "previous": False}}
+        entity_id = getattr(self.request, "entity_id", None)
+        if not clinical_billing_service.billing_enabled(entity_id):
+            return {**empty, "hidden": True}
+
+        charges = self.scoped_queryset(ClinicalCharge.objects.filter(created_at__date=_today()))
+        due = clinical_billing_service.sales_due(entity_id, charges.values_list("sale_id", flat=True))
+        page, pagination = self.paginate(
+            charges.filter(sale_id__in=due).select_related("paciente__person").order_by("created_at")
+        )
+        services = {
+            clinical_billing_service.SOURCE_AGENDA: "Consultation",
+            clinical_billing_service.SOURCE_EXAM_REQUEST: "Exams",
+        }
+        return reception_ticket_service.with_tickets(self.request, "payment", {
+            "columns": columns,
+            "rows": [
+                {
+                    "id": str(charge.id),
+                    "paciente_id": str(charge.paciente_id),
+                    "patient": charge.paciente.person.full_name,
+                    "charged_at": timezone.localtime(charge.created_at).strftime("%H:%M"),
+                    "service": services.get(charge.source_type, "-"),
+                    "amount": due[charge.sale_id]["amount"],
+                    "status": due[charge.sale_id]["status"],
+                    # machine values (not columns): the action opens the sale
+                    "sale_id": str(charge.sale_id),
+                    "billing": "charged",
+                }
+                for charge in page
+            ],
+            "pagination": pagination,
+        })
 
 
 @register_provider("saude.lab.results_to_validate")

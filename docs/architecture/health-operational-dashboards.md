@@ -91,6 +91,9 @@ even listed). Providers: `saude/dashboard_flow_providers.py`.
 | | `waiting_now` | stat | `view_agenda` | today's appointments in `em_espera` |
 | | `average_waiting` | stat | `view_agenda` | average check-in -> service start, today (minutes) |
 | | `reception_queue` | table | `view_agenda` | today's appointments by scheduled time; row actions: check in (`check_in_agenda`, scheduled/confirmed rows), check out (`check_out_agenda`, waiting/in-progress rows), revert check-in (`check_in_agenda`, waiting rows), revert check-out (`check_out_agenda`, completed rows), open patient (`view_paciente`); toolbar: register patient (`add_paciente`); patients (`list_paciente`) - one click opens `list_paciente`, a double click the same list in a full-screen dialog (`dblclick_action` → `saude.patient_list`, `PatientListDialog.vue`, the list shared with the page in `PacienteList.vue`) |
+| | `reception_exam_queue` | table (tab) | `view_pedidoexamemedico` + `view_itempedidoexamemedico` | today's exam requests still open; lab check-in, open request |
+| | `reception_pharmacy_queue` | table (tab) | `view_agenda` | today's prescriptions to dispense, never what was prescribed; hidden without the pharmacy module |
+| | `reception_payment_queue` | table (tab) | `view_agenda` + `view_sale` | today's clinical charges not yet paid; hidden without sales |
 | | `reception_calendar` | calendar | `view_agenda` | every appointment of the unit (all doctors, "patient — doctor"), 30 days back and 90 ahead, cancelled excluded; status colours as the queue badges; click → patient record (`view_paciente`); shares the row with `reception_queue` from md up (queue 8 + calendar 4) |
 | Nursing | `waiting_now` | stat | `view_agenda` | as above |
 | | `vitals_pending` | stat | `view_agenda` + `view_dadovital` | waiting, no vital signs since check-in |
@@ -156,6 +159,28 @@ They are set only once: a repeated transition never overwrites the first time.
 They are `editable=False`, so read-only in the API and the schema, and a
 client that sends them is ignored. A walk-in created directly as `em_espera`
 is checked in at creation.
+
+### Tickets of the Reception Queue tabs
+
+The four tabs (treatment, exams, pharmacy, payment) give and call tickets of
+`django_resaas.queues`. Setup, per branch: create the queues and counters, then
+choose the queue of each tab in **Reception queues** (`list_receptionqueue`).
+A tab without a queue, or an Entity without the queues module, stays as it was.
+
+- `POST health/receptionqueues/tickets/{stage}/{row id}/`
+  (`issue_ticket_receptionqueue` and the tab's own permissions): one ticket a
+  day per row; repeating it answers the same one, unless it was cancelled.
+- Treatment: only who checked in and has not left. Reverting the check-in or
+  checking out cancels a ticket nobody is serving yet.
+- The tickets of one patient on one day share a `visit`.
+- Calling uses the queues API (`call_queueticket`); serving goes on in **Queue
+  attendance**.
+- A treatment queue may be `clinical`: then "call next" waits for the triage.
+- Known limit: paying a sale, dispensing, finishing the exams or saving the
+  consultation does not close the ticket; the attendant completes it.
+
+Code: `health/models/reception_queue.py`, `health/services/reception_ticket_service.py`.
+Tests: `health/tests/test_reception_tickets.py`, `test_reception_queue_tabs.py`.
 
 ### Check-in and check-out (reception)
 
