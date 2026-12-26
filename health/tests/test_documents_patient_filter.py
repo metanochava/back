@@ -31,10 +31,10 @@ class DocumentsPatientFilterTests(TestCase):
         return rows
 
     def test_each_document_list_is_one_patients(self):
-        for url in ("/api/saude/atestadomedicos/", "/api/saude/receitamedicas/", "/api/saude/consultas/"):
+        for url in ("/api/health/atestadomedicos/", "/api/health/receitamedicas/", "/api/health/consultas/"):
             with self.subTest(url=url):
                 self.assertEqual(len(self._ids(url)), 2)
                 self.assertEqual(len(self._ids(url, patient=str(self.rabeca.id))), 1)
 
     def test_a_bad_id_matches_nothing(self):
-        self.assertEqual(len(self._ids("/api/saude/atestadomedicos/", patient="not-a-uuid")), 0)
+        self.assertEqual(len(self._ids("/api/health/atestadomedicos/", patient="not-a-uuid")), 0)

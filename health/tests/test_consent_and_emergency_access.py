@@ -325,7 +325,7 @@ class ConsentGrantAndEmergencyAccessEndpointTests(TestCase):
 
     def test_grant_consent_via_paciente_action(self):
         response = self.tenant_a["client"].post(
-            f"/api/saude/pacientes/{self.paciente.id}/grant_consent/",
+            f"/api/health/pacientes/{self.paciente.id}/grant_consent/",
             {
                 "target_entity_id": str(self.tenant_b["entity"].id),
                 "scope": ["allergies"],
@@ -342,7 +342,7 @@ class ConsentGrantAndEmergencyAccessEndpointTests(TestCase):
 
     def test_target_entity_cannot_revoke_a_consent_it_did_not_grant(self):
         grant_response = self.tenant_a["client"].post(
-            f"/api/saude/pacientes/{self.paciente.id}/grant_consent/",
+            f"/api/health/pacientes/{self.paciente.id}/grant_consent/",
             {"target_entity_id": str(self.tenant_b["entity"].id), "scope": ["allergies"]},
             content_type="application/json",
         )
@@ -352,7 +352,7 @@ class ConsentGrantAndEmergencyAccessEndpointTests(TestCase):
         # do PRÓPRIO Paciente de tenant_a - mas get_object() já
         # isola por tenant, então nem sequer encontra o Paciente.
         response = self.tenant_b["client"].post(
-            f"/api/saude/pacientes/{self.paciente.id}/revoke_consent/",
+            f"/api/health/pacientes/{self.paciente.id}/revoke_consent/",
             {"consent_grant_id": consent_id},
             content_type="application/json",
         )
@@ -360,7 +360,7 @@ class ConsentGrantAndEmergencyAccessEndpointTests(TestCase):
 
     def test_consent_grant_list_is_visible_to_source_and_target_but_not_a_third_entity(self):
         self.tenant_a["client"].post(
-            f"/api/saude/pacientes/{self.paciente.id}/grant_consent/",
+            f"/api/health/pacientes/{self.paciente.id}/grant_consent/",
             {"target_entity_id": str(self.tenant_b["entity"].id), "scope": ["allergies"]},
             content_type="application/json",
         )
@@ -368,18 +368,18 @@ class ConsentGrantAndEmergencyAccessEndpointTests(TestCase):
         tenant_c = bootstrap_tenant("consent-endpoint-c", modules=("health",))
 
         self.assertEqual(
-            self.tenant_a["client"].get("/api/saude/consent_grants/").data["count"], 1
+            self.tenant_a["client"].get("/api/health/consent_grants/").data["count"], 1
         )
         self.assertEqual(
-            self.tenant_b["client"].get("/api/saude/consent_grants/").data["count"], 1
+            self.tenant_b["client"].get("/api/health/consent_grants/").data["count"], 1
         )
         self.assertEqual(
-            tenant_c["client"].get("/api/saude/consent_grants/").data["count"], 0
+            tenant_c["client"].get("/api/health/consent_grants/").data["count"], 0
         )
 
     def test_consent_grant_generic_write_is_blocked(self):
         response = self.tenant_a["client"].post(
-            "/api/saude/consent_grants/",
+            "/api/health/consent_grants/",
             {
                 "person": str(self.person.id),
                 "source_entity": str(self.tenant_a["entity"].id),
@@ -392,7 +392,7 @@ class ConsentGrantAndEmergencyAccessEndpointTests(TestCase):
 
     def test_emergency_access_lifecycle_via_api(self):
         start_response = self.tenant_b["client"].post(
-            "/api/saude/emergency_accesses/start/",
+            "/api/health/emergency_accesses/start/",
             {
                 "person_id": str(self.person.id),
                 "reason": "paciente inconsciente",
@@ -404,19 +404,19 @@ class ConsentGrantAndEmergencyAccessEndpointTests(TestCase):
         access_id = start_response.data["data"]["id"]
 
         end_response = self.tenant_b["client"].post(
-            f"/api/saude/emergency_accesses/{access_id}/end/"
+            f"/api/health/emergency_accesses/{access_id}/end/"
         )
         self.assertEqual(end_response.status_code, 202)
 
         review_response = self.tenant_b["client"].post(
-            f"/api/saude/emergency_accesses/{access_id}/review/"
+            f"/api/health/emergency_accesses/{access_id}/review/"
         )
         self.assertEqual(review_response.status_code, 202)
         self.assertIsNotNone(review_response.data["data"]["reviewed_at"])
 
     def test_emergency_access_generic_create_is_blocked(self):
         response = self.tenant_b["client"].post(
-            "/api/saude/emergency_accesses/",
+            "/api/health/emergency_accesses/",
             {"person": str(self.person.id), "reason": "x", "scope": ["allergies"]},
             content_type="application/json",
         )
@@ -424,7 +424,7 @@ class ConsentGrantAndEmergencyAccessEndpointTests(TestCase):
 
     def test_emergency_access_log_is_tenant_isolated(self):
         self.tenant_b["client"].post(
-            "/api/saude/emergency_accesses/start/",
+            "/api/health/emergency_accesses/start/",
             {
                 "person_id": str(self.person.id),
                 "reason": "paciente inconsciente",
@@ -436,6 +436,6 @@ class ConsentGrantAndEmergencyAccessEndpointTests(TestCase):
         # tenant_a não tem a permissão de start/end/review, mas TEM
         # list_/view_ (CRUD normal) - mesmo assim não vê o log da
         # entity B, porque EmergencyAccess é BaseModel (scope normal).
-        response = self.tenant_a["client"].get("/api/saude/emergency_accesses/")
+        response = self.tenant_a["client"].get("/api/health/emergency_accesses/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["count"], 0)

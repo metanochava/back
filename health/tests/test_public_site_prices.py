@@ -16,7 +16,7 @@ from health.tests.test_operational_dashboards import _audit, _exame
 from health.tests.test_public_booking import ORIGIN, PublicBookingTestCase
 from testutils.tenant import bootstrap_tenant
 
-BASE = "/api/saude/publicsite/"
+BASE = "/api/health/publicsite/"
 INTERNAL = {"product_id", "rule", "rules", "cost", "entity", "branch", "valor_referencia", "created_by"}
 
 

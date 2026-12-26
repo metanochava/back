@@ -26,7 +26,7 @@ from laboratory.profiles import ACTION_PERMISSIONS, FAMILY, VIRTUAL_TECHNICIAN
 from laboratory.services import docker_client
 from testutils.tenant import bootstrap_tenant
 
-API = "/api/laboratorio/"
+API = "/api/laboratory/"
 
 
 class FakeDocker:

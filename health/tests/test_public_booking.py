@@ -25,7 +25,7 @@ from health.services.public_booking_service import REQUEST_RECEIVED
 from health.tests.test_operational_dashboards import _audit, _client_with, _employee, _patient
 from testutils.tenant import bootstrap_tenant
 
-BASE = "/api/saude/publicbooking/"
+BASE = "/api/health/publicbooking/"
 ORIGIN = "https://clinic-a.test"
 
 
@@ -209,7 +209,7 @@ class StaffConfirmationTests(PublicBookingTestCase):
         self.patient = _patient(self.tenant, "Maria")
 
     def _confirm(self, paciente):
-        return self.staff.post(f"/api/saude/appointmentrequests/{self.request.id}/confirm/",
+        return self.staff.post(f"/api/health/appointmentrequests/{self.request.id}/confirm/",
                                {"paciente": str(paciente.id)}, format="json")
 
     def test_confirming_creates_the_appointment(self):
@@ -243,7 +243,7 @@ class StaffConfirmationTests(PublicBookingTestCase):
         self.assertFalse(Agenda.objects.exists())
 
     def test_rejecting_frees_the_slot(self):
-        response = self.staff.post(f"/api/saude/appointmentrequests/{self.request.id}/reject/",
+        response = self.staff.post(f"/api/health/appointmentrequests/{self.request.id}/reject/",
                                    {"reason": "Doctor away"}, format="json")
 
         self.assertEqual(response.status_code, 202, response.content)
@@ -255,7 +255,7 @@ class StaffConfirmationTests(PublicBookingTestCase):
     def test_without_permission_it_is_403(self):
         client = _client_with(self.tenant, ["view_appointmentrequest"])
 
-        response = client.post(f"/api/saude/appointmentrequests/{self.request.id}/confirm/",
+        response = client.post(f"/api/health/appointmentrequests/{self.request.id}/confirm/",
                                {"paciente": str(self.patient.id)}, format="json")
 
         self.assertEqual(response.status_code, 403)
@@ -263,7 +263,7 @@ class StaffConfirmationTests(PublicBookingTestCase):
     def test_staff_cannot_create_requests(self):
         client = _client_with(self.tenant, self.PERMS + ["add_appointmentrequest"])
 
-        response = client.post("/api/saude/appointmentrequests/", {"name": "x"}, format="json")
+        response = client.post("/api/health/appointmentrequests/", {"name": "x"}, format="json")
 
         self.assertEqual(response.status_code, 405)
 
@@ -273,7 +273,7 @@ class PublicSiteStatsTests(PublicBookingTestCase):
     clinic's records (Entity from the Origin)."""
 
     def _stats(self, origin=ORIGIN):
-        return self.public.get("/api/saude/publicsite/stats/", HTTP_ORIGIN=origin)
+        return self.public.get("/api/health/publicsite/stats/", HTTP_ORIGIN=origin)
 
     def test_counts_come_from_the_clinics_records(self):
         for name in ("Rui", "Lina"):

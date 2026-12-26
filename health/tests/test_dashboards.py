@@ -90,19 +90,19 @@ class SaudeDashboardsTests(TestCase):
             created_by=self.tenant_a["user"], updated_by=self.tenant_a["user"], state="Active",
         )
 
-        response = self.tenant_a["client"].get("/api/saude/dashboard_medicacao/")
+        response = self.tenant_a["client"].get("/api/health/dashboard_medicacao/")
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(response.data["total_receitas"], 1)
         self.assertEqual(response.data["medicacao_corrente_count"], 1)
         self.assertEqual(len(response.data["top_medicamentos"]), 1)
-        self.assertEqual(response.data["top_medicamentos"][0]["medicamento__descricao"], "Paracetamol")
+        self.assertEqual(response.data["top_medicamentos"][0]["medicamento__descricao"], "PARACETAMOL")
 
         # Isolamento de tenant: entity B tem "Root" (Group global
         # único, partilhado com tenant_a nesta mesma transacção de
         # teste - por isso já tem a permissão sem extra_permissions
         # próprios), mas apply_scope() filtra por entity_id/branch_id
         # - entity B não pode ver os dados de entity A de qualquer forma.
-        response_b = self.tenant_b["client"].get("/api/saude/dashboard_medicacao/")
+        response_b = self.tenant_b["client"].get("/api/health/dashboard_medicacao/")
         self.assertEqual(response_b.status_code, 200, response_b.data)
         self.assertEqual(response_b.data["total_receitas"], 0)
         self.assertEqual(response_b.data["medicacao_corrente_count"], 0)
@@ -114,7 +114,7 @@ class SaudeDashboardsTests(TestCase):
             created_by=self.tenant_a["user"], updated_by=self.tenant_a["user"], state="Active",
         )
 
-        response = self.tenant_a["client"].get("/api/saude/dashboard_documentos_medicos/")
+        response = self.tenant_a["client"].get("/api/health/dashboard_documentos_medicos/")
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(response.data["atestados_count"], 1)
         self.assertEqual(response.data["relatorios_count"], 0)
@@ -148,7 +148,7 @@ class SaudeDashboardsTests(TestCase):
             created_by=self.tenant_a["user"], updated_by=self.tenant_a["user"], state="Active",
         )
 
-        response = self.tenant_a["client"].get("/api/saude/dashboard_exames/")
+        response = self.tenant_a["client"].get("/api/health/dashboard_exames/")
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(response.data["total_pedidos"], 1)
         self.assertEqual(response.data["urgentes_count"], 1)
@@ -166,7 +166,7 @@ class SaudeDashboardsTests(TestCase):
             created_by=self.tenant_a["user"], updated_by=self.tenant_a["user"], state="Active",
         )
 
-        response = self.tenant_a["client"].get("/api/saude/dashboard_historico_clinico/")
+        response = self.tenant_a["client"].get("/api/health/dashboard_historico_clinico/")
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(response.data["doencas_count"], 1)
         self.assertEqual(response.data["alergias_count"], 1)
@@ -198,5 +198,5 @@ class SaudeDashboardsTests(TestCase):
         client.force_authenticate(user=self.tenant_a["user"])
         client.credentials(HTTP_X_RESAAS_CONTEXT=context["token"], HTTP_L="1")
 
-        response = client.get("/api/saude/dashboard_medicacao/")
+        response = client.get("/api/health/dashboard_medicacao/")
         self.assertEqual(response.status_code, 403)

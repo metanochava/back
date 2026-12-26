@@ -20,7 +20,7 @@ from health.models.tipoexamemedico import TipoExameMedico
 from health.tests.test_operational_dashboards import _audit, _client_with
 from testutils.tenant import bootstrap_tenant
 
-URL = "/api/saude/favouriteexams/"
+URL = "/api/health/favouriteexams/"
 MANAGE = ["list_favouriteexam", "add_favouriteexam", "delete_favouriteexam"]
 
 
@@ -118,7 +118,7 @@ class CatalogueDisplayOrderTests(TestCase):
         ClasseExameMedico.objects.create(nome="Urina", tipo_exame_medico=lab, ordem=5, **_audit(tenant))
         ClasseExameMedico.objects.create(nome="Hematologia", tipo_exame_medico=lab, ordem=5, **_audit(tenant))
 
-        response = tenant["client"].get("/api/saude/catalogoexames/")
+        response = tenant["client"].get("/api/health/catalogoexames/")
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual([t["nome"] for t in response.data], ["Imagiologia", "Laboratório", "Bioquímica"])

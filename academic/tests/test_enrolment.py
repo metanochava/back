@@ -17,7 +17,7 @@ from academic import models as m
 from academic.profiles import SECRETARY
 from testutils.tenant import bootstrap_tenant
 
-API = "/api/academica/"
+API = "/api/academic/"
 
 
 def _audit(tenant):

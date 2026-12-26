@@ -12,7 +12,7 @@ from django_resaas.useraccess.models.person import Person
 
 from health.models.paciente import Paciente
 
-REGISTER_URL = "/api/saude/pacientes/register/"
+REGISTER_URL = "/api/health/pacientes/register/"
 
 
 def _post(client, payload, files=None):
@@ -214,7 +214,7 @@ class PatientRegistrationTests(TestCase):
         self._give_document(person)
 
         response = self.client_.post(
-            "/api/saude/pacientes/", {"person": str(person.id)}, format="json"
+            "/api/health/pacientes/", {"person": str(person.id)}, format="json"
         )
 
         self.assertEqual(response.status_code, 201, response.data)
@@ -228,7 +228,7 @@ class PatientRegistrationTests(TestCase):
         })
         self.assertEqual(created.status_code, 201, created.data)
 
-        response = self.client_.get(f"/api/saude/pacientes/{created.data['id']}/")
+        response = self.client_.get(f"/api/health/pacientes/{created.data['id']}/")
 
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(response.data["person_data"]["email"], "nadia.bila@example.com")
@@ -239,7 +239,7 @@ class PatientRegistrationTests(TestCase):
         nid = created.data["nid"]
 
         response = self.client_.patch(
-            f"/api/saude/pacientes/{created.data['id']}/",
+            f"/api/health/pacientes/{created.data['id']}/",
             {"religion": "Catholic", "status": "Inactive", "care_preferences": "Morning visits"},
             format="json",
         )
@@ -330,7 +330,7 @@ class PatientIdentityDocumentTests(TestCase):
     def test_generic_create_without_a_document_is_refused(self):
         person = Person.objects.create(name="Generic", surname="NoDoc")
 
-        response = self.client_.post("/api/saude/pacientes/", {"person": str(person.id)}, format="json")
+        response = self.client_.post("/api/health/pacientes/", {"person": str(person.id)}, format="json")
 
         self.assertEqual(response.status_code, 400, response.data)
         self.assertFalse(Paciente.objects.filter(person=person).exists())
@@ -341,7 +341,7 @@ class PatientIdentityDocumentTests(TestCase):
         Document.objects.filter(object_id=Paciente.objects.get(id=created.data["id"]).person_id).delete()
 
         response = self.client_.patch(
-            f"/api/saude/pacientes/{created.data['id']}/", {"religion": "Catholic"}, format="json",
+            f"/api/health/pacientes/{created.data['id']}/", {"religion": "Catholic"}, format="json",
         )
 
         self.assertEqual(response.status_code, 400, response.data)

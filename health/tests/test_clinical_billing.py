@@ -72,7 +72,7 @@ class ClinicalBillingTests(TestCase):
         agenda = _appointment(self.tenant, self.maria, self.doctor, estado="em_atendimento")
         client = _client_with(self.tenant, ["check_out_agenda", "view_agenda"])
 
-        response = client.post(f"/api/saude/agendas/{agenda.id}/check_out/")
+        response = client.post(f"/api/health/agendas/{agenda.id}/check_out/")
         self.assertIn(response.status_code, (200, 202), response.content)
         self.assertEqual(ClinicalCharge.objects.get(source_id=agenda.id).paciente_id, self.maria.id)
         # the screen learns the sale it can open
@@ -93,13 +93,13 @@ class ClinicalBillingTests(TestCase):
         foreign = _product(other, "Foreign", "1")
         client = _client_with(self.tenant, ["add_clinicalbillingrule"])
 
-        refused = client.post("/api/saude/clinicalbillingrules/", {"kind": "consultation", "product_id": str(foreign.id)},
+        refused = client.post("/api/health/clinicalbillingrules/", {"kind": "consultation", "product_id": str(foreign.id)},
                               format="json")
         self.assertEqual(refused.status_code, 400)
-        exam_without_exam = client.post("/api/saude/clinicalbillingrules/",
+        exam_without_exam = client.post("/api/health/clinicalbillingrules/",
                                         {"kind": "exam", "product_id": str(self.consultation.id)}, format="json")
         self.assertEqual(exam_without_exam.status_code, 400)
-        ok = client.post("/api/saude/clinicalbillingrules/",
+        ok = client.post("/api/health/clinicalbillingrules/",
                          {"kind": "consultation", "product_id": str(self.consultation.id)}, format="json")
         self.assertEqual(ok.status_code, 201, ok.content)
         self.assertEqual(ok.data["product_label"], "General consultation")

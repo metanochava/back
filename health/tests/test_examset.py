@@ -18,7 +18,7 @@ from health.models.examset import ExamSet
 from health.tests.test_operational_dashboards import _exame
 from testutils.tenant import bootstrap_tenant
 
-URL = "/api/saude/examsets/"
+URL = "/api/health/examsets/"
 CRUD = ["list_examset", "add_examset", "change_examset", "delete_examset"]
 
 

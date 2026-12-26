@@ -8,7 +8,7 @@ from django.test import TestCase
 from django.utils import timezone
 
 from django_resaas.saas.core.utils.group_creator import group_creator
-from django_resaas.saas.models.audit_log import AuditLog
+from django_resaas.organizations.models.audit_log import AuditLog
 from django_resaas.saas.models.group import Group
 from django_resaas.useraccess.models.person import Person
 
@@ -23,9 +23,9 @@ from health.tests.test_operational_dashboards import (
 )
 from testutils.tenant import bootstrap_tenant
 
-PEDIDOS = "/api/saude/pedidoexamemedicos/"
-ITEMS = "/api/saude/itempedidoexamemedicos/"
-RESULTS = "/api/saude/resultadoexamemedicos/"
+PEDIDOS = "/api/health/pedidoexamemedicos/"
+ITEMS = "/api/health/itempedidoexamemedicos/"
+RESULTS = "/api/health/resultadoexamemedicos/"
 
 RECEPTION = ["view_pedidoexamemedico", "add_pedidoexamemedico", "add_itempedidoexamemedico",
              "check_in_pedidoexamemedico", "view_paciente"]

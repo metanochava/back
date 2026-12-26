@@ -24,8 +24,8 @@ from django_resaas.documents.models.file import File
 from pharmacy import catalogue_media_service as media_service
 from pharmacy.tests.test_marketplace import MarketplaceTestCase
 
-ITEMS = "/api/farmacia/medicinecatalogitems/"
-MEDIA_URL = "/api/farmacia/medicinecatalogmedia/"
+ITEMS = "/api/pharmacy/medicinecatalogitems/"
+MEDIA_URL = "/api/pharmacy/medicinecatalogmedia/"
 MEDIA = tempfile.mkdtemp(prefix="farmacia-media-")
 
 

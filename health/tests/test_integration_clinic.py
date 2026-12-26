@@ -14,8 +14,8 @@ from health.tests.test_operational_dashboards import _appointment, _audit, _clie
 from health.tests.test_structured_lab_results import _item
 from testutils.tenant import bootstrap_tenant
 
-ITEMS = "/api/saude/itempedidoexamemedicos/"
-PEDIDOS = "/api/saude/pedidoexamemedicos/"
+ITEMS = "/api/health/itempedidoexamemedicos/"
+PEDIDOS = "/api/health/pedidoexamemedicos/"
 SALES = "/api/sales/sales/"
 RECEPTION = ["check_out_agenda", "view_agenda", "check_in_pedidoexamemedico", "view_pedidoexamemedico",
              "view_paciente", "view_sale", "confirmar_sale", "pagar_sale", "list_clinicalcharge", "view_clinicalcharge"]
@@ -64,7 +64,7 @@ class ClinicWithTheThreeModulesTests(TestCase):
 
         # 1) the consultation: checked out -> charged once
         agenda = _appointment(self.tenant, self.maria, self.doctor, estado="em_atendimento")
-        response = reception.post(f"/api/saude/agendas/{agenda.id}/check_out/")
+        response = reception.post(f"/api/health/agendas/{agenda.id}/check_out/")
         self.assertIn(response.status_code, (200, 202), response.content)
         consultation_sale = Sale.objects.get(id=response.data["charge"]["sale_id"])
         self.assertEqual(consultation_sale.total.amount, Decimal("1500"))
@@ -97,5 +97,5 @@ class ClinicWithTheThreeModulesTests(TestCase):
         # 5) another clinic sees none of it
         other = bootstrap_tenant("clinic-3-other", modules=("health", "hr", "sales"))
         foreign = _client_with(other, RECEPTION)
-        self.assertEqual(foreign.get("/api/saude/clinicalcharges/").data["results"], [])
+        self.assertEqual(foreign.get("/api/health/clinicalcharges/").data["results"], [])
         self.assertEqual(foreign.get(f"{SALES}{consultation_sale.id}/").status_code, 404)

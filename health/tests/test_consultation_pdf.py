@@ -106,7 +106,7 @@ class ConsultationPdfTests(TestCase):
     def test_the_doctor_gets_the_pdf(self):
         client = _client_with(self.tenant, ["view_consulta", "pdf_consulta"])
 
-        response = client.get(f"/api/saude/consultas/{self.consulta.id}/pdf/")
+        response = client.get(f"/api/health/consultas/{self.consulta.id}/pdf/")
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.content[:4], b"%PDF")
@@ -114,4 +114,4 @@ class ConsultationPdfTests(TestCase):
     def test_without_pdf_permission_it_is_refused(self):
         client = _client_with(self.tenant, ["view_consulta"])
 
-        self.assertEqual(client.get(f"/api/saude/consultas/{self.consulta.id}/pdf/").status_code, 403)
+        self.assertEqual(client.get(f"/api/health/consultas/{self.consulta.id}/pdf/").status_code, 403)

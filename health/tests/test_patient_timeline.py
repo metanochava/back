@@ -231,7 +231,7 @@ class PatientTimelineEndpointTests(TestCase):
         self.employee_a = _create_employee(self.tenant_a)
 
     def test_requires_person_id(self):
-        response = self.tenant_b["client"].get("/api/saude/pacientes/timeline/")
+        response = self.tenant_b["client"].get("/api/health/pacientes/timeline/")
         self.assertEqual(response.status_code, 400)
 
     def test_requires_permission(self):
@@ -265,7 +265,7 @@ class PatientTimelineEndpointTests(TestCase):
         client.credentials(HTTP_X_RESAAS_CONTEXT=context["token"], HTTP_L="1")
 
         response = client.get(
-            "/api/saude/pacientes/timeline/", {"person_id": str(self.person.id)}
+            "/api/health/pacientes/timeline/", {"person_id": str(self.person.id)}
         )
         # a missing permission is 403 with the RESAAS error contract
         # ({"error": {...}} only - no top-level "detail")
@@ -285,7 +285,7 @@ class PatientTimelineEndpointTests(TestCase):
         )
 
         response = self.tenant_b["client"].get(
-            "/api/saude/pacientes/timeline/", {"person_id": str(self.person.id)}
+            "/api/health/pacientes/timeline/", {"person_id": str(self.person.id)}
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.data["events"]), 1)

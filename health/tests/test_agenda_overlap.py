@@ -57,7 +57,7 @@ class AgendaOverlapTests(TestCase):
             payload["estado"] = estado
 
         return self.tenant["client"].post(
-            "/api/saude/agendas/", payload, content_type="application/json"
+            "/api/health/agendas/", payload, content_type="application/json"
         )
 
     def test_second_overlapping_booking_is_rejected(self):
@@ -97,7 +97,7 @@ class AgendaOverlapTests(TestCase):
         agenda_id = created.data["id"]
 
         response = self.tenant["client"].patch(
-            f"/api/saude/agendas/{agenda_id}/",
+            f"/api/health/agendas/{agenda_id}/",
             {"hora_inicio": "09:05:00", "hora_fim": "09:35:00"},
             content_type="application/json",
         )
@@ -109,7 +109,7 @@ class AgendaOverlapTests(TestCase):
         second_id = second.data["id"]
 
         response = self.tenant["client"].patch(
-            f"/api/saude/agendas/{second_id}/",
+            f"/api/health/agendas/{second_id}/",
             {"hora_inicio": "09:15:00", "hora_fim": "09:45:00"},
             content_type="application/json",
         )
@@ -135,7 +135,7 @@ class AgendaOverlapTests(TestCase):
         )
 
         response = self.tenant["client"].patch(
-            f"/api/saude/agendas/{first_id}/",
+            f"/api/health/agendas/{first_id}/",
             {"estado": "confirmada"},
             content_type="application/json",
         )
@@ -152,7 +152,7 @@ class AgendaWithoutDoctorTests(TestCase):
 
     def _book_without_doctor(self, hora_inicio="09:00:00", hora_fim="09:30:00"):
         return self.tenant["client"].post(
-            "/api/saude/agendas/",
+            "/api/health/agendas/",
             {
                 "paciente": str(self.paciente.id),
                 "medico": None,
@@ -180,7 +180,7 @@ class AgendaWithoutDoctorTests(TestCase):
     def test_assigning_a_doctor_later_is_then_checked_for_overlap(self):
         medico = _create_employee(self.tenant)
         other = self.tenant["client"].post(
-            "/api/saude/agendas/",
+            "/api/health/agendas/",
             {
                 "paciente": str(self.paciente.id), "medico": str(medico.id),
                 "data": "2026-10-01", "hora_inicio": "09:00:00", "hora_fim": "09:30:00",
@@ -193,7 +193,7 @@ class AgendaWithoutDoctorTests(TestCase):
         agenda_id = created.data["id"]
 
         response = self.tenant["client"].patch(
-            f"/api/saude/agendas/{agenda_id}/",
+            f"/api/health/agendas/{agenda_id}/",
             {"medico": str(medico.id)},
             content_type="application/json",
         )

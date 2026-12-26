@@ -1,5 +1,5 @@
 """
-Havia um MedicoAPIView já registado e funcional (/api/saude/medicos/),
+Havia um MedicoAPIView já registado e funcional (/api/health/medicos/),
 mas nenhum link/página no frontend para o usar - nem sequer estava no
 sidebar (saude/sidebar.py listava tudo excepto Medico). Este teste
 confirma que o CRUD genérico funciona de facto com os campos mais
@@ -40,7 +40,7 @@ class MedicoEndpointTests(TestCase):
 
     def test_create_medico_via_api(self):
         response = self.tenant["client"].post(
-            "/api/saude/medicos/",
+            "/api/health/medicos/",
             {
                 "employee": str(self.employee.id),
                 "numero_ordem": "OM-12345",
@@ -66,11 +66,11 @@ class MedicoEndpointTests(TestCase):
 
         other_tenant = bootstrap_tenant("medico-b", modules=("health", "hr"))
 
-        response = other_tenant["client"].get("/api/saude/medicos/")
+        response = other_tenant["client"].get("/api/health/medicos/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["count"], 0)
 
-        response = self.tenant["client"].get("/api/saude/medicos/")
+        response = self.tenant["client"].get("/api/health/medicos/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["count"], 1)
 
@@ -97,7 +97,7 @@ class MedicoSpecialtiesTests(TestCase):
         from hr.models.employee_specialty import EmployeeSpecialty
 
         response = self.tenant["client"].post(
-            "/api/saude/medicos/",
+            "/api/health/medicos/",
             {"employee": str(self.employee.id), "especialidade": [str(self.cardio.id), str(self.internal.id)]},
             content_type="application/json",
         )
@@ -111,14 +111,14 @@ class MedicoSpecialtiesTests(TestCase):
 
     def test_update_replaces_the_specialties(self):
         created = self.tenant["client"].post(
-            "/api/saude/medicos/",
+            "/api/health/medicos/",
             {"employee": str(self.employee.id), "especialidade": [str(self.cardio.id)]},
             content_type="application/json",
         )
         self.assertEqual(created.status_code, 201, created.data)
 
         response = self.tenant["client"].patch(
-            f"/api/saude/medicos/{created.data['id']}/",
+            f"/api/health/medicos/{created.data['id']}/",
             {"especialidade": [str(self.internal.id)]},
             content_type="application/json",
         )
@@ -128,12 +128,12 @@ class MedicoSpecialtiesTests(TestCase):
 
     def test_the_doctor_list_returns_the_specialties_the_booking_dialog_filters_on(self):
         self.tenant["client"].post(
-            "/api/saude/medicos/",
+            "/api/health/medicos/",
             {"employee": str(self.employee.id), "especialidade": [str(self.cardio.id)]},
             content_type="application/json",
         )
 
-        response = self.tenant["client"].get("/api/saude/medicos/", {"ativo": "true", "page_size": 0})
+        response = self.tenant["client"].get("/api/health/medicos/", {"ativo": "true", "page_size": 0})
 
         self.assertEqual(response.status_code, 200)
         rows = response.data["results"] if isinstance(response.data, dict) else response.data
@@ -147,7 +147,7 @@ class MedicoSpecialtiesTests(TestCase):
                                            created_by=other["user"], updated_by=other["user"], state="Active")
 
         response = self.tenant["client"].post(
-            "/api/saude/medicos/",
+            "/api/health/medicos/",
             {"employee": str(self.employee.id), "especialidade": [str(foreign.id)]},
             content_type="application/json",
         )
