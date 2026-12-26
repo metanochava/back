@@ -11,7 +11,7 @@ from health.tests.test_operational_dashboards import _appointment, _audit, _clie
 from testutils.tenant import bootstrap_tenant
 
 DOCTOR = next(p for p in SAUDE_PROFILES if p["name"] == "Doctor")["permissions"]
-CONSULTAS = "/api/saude/consultas/"
+CONSULTAS = "/api/health/consultas/"
 
 
 class ProtectedConsultationActionsTests(TestCase):
@@ -28,9 +28,9 @@ class ProtectedConsultationActionsTests(TestCase):
         for path in (
             f"{CONSULTAS}{self.consulta.id}/historico/",
             f"{CONSULTAS}paciente/{self.patient.id}/",
-            f"/api/saude/diagnosticos/consulta/{self.consulta.id}/",
-            f"/api/saude/episodiosclinicos/consulta/{self.consulta.id}/",
-            f"/api/saude/procedimentos/consulta/{self.consulta.id}/",
+            f"/api/health/diagnosticos/consulta/{self.consulta.id}/",
+            f"/api/health/episodiosclinicos/consulta/{self.consulta.id}/",
+            f"/api/health/procedimentos/consulta/{self.consulta.id}/",
         ):
             with self.subTest(path=path):
                 self.assertEqual(client.get(path).status_code, 200, client.get(path).content)
@@ -39,7 +39,7 @@ class ProtectedConsultationActionsTests(TestCase):
         client = _client_with(self.tenant, ["view_paciente"])
 
         self.assertEqual(client.get(f"{CONSULTAS}{self.consulta.id}/historico/").status_code, 403)
-        self.assertEqual(client.get(f"/api/saude/diagnosticos/consulta/{self.consulta.id}/").status_code, 403)
+        self.assertEqual(client.get(f"/api/health/diagnosticos/consulta/{self.consulta.id}/").status_code, 403)
 
     def test_patient_consultations_never_leave_the_tenant(self):
         other = bootstrap_tenant("protected-actions-scope", modules=("health", "hr"))

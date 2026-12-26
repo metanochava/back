@@ -15,7 +15,7 @@ from academic.profiles import DIRECTOR, SECRETARY, TEACHER
 from academic.tests.test_enrolment import _audit, _client, _structure
 from testutils.tenant import bootstrap_tenant
 
-API = "/api/academica/"
+API = "/api/academic/"
 
 
 class AcademicFixture(TestCase):
@@ -141,13 +141,13 @@ class TuitionTests(AcademicFixture):
             enrolled_on=datetime.date(2028, 2, 1), **_audit(self.tenant))
         self.assertIn(self.secretary.post(f"{API}enrolments/{pending.id}/activate/").status_code, (200, 202))
         fee = m.TuitionCharge.objects.get(enrolment=pending, kind="enrolment_fee")
-        self.assertEqual(Sale.objects.get(id=fee.sale_id).total, Decimal("2000"))
+        self.assertEqual(Sale.objects.get(id=fee.sale_id).total.amount, Decimal("2000"))
 
         url = f"{API}enrolments/{self.enrolments[0].id}/charge_month/"
         first = self.secretary.post(url, {"month": "2027-03"}, format="json")
         self.assertTrue(first.data["charged"])
         sale = Sale.objects.get(id=first.data["sale_id"])
-        self.assertEqual((sale.total, sale.customer.person_id), (Decimal("3500"), self.mother.id))
+        self.assertEqual((sale.total.amount, sale.customer.person_id), (Decimal("3500"), self.mother.id))
         self.assertFalse(self.secretary.post(url, {"month": "2027-03"}, format="json").data["charged"])
 
     def test_a_rule_takes_only_this_schools_catalogued_items(self):

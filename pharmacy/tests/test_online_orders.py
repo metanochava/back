@@ -19,9 +19,9 @@ from pharmacy import online_order_service
 from pharmacy.models import CounterSale, OnlineOrder
 from pharmacy.tests.marketplace_helpers import Pharmacy, medicine, next_year
 
-ORDERS = "/api/farmacia/marketplace/orders/"
-STAFF_ORDERS = "/api/farmacia/onlineorders/"
-COUNTER = "/api/farmacia/countersales/"
+ORDERS = "/api/pharmacy/marketplace/orders/"
+STAFF_ORDERS = "/api/pharmacy/onlineorders/"
+COUNTER = "/api/pharmacy/countersales/"
 SELLING = ("pharmacy", "inventory", "sales")
 
 
@@ -132,7 +132,7 @@ class PlaceOrderTests(OnlineOrderTestCase):
         response = self.place((self.offer_id(without_sales, product), 1))
         self.assertEqual(response.json()["error"]["code"], "offer_unavailable")
 
-        rows = self.buyer.get("/api/farmacia/marketplace/medicines/", {"q": "Paracetamol"}).json()["results"]
+        rows = self.buyer.get("/api/pharmacy/marketplace/medicines/", {"q": "Paracetamol"}).json()["results"]
         flags = {row["pharmacy"]["name"]: row["online_sale"] for row in rows}
         self.assertFalse(flags[without_sales.branch.name])
         self.assertTrue(flags[self.a.branch.name])

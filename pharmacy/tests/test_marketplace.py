@@ -11,8 +11,8 @@ from django_resaas.organizations.models.entity_app import EntityApp
 from pharmacy.models import MedicineCatalogItem, PharmacyOffer
 from pharmacy.tests.marketplace_helpers import Pharmacy, medicine, next_year, yesterday
 
-PHARMACIES = "/api/farmacia/marketplace/pharmacies/"
-MEDICINES = "/api/farmacia/marketplace/medicines/"
+PHARMACIES = "/api/pharmacy/marketplace/pharmacies/"
+MEDICINES = "/api/pharmacy/marketplace/medicines/"
 
 # Maputo centre, and two points ~1 km and ~5 km away
 ORIGIN = {"lat": "-25.9692", "lng": "32.5732"}
@@ -206,7 +206,7 @@ class MarketplaceManagementTests(MarketplaceTestCase):
     def test_an_offer_can_only_use_a_product_of_its_own_entity(self):
         foreign = self.far.offer(medicine(name="Foreign", substance="X", strength="1 mg"), price="1", stock=1)
 
-        response = self.near.client.post("/api/farmacia/pharmacyoffers/", {
+        response = self.near.client.post("/api/pharmacy/pharmacyoffers/", {
             "catalog_item": str(self.paracetamol.id), "product_id": str(foreign.id),
         }, format="json")
 
@@ -216,38 +216,38 @@ class MarketplaceManagementTests(MarketplaceTestCase):
     def test_the_same_product_cannot_be_offered_twice_by_a_branch(self):
         product = PharmacyOffer.objects.get(branch=self.near.branch, catalog_item=self.paracetamol).product_id
 
-        response = self.near.client.post("/api/farmacia/pharmacyoffers/", {
+        response = self.near.client.post("/api/pharmacy/pharmacyoffers/", {
             "catalog_item": str(self.syrup.id), "product_id": str(product),
         }, format="json")
 
         self.assertEqual(response.status_code, 400, response.content)
 
     def test_a_branch_has_one_listing_with_a_valid_currency(self):
-        response = self.near.client.post("/api/farmacia/pharmacylistings/", {"currency": "MZN"}, format="json")
+        response = self.near.client.post("/api/pharmacy/pharmacylistings/", {"currency": "MZN"}, format="json")
         self.assertEqual(response.status_code, 400, response.content)
 
         other = Pharmacy("listing-new", published=False)
         other.listing.delete()   # soft delete: still blocks a second listing
-        deleted = other.client.post("/api/farmacia/pharmacylistings/", {"currency": "MZN"}, format="json")
+        deleted = other.client.post("/api/pharmacy/pharmacylistings/", {"currency": "MZN"}, format="json")
         self.assertEqual(deleted.status_code, 400, deleted.content)
         other.listing.hard_delete()
-        bad = other.client.post("/api/farmacia/pharmacylistings/", {"currency": "metical"}, format="json")
+        bad = other.client.post("/api/pharmacy/pharmacylistings/", {"currency": "metical"}, format="json")
         self.assertEqual(bad.status_code, 400)
-        good = other.client.post("/api/farmacia/pharmacylistings/", {"currency": "mzn"}, format="json")
+        good = other.client.post("/api/pharmacy/pharmacylistings/", {"currency": "mzn"}, format="json")
         self.assertEqual(good.status_code, 201, good.content)
         self.assertEqual(good.json()["currency"], "MZN")
         self.assertFalse(good.json()["published"])
 
     def test_listings_and_offers_are_tenant_scoped(self):
-        rows = self.near.client.get("/api/farmacia/pharmacyoffers/").json()["results"]
+        rows = self.near.client.get("/api/pharmacy/pharmacyoffers/").json()["results"]
         self.assertTrue(rows)
         self.assertTrue(all(row["branch"] in (str(self.near.branch.id), {"id": str(self.near.branch.id)}) or
                             str(self.near.branch.id) in str(row["branch"]) for row in rows))
 
         far_offer = PharmacyOffer.objects.filter(branch=self.far.branch).first()
-        self.assertEqual(self.near.client.get(f"/api/farmacia/pharmacyoffers/{far_offer.id}/").status_code, 404)
+        self.assertEqual(self.near.client.get(f"/api/pharmacy/pharmacyoffers/{far_offer.id}/").status_code, 404)
         self.assertEqual(
-            self.near.client.patch(f"/api/farmacia/pharmacylistings/{self.far.listing.id}/",
+            self.near.client.patch(f"/api/pharmacy/pharmacylistings/{self.far.listing.id}/",
                                    {"published": False}, format="json").status_code,
             404,
         )

@@ -9,7 +9,7 @@ from rest_framework.test import APIClient
 
 from django_resaas.saas.core.services import temporary_password_service
 from django_resaas.saas.core.tenant.context import ResaasContextService
-from django_resaas.saas.models.audit_log import AuditLog
+from django_resaas.organizations.models.audit_log import AuditLog
 from django_resaas.saas.core.utils.group_creator import group_creator
 from django_resaas.organizations.models.branch_user import BranchUser
 from django_resaas.organizations.models.branch_user_group import BranchUserGroup
@@ -26,7 +26,7 @@ from health.tests.test_operational_dashboards import _audit, _client_with, _empl
 from health.tests.test_structured_lab_results import _fake_request, _item, _param
 from testutils.tenant import bootstrap_tenant
 
-ME = "/api/saude/me/"
+ME = "/api/health/me/"
 RECEPTION = ["view_paciente", "grant_portal_access_paciente"]
 
 
@@ -49,7 +49,7 @@ def _patient_client(tenant, paciente):
 
 
 def _grant(tenant, paciente):
-    return _client_with(tenant, RECEPTION).post(f"/api/saude/pacientes/{paciente.id}/grant_portal_access/")
+    return _client_with(tenant, RECEPTION).post(f"/api/health/pacientes/{paciente.id}/grant_portal_access/")
 
 
 class PortalAccessTests(TestCase):
@@ -61,7 +61,7 @@ class PortalAccessTests(TestCase):
 
     def test_granting_needs_its_permission(self):
         response = _client_with(self.tenant, ["view_paciente"]).post(
-            f"/api/saude/pacientes/{self.maria.id}/grant_portal_access/")
+            f"/api/health/pacientes/{self.maria.id}/grant_portal_access/")
 
         self.assertEqual(response.status_code, 403)
         self.maria.refresh_from_db()
@@ -110,7 +110,7 @@ class PortalAccessTests(TestCase):
         client = _patient_client(self.tenant, self.maria)
         self.assertEqual(client.get(f"{ME}summary/").status_code, 200)
 
-        revoked = _client_with(self.tenant, RECEPTION).post(f"/api/saude/pacientes/{self.maria.id}/revoke_portal_access/")
+        revoked = _client_with(self.tenant, RECEPTION).post(f"/api/health/pacientes/{self.maria.id}/revoke_portal_access/")
 
         self.assertEqual(revoked.status_code, 202)
         self.assertIn(client.get(f"{ME}summary/").status_code, (403, 404))
@@ -302,7 +302,7 @@ class PatientProfileTests(TestCase):
 
     def test_grant_revoke_grant_restores_the_same_rows(self):
         _grant(self.tenant, self.maria)
-        _client_with(self.tenant, RECEPTION).post(f"/api/saude/pacientes/{self.maria.id}/revoke_portal_access/")
+        _client_with(self.tenant, RECEPTION).post(f"/api/health/pacientes/{self.maria.id}/revoke_portal_access/")
 
         self.assertEqual(_grant(self.tenant, self.maria).status_code, 202)
         self.assertEqual(self._assignments().count(), 1)
@@ -323,7 +323,7 @@ class PatientProfileTests(TestCase):
     def test_revoke_removes_the_profile_and_the_memberships_when_nothing_else_is_left(self):
         _grant(self.tenant, self.maria)
 
-        _client_with(self.tenant, RECEPTION).post(f"/api/saude/pacientes/{self.maria.id}/revoke_portal_access/")
+        _client_with(self.tenant, RECEPTION).post(f"/api/health/pacientes/{self.maria.id}/revoke_portal_access/")
 
         self.assertFalse(self._assignments().exists())
         # Guest alone does not keep the membership, and goes with it
@@ -339,7 +339,7 @@ class PatientProfileTests(TestCase):
         BranchUserGroup.objects.create(user=self.user, branch=self.tenant["branch"], group=nurse_profile)
         _grant(self.tenant, self.maria)
 
-        _client_with(self.tenant, RECEPTION).post(f"/api/saude/pacientes/{self.maria.id}/revoke_portal_access/")
+        _client_with(self.tenant, RECEPTION).post(f"/api/health/pacientes/{self.maria.id}/revoke_portal_access/")
 
         self.assertFalse(self._assignments().exists())
         self.assertTrue(BranchUserGroup.objects.filter(user=self.user, group=nurse_profile).exists())
@@ -353,7 +353,7 @@ class PatientProfileTests(TestCase):
         carlos = _patient(self.tenant, "Carlos")
 
         response = _patient_client(self.tenant, self.maria).post(
-            f"/api/saude/pacientes/{carlos.id}/grant_portal_access/")
+            f"/api/health/pacientes/{carlos.id}/grant_portal_access/")
 
         self.assertEqual(response.status_code, 403)
 

@@ -14,7 +14,7 @@ from health.tests.test_operational_dashboards import (
 )
 from testutils.tenant import bootstrap_tenant
 
-URL = "/api/saude/consultas/"
+URL = "/api/health/consultas/"
 DOCTOR = ["view_paciente", "view_consulta", "add_consulta", "change_consulta", "view_dadovital"]
 
 

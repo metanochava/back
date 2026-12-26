@@ -22,8 +22,8 @@ from testutils.tenant import bootstrap_tenant
 
 from pharmacy.models import FilaFarmacia, PatientLookup
 
-LOOKUP = "/api/farmacia/filafarmacias/lookup_patient/"
-ENQUEUE = "/api/farmacia/filafarmacias/enqueue/"
+LOOKUP = "/api/pharmacy/filafarmacias/lookup_patient/"
+ENQUEUE = "/api/pharmacy/filafarmacias/enqueue/"
 
 
 def audit(tenant):

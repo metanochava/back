@@ -9,7 +9,7 @@ from health.models.consulta import Consulta
 from health.tests.test_operational_dashboards import _audit, _client_with, _employee, _patient
 from testutils.tenant import bootstrap_tenant
 
-URL = "/api/saude/atestadomedicos/"
+URL = "/api/health/atestadomedicos/"
 
 
 def _rows(response):

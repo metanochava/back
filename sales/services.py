@@ -123,6 +123,21 @@ def sales_module_active(entity_id):
     return EntityApp.objects.filter(entity_id=entity_id, app__name="sales", state="Active").exists()
 
 
+def sales_due(entity_id, sale_ids):
+    """{sale_id: {"status", "amount"}} of these sales of the Entity that are
+    still to be paid (draft or confirmed), with what is owed."""
+    sales = Sale.objects.filter(
+        entity_id=entity_id, id__in=sale_ids, estado__in=[Sale.ESTADO_RASCUNHO, Sale.ESTADO_CONFIRMADA],
+    ).annotate(_paid=Sum("pagamentos__valor"))
+    return {
+        sale.id: {
+            "status": sale.get_estado_display(),
+            "amount": f"{sale.total.amount - (sale._paid or 0):,.2f} {sale.total.currency}",
+        }
+        for sale in sales
+    }
+
+
 def price_for(sale, product_id, quantity=1):
     """{"price", "price_list"} for a catalogued item on this sale: the
     customer's price list when it has one (catalog.services.get_price), else

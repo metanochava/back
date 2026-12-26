@@ -16,7 +16,7 @@ from health.services import exam_request_service
 from health.tests.test_operational_dashboards import _audit, _client_with, _exame, _patient
 from testutils.tenant import bootstrap_tenant
 
-PEDIDOS = "/api/saude/pedidoexamemedicos/"
+PEDIDOS = "/api/health/pedidoexamemedicos/"
 
 
 class PatientAddressTests(SimpleTestCase):
@@ -65,7 +65,7 @@ class ExamRequestPdfTests(TestCase):
         self.assertEqual(context["address"], "Fomento, Matola")
         self.assertEqual(context["age"], self.paciente.person.age)
         self.assertEqual([i.exame.codigo for i in context["items"]], ["L103"])
-        self.assertEqual(context["labels"]["title"], "Pedido de Exame")
+        self.assertEqual(context["labels"]["title"], "Pedido de exame")
         self.assertEqual(context["labels"]["age"], "Idade")
         self.assertEqual(context["labels"]["requesting_doctor"], "Médico requisitante")
 
@@ -124,7 +124,7 @@ class ExamRequestPdfTests(TestCase):
         without it, and never another patient's."""
         other = _patient(self.tenant, "Other")
         PedidoExameMedico.objects.create(paciente=other, origin="direct", **_audit(self.tenant))
-        url = f"/api/saude/pacientes/{self.paciente.id}/exam_requests/"
+        url = f"/api/health/pacientes/{self.paciente.id}/exam_requests/"
 
         response = _client_with(self.tenant, ["view_paciente", "list_pedidoexamemedico"]).get(url)
         self.assertEqual(response.status_code, 200)

@@ -119,6 +119,7 @@ class SaudeProfilesTests(TestCase):
         self.assertEqual(codenames, {
             "view_patient_portal", "view_own_appointments", "view_own_exams", "view_own_results",
             "view_own_trends", "view_own_prescriptions", "view_own_vitals",
+            "rate_own_appointments",
         })
         self.assertNotIn("grant_portal_access_paciente", codenames)
 

@@ -21,7 +21,7 @@ from health.tests.test_operational_dashboards import (
 )
 from testutils.tenant import bootstrap_tenant
 
-RECEITA = "/api/saude/receitamedicas/"
+RECEITA = "/api/health/receitamedicas/"
 DOCTOR = ["view_paciente", "view_consulta", "add_consulta", "view_receitamedica", "add_receitamedica",
           "list_receitamedica", "view_medicamento", "view_itemreceita", "add_itemreceita"]
 # endpoint -> (body without paciente, model)
@@ -48,7 +48,7 @@ class DocumentFromAppointmentTests(TestCase):
         self.client = _client_with(self.tenant, DOCTOR + DOCUMENT_PERMS)
 
     def _post(self, endpoint, body):
-        return self.client.post(f"/api/saude/{endpoint}/", {"paciente": str(self.patient.id), **body},
+        return self.client.post(f"/api/health/{endpoint}/", {"paciente": str(self.patient.id), **body},
                                 format="json")
 
     def test_each_document_starts_todays_consultation_from_the_single_appointment(self):
@@ -158,7 +158,7 @@ class DocumentFromAppointmentTests(TestCase):
 
     def test_the_clinical_summary_draft_never_writes(self):
         _appointment(self.tenant, self.patient, self.me)
-        response = self.client.get("/api/saude/clinicalsummaries/draft/", {"paciente": str(self.patient.id)})
+        response = self.client.get("/api/health/clinicalsummaries/draft/", {"paciente": str(self.patient.id)})
 
         self.assertEqual(response.status_code, 409, response.content)
         self.assertFalse(Consulta.objects.exists())

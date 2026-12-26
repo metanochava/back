@@ -10,7 +10,7 @@ from health.tests.test_operational_dashboards import _appointment, _client_with,
 from health.tests.test_patient_portal import ME, _grant, _patient_client, _seed_profiles
 from testutils.tenant import bootstrap_tenant
 
-PROFILE = "/api/saude/doctorprofile/"
+PROFILE = "/api/health/doctorprofile/"
 
 
 class DoctorRatingTests(TestCase):

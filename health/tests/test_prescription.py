@@ -17,7 +17,7 @@ from health.tests.test_operational_dashboards import (
 )
 from testutils.tenant import bootstrap_tenant
 
-URL = "/api/saude/receitamedicas/"
+URL = "/api/health/receitamedicas/"
 DOCTOR = ["view_paciente", "view_consulta", "add_consulta", "view_receitamedica", "add_receitamedica",
           "list_receitamedica", "view_medicamento", "view_itemreceita", "add_itemreceita"]
 
@@ -38,15 +38,18 @@ class PrescriptionConsultationTests(TestCase):
             consulta.refresh_from_db()
         return consulta
 
-    def test_without_a_consultation_today_it_is_refused_and_nothing_is_created(self):
+    def test_without_a_consultation_today_one_is_opened_for_it(self):
         self._consulta(days_ago=1)
 
         response = self.client.post(URL, {"paciente": str(self.patient.id)}, format="json")
 
-        self.assertEqual(response.status_code, 409)
-        self.assertEqual(response.json()["error"]["code"], "consultation_required")
-        self.assertEqual(Consulta.objects.count(), 1)
-        self.assertFalse(ReceitaMedica.objects.exists())
+        self.assertEqual(response.status_code, 201, response.content)
+        # the system opens it, with a closed automatic appointment
+        # (consultation_service.start_without_appointment)
+        opened = Consulta.objects.get(data=timezone.localdate())
+        appointment = Agenda.objects.get(consulta=opened)
+        self.assertEqual((appointment.origem, appointment.estado), ("automatica", "concluida"))
+        self.assertEqual(ReceitaMedica.objects.get().consulta_id, opened.id)
 
     def test_two_consultations_today_no_longer_break_it(self):
         """The reported error: get() returned more than one Consulta."""
@@ -87,7 +90,7 @@ class PrescriptionConsultationTests(TestCase):
     def test_a_new_consultation_is_linked_to_todays_appointment(self):
         agenda = _appointment(self.tenant, self.patient, self.me, "em_espera")
 
-        response = self.client.post("/api/saude/consultas/", {"paciente": str(self.patient.id), "dc": "Febre"},
+        response = self.client.post("/api/health/consultas/", {"paciente": str(self.patient.id), "dc": "Febre"},
                                     format="json")
 
         self.assertEqual(response.status_code, 201, response.content)
@@ -112,7 +115,7 @@ class PrescriptionDefaultsTests(TestCase):
                                           quantidade=quantidade, **_audit(self.tenant))
 
     def _defaults(self):
-        return self.client.get(f"/api/saude/medicamentos/{self.drug.id}/prescription_defaults/").json()
+        return self.client.get(f"/api/health/medicamentos/{self.drug.id}/prescription_defaults/").json()
 
     def test_without_history_the_catalogue_dosage(self):
         self.assertEqual(self._defaults(), {"dosagem": "500 mg", "quantidade": "", "source": "catalogue"})
@@ -234,20 +237,20 @@ class OtherVisitDocumentsTests(TestCase):
     def _consulta(self):
         return Consulta.objects.create(paciente=self.patient, employee=self.me, **_audit(self.tenant))
 
-    def test_without_a_consultation_today_each_is_refused(self):
+    def test_without_a_consultation_today_they_share_the_one_opened(self):
         for endpoint, (_perm, body) in self.DOCUMENTS.items():
-            response = self.client.post(f"/api/saude/{endpoint}/", {"paciente": str(self.patient.id), **body},
+            response = self.client.post(f"/api/health/{endpoint}/", {"paciente": str(self.patient.id), **body},
                                         format="json")
-            self.assertEqual(response.status_code, 409, endpoint)
-            self.assertEqual(response.json()["error"]["code"], "consultation_required", endpoint)
-        self.assertFalse(Consulta.objects.exists())
+            self.assertEqual(response.status_code, 201, (endpoint, response.content))
+        self.assertEqual(Consulta.objects.count(), 1)
+        self.assertEqual(Agenda.objects.get().origem, "automatica")
 
     def test_two_consultations_today_no_longer_break_them(self):
         self._consulta()
         latest = self._consulta()
 
         for endpoint, (_perm, body) in self.DOCUMENTS.items():
-            response = self.client.post(f"/api/saude/{endpoint}/", {"paciente": str(self.patient.id), **body},
+            response = self.client.post(f"/api/health/{endpoint}/", {"paciente": str(self.patient.id), **body},
                                         format="json")
             self.assertEqual(response.status_code, 201, (endpoint, response.content))
 

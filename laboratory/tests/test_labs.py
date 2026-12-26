@@ -22,7 +22,7 @@ from laboratory.integrations.labmanager import NullLabManagerAdapter
 from laboratory.profiles import ACTION_PERMISSIONS, FAMILY, TEACHER
 from testutils.tenant import bootstrap_tenant
 
-API = "/api/laboratorio/"
+API = "/api/laboratory/"
 
 
 class FailingAdapter(NullLabManagerAdapter):

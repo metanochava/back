@@ -44,6 +44,8 @@ class CustomerContact(models.BaseModel):
         )
 
     class RESAAS:
+        # its Person is listed among the people of the Entity
+        person_membership = "person"
 
         label_field = "person.full_name"
 

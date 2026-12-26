@@ -106,7 +106,8 @@ class PatientMatchingServiceTests(TestCase):
             email="ana.silva@example.com"
         )
 
-        self.assertEqual(candidates[0]["phone"], "******567")
+        # stored in the international format (+258841234567)
+        self.assertEqual(candidates[0]["phone"], "**********567")
         self.assertEqual(candidates[0]["email"], "a********@example.com")
 
 
@@ -163,7 +164,7 @@ class SearchCandidatesEndpointTests(TestCase):
         client.credentials(HTTP_X_RESAAS_CONTEXT=context["token"], HTTP_L="1")
 
         response = client.get(
-            "/api/saude/pacientes/search_candidates/",
+            "/api/health/pacientes/search_candidates/",
             {"email": "pedro.machel@example.com"},
         )
         # a missing permission is 403 with the RESAAS error contract
@@ -174,13 +175,13 @@ class SearchCandidatesEndpointTests(TestCase):
 
     def test_requires_at_least_one_criterion(self):
         response = self.tenant_b["client"].get(
-            "/api/saude/pacientes/search_candidates/"
+            "/api/health/pacientes/search_candidates/"
         )
         self.assertEqual(response.status_code, 400)
 
     def test_finds_candidate_registered_in_another_entity(self):
         response = self.tenant_b["client"].get(
-            "/api/saude/pacientes/search_candidates/",
+            "/api/health/pacientes/search_candidates/",
             {"email": "pedro.machel@example.com"},
         )
         self.assertEqual(response.status_code, 200)
@@ -196,11 +197,11 @@ class SearchCandidatesEndpointTests(TestCase):
         Regressão: search_candidates é a ÚNICA excepção deliberada -
         list/retrieve genéricos de Paciente continuam isolados por
         omissão (secção 15 do gap analysis)."""
-        response = self.tenant_b["client"].get("/api/saude/pacientes/")
+        response = self.tenant_b["client"].get("/api/health/pacientes/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["count"], 0)
 
         response = self.tenant_b["client"].get(
-            f"/api/saude/pacientes/{self.paciente_a.id}/"
+            f"/api/health/pacientes/{self.paciente_a.id}/"
         )
         self.assertEqual(response.status_code, 404)

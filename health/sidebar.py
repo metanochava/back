@@ -231,6 +231,13 @@ ALL = [{
             },
         ],
     },
+    # which queue gives the tickets of each Reception Queue tab
+    {
+        "icon": "confirmation_number",
+        "menu": "Reception queues",
+        "role": "list_receptionqueue",
+        "route": "list_receptionqueue",
+    },
     # 💳 what clinical acts charge and consume (clinical_billing_service)
     {
         "icon": "request_quote",

@@ -25,6 +25,7 @@ from health.models.exam_parameter import ExamParameter
 from health.models.exam_reference_range import ExamReferenceRange
 from health.models.result_parameter_value import ResultParameterValue
 from health.models.appointment_request import AppointmentRequest
+from health.models.reception_queue import ReceptionQueue, ReceptionTicket
 from health.models.clinical_billing import ClinicalBillingRule, ExamMaterialRule, ClinicalCharge, MaterialConsumption
 # Every model is registered when the app loads (apps.populate imports this
 # package): a model imported only later (e.g. Medico, from a view) misses the

@@ -9,6 +9,8 @@ foi inventado nenhum campo. Ver docs/architecture/dashboards.md para a
 justificação de cada escolha.
 """
 
+from django.apps import apps
+
 from health import dashboard_providers  # noqa: F401  (regista os providers)
 from health.models.agenda import Agenda
 
@@ -402,6 +404,65 @@ _RECORD_VITALS = {
 }
 
 
+_LAB_CHECK_IN = {
+    # laboratory arrival: starts the laboratory waiting time
+    "name": "lab_check_in",
+    "type": "request",
+    "request": {"method": "POST", "endpoint": "health/pedidoexamemedicos/{id}/check_in/"},
+    "when": {"field": "checked_in", "in": ["no"]},
+    "icon": "login",
+    "color": "positive",
+    "tooltip": "Patient arrived at the laboratory",
+    "success": "Arrival at the laboratory recorded.",
+    "permissions": ["check_in_pedidoexamemedico"],
+}
+
+_OPEN_EXAM_REQUEST = {
+    "name": "open_request",
+    "type": "route",
+    "icon": "assignment",
+    "tooltip": "Open the exam request",
+    "route": {"name": "view_pedidoexamemedico", "params": {"id": "{id}"}},
+    "permissions": ["view_pedidoexamemedico"],
+}
+
+
+def _ticket_actions(stage):
+    """The ticket of a row (reception_ticket_service.with_tickets says with
+    `ticket_step` which apply). The dialogs are quasar_resaas pages/queues."""
+    ticket = {"type": "dialog", "dialog": "queues.ticket", "icon": "confirmation_number"}
+    return [
+        {
+            **ticket, "name": "issue_ticket", "tooltip": "Issue ticket",
+            "request": {"method": "POST", "endpoint": f"health/receptionqueues/tickets/{stage}/{{id}}/"},
+            "when": {"field": "ticket_step", "in": ["issue"]},
+            "permissions": ["issue_ticket_receptionqueue"],
+        },
+        {
+            **ticket, "name": "show_ticket", "tooltip": "Show the ticket", "color": "grey-7",
+            "when": {"field": "ticket_step", "in": ["waiting", "given"]},
+            "permissions": ["view_queueticket"],
+        },
+        {
+            "name": "call_ticket", "type": "dialog", "dialog": "queues.call", "icon": "campaign",
+            "tooltip": "Call this ticket",
+            "when": {"field": "ticket_step", "in": ["waiting"]},
+            "permissions": ["call_queueticket"],
+        },
+    ]
+
+
+# every tab: the page where tickets are called and served
+_QUEUE_ATTENDANCE = {
+    "name": "queue_attendance",
+    "type": "route",
+    "icon": "support_agent",
+    "tooltip": "Queue attendance",
+    "route": {"name": "queue_attendance"},
+    "permissions": ["call_queueticket"],
+}
+
+
 def _stat(name, label, provider, icon, permissions, order, tooltip):
     return {
         "name": name,
@@ -445,6 +506,12 @@ def _queue(name, label, provider, permissions, order, tooltip, actions=(), row_a
     }
 
 
+def _queue_tab(host, tab_label, queue):
+    """The queue as another tab of the `host` widget's card (quasar_resaas
+    DashboardRenderer): still a widget of its own - own permissions and data."""
+    return {**queue, "tab_of": host, "tab_label": tab_label}
+
+
 def _operational(name, label, icon, permission, order, tooltip, widgets):
     return {
         "schema_version": "1.0",
@@ -476,11 +543,12 @@ DASHBOARDS = [
                   "hourglass_top", ["view_agenda"], 30, "Checked in and not yet being seen."),
             _stat("average_waiting", "Average Waiting Time", "saude.flow.average_waiting_today",
                   "timer", ["view_agenda"], 40, "From check-in to the start of the consultation, today."),
-            _queue("reception_queue", "Reception Queue", "saude.reception.queue", ["view_agenda"], 50,
+            {"tab_label": "Consultation Bookings",
+             **_queue("reception_queue", "Reception Queue", "saude.reception.queue", ["view_agenda"], 50,
                    "Today's appointments in scheduled order: check the patient in on arrival and out on leaving.",
-                   row_actions=[_CHECK_IN, _CHECK_OUT, _UNDO_CHECK_IN, _UNDO_CHECK_OUT, _BILLING_STATUS, _CONSULTA_DOCUMENTS],
+                   row_actions=[*_ticket_actions("treatment"), _CHECK_IN, _CHECK_OUT, _UNDO_CHECK_IN, _UNDO_CHECK_OUT, _BILLING_STATUS, _CONSULTA_DOCUMENTS],
                    cols=_QUEUE_BESIDE_CALENDAR_COLS,
-                   actions=[{
+                   actions=[_QUEUE_ATTENDANCE, {
                        "name": "add_patient",
                        "type": "route",
                        "icon": "person_add",
@@ -502,7 +570,7 @@ DASHBOARDS = [
                            "dialog": "saude.patient_list",
                            "permissions": ["list_paciente"],
                        },
-                   }]),
+                   }])},
             {
                 "name": "reception_calendar",
                 "type": "calendar",
@@ -524,6 +592,29 @@ DASHBOARDS = [
                 "accepts_filters": [],
                 "filters": [],
             },
+            # the other tabs of the Reception Queue card; the orders come after
+            # the calendar and each takes a full row, so the grid stays valid
+            _queue_tab("reception_queue", "Treatment", _queue(
+                "reception_treatment_queue", "Treatment Queue", "saude.reception.treatment_queue", ["view_agenda"], 65,
+                "Patients who arrived today and have not left, in order of arrival.",
+                actions=[_QUEUE_ATTENDANCE],
+                row_actions=[*_ticket_actions("treatment"), _CHECK_OUT, _UNDO_CHECK_IN])),
+            _queue_tab("reception_queue", "Exams", _queue(
+                "reception_exam_queue", "Exam Queue", "saude.reception.exam_queue",
+                ["view_pedidoexamemedico", "view_itempedidoexamemedico"], 70,
+                "Today's exam requests still open, checked-in patients first.",
+                actions=[_QUEUE_ATTENDANCE],
+                row_actions=[*_ticket_actions("exams"), _LAB_CHECK_IN, _OPEN_EXAM_REQUEST])),
+            *([_queue_tab("reception_queue", "Pharmacy", _queue(
+                "reception_pharmacy_queue", "Pharmacy Queue", "farmacia.reception_queue", ["view_agenda"], 80,
+                "Today's prescriptions still to be dispensed, in order of arrival.",
+                actions=[_QUEUE_ATTENDANCE], row_actions=_ticket_actions("pharmacy")))]
+              if apps.is_installed("pharmacy") else []),
+            _queue_tab("reception_queue", "Payment", _queue(
+                "reception_payment_queue", "Payment Queue", "saude.reception.payment_queue",
+                ["view_agenda", "view_sale"], 90,
+                "Today's consultations and exams charged and not yet paid, in order of arrival.",
+                actions=[_QUEUE_ATTENDANCE], row_actions=[*_ticket_actions("payment"), _BILLING_STATUS])),
         ],
     ),
     _operational(
@@ -651,26 +742,8 @@ DASHBOARDS = [
                          ["view_pedidoexamemedico", "view_itempedidoexamemedico"], 50,
                          "Requests with open exams, checked-in patients first. Waiting counts from check-in to the first collection."),
                 "row_actions": [
-                    {
-                        # laboratory arrival: starts the laboratory waiting time
-                        "name": "lab_check_in",
-                        "type": "request",
-                        "request": {"method": "POST", "endpoint": "saude/pedidoexamemedicos/{id}/check_in/"},
-                        "when": {"field": "checked_in", "in": ["no"]},
-                        "icon": "login",
-                        "color": "positive",
-                        "tooltip": "Patient arrived at the laboratory",
-                        "success": "Arrival at the laboratory recorded.",
-                        "permissions": ["check_in_pedidoexamemedico"],
-                    },
-                    {
-                        "name": "open_request",
-                        "type": "route",
-                        "icon": "assignment",
-                        "tooltip": "Open the exam request",
-                        "route": {"name": "view_pedidoexamemedico", "params": {"id": "{id}"}},
-                        "permissions": ["view_pedidoexamemedico"],
-                    },
+                    _LAB_CHECK_IN,
+                    _OPEN_EXAM_REQUEST,
                     _OPEN_PATIENT,
                 ],
             },

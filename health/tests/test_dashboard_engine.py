@@ -91,7 +91,7 @@ class SaudeDashboardWidgetsTests(TestCase):
         _seed_clinical_data(self.tenant)
 
     def test_detail_returns_all_seven_widgets_for_full_permissions(self):
-        response = self.tenant["client"].get("/api/django_resaas/dashboard/saude/")
+        response = self.tenant["client"].get("/api/django_resaas/dashboard/health/")
         self.assertEqual(response.status_code, 200, response.data)
 
         widget_names = {w["name"] for w in response.data["dashboard"]["widgets"]}
@@ -103,14 +103,14 @@ class SaudeDashboardWidgetsTests(TestCase):
 
     def test_stat_widget_counts_active_patients(self):
         response = self.tenant["client"].get(
-            "/api/django_resaas/dashboard/saude/widget/total_pacientes/"
+            "/api/django_resaas/dashboard/health/widget/total_pacientes/"
         )
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(response.data["data"]["value"], 3)
 
     def test_bar_chart_widget_groups_agendas_by_estado(self):
         response = self.tenant["client"].get(
-            "/api/django_resaas/dashboard/saude/widget/agendas_por_estado/"
+            "/api/django_resaas/dashboard/health/widget/agendas_por_estado/"
         )
         self.assertEqual(response.status_code, 200, response.data)
         labels = response.data["data"]["labels"]
@@ -122,7 +122,7 @@ class SaudeDashboardWidgetsTests(TestCase):
 
     def test_pie_chart_widget_groups_patients_by_gender(self):
         response = self.tenant["client"].get(
-            "/api/django_resaas/dashboard/saude/widget/pacientes_por_genero/"
+            "/api/django_resaas/dashboard/health/widget/pacientes_por_genero/"
         )
         self.assertEqual(response.status_code, 200, response.data)
         total = sum(response.data["data"]["series"][0]["data"])
@@ -130,7 +130,7 @@ class SaudeDashboardWidgetsTests(TestCase):
 
     def test_table_widget_paginates_on_the_server(self):
         response = self.tenant["client"].get(
-            "/api/django_resaas/dashboard/saude/widget/proximas_consultas/"
+            "/api/django_resaas/dashboard/health/widget/proximas_consultas/"
             "?page=1&page_size=2"
         )
         self.assertEqual(response.status_code, 200, response.data)
@@ -139,21 +139,21 @@ class SaudeDashboardWidgetsTests(TestCase):
 
     def test_list_widget_returns_recent_patients(self):
         response = self.tenant["client"].get(
-            "/api/django_resaas/dashboard/saude/widget/ultimos_pacientes/"
+            "/api/django_resaas/dashboard/health/widget/ultimos_pacientes/"
         )
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(len(response.data["data"]["items"]), 3)
 
     def test_calendar_widget_returns_todays_agenda_as_events(self):
         response = self.tenant["client"].get(
-            "/api/django_resaas/dashboard/saude/widget/agenda_calendario/"
+            "/api/django_resaas/dashboard/health/widget/agenda_calendario/"
         )
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(len(response.data["data"]["events"]), 3)
 
     def test_line_chart_widget_covers_the_default_30_day_window(self):
         response = self.tenant["client"].get(
-            "/api/django_resaas/dashboard/saude/widget/consultas_por_dia/"
+            "/api/django_resaas/dashboard/health/widget/consultas_por_dia/"
         )
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(len(response.data["data"]["labels"]), 31)
@@ -162,7 +162,7 @@ class SaudeDashboardWidgetsTests(TestCase):
         """'status' é um filtro global com 'options' estático em
         dashboard.py (lista pequena e fixa) - não precisa de provider."""
         response = self.tenant["client"].get(
-            "/api/django_resaas/dashboard/saude/widget/agendas_por_estado/filters/status/options/"
+            "/api/django_resaas/dashboard/health/widget/agendas_por_estado/filters/status/options/"
         )
         self.assertEqual(response.status_code, 200, response.data)
         values = {o["value"] for o in response.data["options"]}
@@ -174,7 +174,7 @@ class SaudeDashboardWidgetsTests(TestCase):
         com 'options_provider' - a lista de médicos é específica do
         tenant, teria de ser sempre dinâmica."""
         response = self.tenant["client"].get(
-            "/api/django_resaas/dashboard/saude/widget/proximas_consultas/filters/medico/options/"
+            "/api/django_resaas/dashboard/health/widget/proximas_consultas/filters/medico/options/"
         )
         self.assertEqual(response.status_code, 200, response.data)
         labels = {o["label"] for o in response.data["options"]}
@@ -190,7 +190,7 @@ class SaudeDashboardWidgetsTests(TestCase):
         outros_medico = medico  # médico do OUTRO tenant - nunca pode aparecer
 
         response = tenant_b["client"].get(
-            "/api/django_resaas/dashboard/saude/widget/proximas_consultas/"
+            "/api/django_resaas/dashboard/health/widget/proximas_consultas/"
             f"?medico={outros_medico.id}"
         )
         self.assertEqual(response.status_code, 200, response.data)
@@ -205,7 +205,7 @@ class SaudeDashboardWidgetsTests(TestCase):
             "dash-saude-inactive", modules=("hr",),  # 'health' NÃO activo
             extra_permissions=("view_dashboard_health_clinica",),
         )
-        response = tenant["client"].get("/api/django_resaas/dashboard/saude/")
+        response = tenant["client"].get("/api/django_resaas/dashboard/health/")
         self.assertEqual(response.status_code, 403)
         self.assertEqual(response.data["error"]["code"], "module_not_active")
 
@@ -213,7 +213,7 @@ class SaudeDashboardWidgetsTests(TestCase):
         client = _profile_client(self.tenant, ["view_dashboard_health_clinica"])  # sem view_agenda
 
         response = client.get(
-            "/api/django_resaas/dashboard/saude/widget/agendas_por_estado/"
+            "/api/django_resaas/dashboard/health/widget/agendas_por_estado/"
         )
         self.assertEqual(response.status_code, 403)
         self.assertNotIn("data", response.data)
@@ -234,7 +234,7 @@ class SaudeDashboardProfileTests(TestCase):
 
     def _widgets_for(self, codenames):
         client = _profile_client(self.tenant, ["view_dashboard_health_clinica", *codenames])
-        response = client.get("/api/django_resaas/dashboard/saude/")
+        response = client.get("/api/django_resaas/dashboard/health/")
         self.assertEqual(response.status_code, 200, response.data)
         return {w["name"] for w in response.data["dashboard"]["widgets"]}
 
@@ -288,7 +288,7 @@ class SaudeDashboardTenantIsolationTests(TestCase):
         # tenant_b não tem nenhum paciente/agenda seu.
 
         response = tenant_b["client"].get(
-            "/api/django_resaas/dashboard/saude/widget/total_pacientes/"
+            "/api/django_resaas/dashboard/health/widget/total_pacientes/"
         )
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(response.data["data"]["value"], 0)
@@ -304,7 +304,7 @@ class SaudeDashboardTenantIsolationTests(TestCase):
         )
 
         response = tenant_b["client"].get(
-            "/api/django_resaas/dashboard/saude/widget/total_pacientes/"
+            "/api/django_resaas/dashboard/health/widget/total_pacientes/"
             f"?entity={tenant_a['entity'].id}"
         )
         # 'total_pacientes' nem sequer aceita o filtro 'entity' - deve

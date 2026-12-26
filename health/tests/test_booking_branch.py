@@ -17,7 +17,7 @@ from health.models.medico import Medico
 from health.tests.test_operational_dashboards import _audit, _client_with, _employee, _patient
 from testutils.tenant import bootstrap_tenant
 
-URL = "/api/saude/agendas/"
+URL = "/api/health/agendas/"
 BOOK = ["add_agenda", "list_agenda", "view_agenda"]
 
 
@@ -99,13 +99,14 @@ class BookingBranchTests(TestCase):
         data = self._client().get(f"{URL}booking_slots/", {"data": self.monday.isoformat()}).data
         self.assertEqual((data["source"], data["intervals"], data["busy"]), ("branch", [["08:00", "12:00"]], []))
 
-    def test_no_booking_while_the_branch_is_closed(self):
+    def test_a_booking_while_the_branch_is_closed_is_urgent(self):
+        # not refused (booking_service.is_outside_opening_hours)
         BranchOpeningHours.objects.create(branch=self.here, weekday=0, opens_at=time(14), closes_at=time(17))
 
         response = self._book(self._client())
 
-        self.assertEqual(response.status_code, 400, response.data)
-        self.assertEqual(response.data["error"]["code"], "branch_closed")
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertTrue(Agenda.objects.get(id=response.data["id"]).urgente)
 
     def test_booking_in_another_branch_needs_the_permission(self):
         refused = self._book(self._client(), url=f"{URL}book_other_branch/", branch=str(self.there.id))
@@ -119,7 +120,7 @@ class BookingBranchTests(TestCase):
     def test_a_doctor_whose_employee_was_removed_is_not_offered(self):
         self.doctor.delete()
 
-        rows = self._client(["list_medico"]).get("/api/saude/medicos/", {"page_size": 0}).data
+        rows = self._client(["list_medico"]).get("/api/health/medicos/", {"page_size": 0}).data
         rows = rows.get("results", rows) if isinstance(rows, dict) else rows
         self.assertEqual(rows, [])
         self.assertEqual(self._client().get(f"{URL}booking_options/").data["doctors"], [])

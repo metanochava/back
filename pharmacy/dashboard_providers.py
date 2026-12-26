@@ -10,7 +10,9 @@ from datetime import date, timedelta
 
 from django.db.models import Count
 from django.db.models.functions import TruncDay
+from django.utils import timezone
 
+from django_resaas.organizations.models.entity_app import EntityApp
 from django_resaas.saas.core.dashboards.providers import (
     BaseDashboardProvider,
     register_provider,
@@ -172,3 +174,60 @@ class DispensasRecentesProvider(BaseDashboardProvider):
                 for d in qs
             ]
         }
+
+
+@register_provider("farmacia.reception_queue")
+class ReceptionPharmacyQueueProvider(BaseDashboardProvider):
+    """The clinic reception's pharmacy tab: today's prescriptions still to be
+    dispensed, oldest first. Never what was prescribed. `hidden` when the
+    Entity does not have the pharmacy module active."""
+
+    OPEN = (
+        FilaFarmacia.ESTADO_PENDENTE, FilaFarmacia.ESTADO_EM_REVISAO,
+        FilaFarmacia.ESTADO_APROVADA, FilaFarmacia.ESTADO_DISPENSADA_PARCIAL,
+    )
+    COLUMNS = [
+        {"name": "patient", "label": "Patient"},
+        {"name": "arrival", "label": "Arrival"},
+        {"name": "waiting", "label": "Waiting (min)"},
+        {"name": "status", "label": "Status", "badge": {
+            "Pending": "warning", "Under Review": "info", "Approved": "positive", "Partially Dispensed": "accent",
+        }},
+    ]
+
+    def resolve(self):
+        page = max(int(self.request.query_params.get("page") or 1), 1)
+        page_size = min(max(int(self.request.query_params.get("page_size") or 10), 1), 100)
+        active = EntityApp.objects.filter(
+            entity_id=getattr(self.request, "entity_id", None), app__name="pharmacy", state="Active",
+        ).exists()
+        qs = FilaFarmacia.objects.none()
+        if active:
+            qs = self.scoped_queryset(FilaFarmacia.objects.filter(
+                estado__in=self.OPEN, created_at__date=timezone.localdate(),
+            )).select_related("receita__consulta__paciente__person").order_by("created_at")
+
+        now = timezone.now()
+        start, total = (page - 1) * page_size, qs.count()
+        rows = []
+        for entry in qs[start:start + page_size]:
+            patient = entry.receita.consulta.paciente
+            rows.append({
+                "id": str(entry.id),
+                "paciente_id": str(patient.id),
+                "patient": patient.person.full_name,
+                "arrival": timezone.localtime(entry.created_at).strftime("%H:%M"),
+                "waiting": int((now - entry.created_at).total_seconds() // 60),
+                "status": FILA_ESTADO_LABELS.get(entry.estado, entry.estado),
+            })
+        data = {
+            "columns": self.COLUMNS,
+            "rows": rows,
+            "pagination": {"count": total, "next": start + page_size < total, "previous": page > 1},
+        }
+        if not active:
+            return {**data, "hidden": True}
+
+        from health.services import reception_ticket_service
+
+        return reception_ticket_service.with_tickets(self.request, "pharmacy", data)

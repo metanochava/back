@@ -316,7 +316,7 @@ class PatientMergeEndpointTests(TestCase):
 
     def test_merge_via_api(self):
         response = self.tenant_a["client"].post(
-            "/api/saude/pacientes/merge_patients/",
+            "/api/health/pacientes/merge_patients/",
             {
                 "survivor_paciente_id": str(self.survivor_paciente.id),
                 "duplicate_paciente_id": str(self.duplicate_paciente.id),
@@ -332,7 +332,7 @@ class PatientMergeEndpointTests(TestCase):
     def test_survivor_paciente_must_belong_to_requesting_entity(self):
         # tenant_a tenta usar o Paciente da tenant_b como "sobrevivente"
         response = self.tenant_a["client"].post(
-            "/api/saude/pacientes/merge_patients/",
+            "/api/health/pacientes/merge_patients/",
             {
                 "survivor_paciente_id": str(self.duplicate_paciente.id),
                 "duplicate_paciente_id": str(self.survivor_paciente.id),
@@ -372,7 +372,7 @@ class PatientMergeEndpointTests(TestCase):
         client.credentials(HTTP_X_RESAAS_CONTEXT=context["token"], HTTP_L="1")
 
         response = client.post(
-            "/api/saude/pacientes/merge_patients/",
+            "/api/health/pacientes/merge_patients/",
             {
                 "survivor_paciente_id": str(self.duplicate_paciente.id),
                 "duplicate_paciente_id": str(self.survivor_paciente.id),

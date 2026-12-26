@@ -25,7 +25,7 @@ from academic.profiles import ENSINO_PROFILES, PORTAL
 from academic.tests.test_enrolment import _audit, _structure
 from testutils.tenant import bootstrap_tenant
 
-API = "/api/academica/"
+API = "/api/academic/"
 _n = itertools.count()
 
 
@@ -160,7 +160,7 @@ class PortalTests(TestCase):
         snapshot = {sale_id: {"id": sale_id, "estado": "confirmada", "data": None, "total": Decimal("500"),
                               "paid": Decimal("200"), "balance": Decimal("300")}}
         sales = mock.Mock(get_sale_snapshots=mock.Mock(return_value=snapshot))
-        with mock.patch("academica.services.tuition_service._sales", return_value=sales):
+        with mock.patch("academic.services.tuition_service._sales", return_value=sales):
             response = self.ana.get(f"{API}tuitioncharges/mine/", {"enrolment": str(self.enrolments["Ana"].id)})
         self.assertEqual(response.status_code, 200, response.content)
         self.assertEqual(Decimal(str(response.data["balance"])), Decimal("300"))

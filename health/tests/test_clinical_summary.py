@@ -9,7 +9,7 @@ from health.models.alergiacorrente import AlergiaCorrente
 from health.tests.test_operational_dashboards import _client_with, _patient
 from testutils.tenant import bootstrap_tenant
 
-URL = "/api/saude/alergiacorrentes/"
+URL = "/api/health/alergiacorrentes/"
 PERMS = ["list_alergiacorrente", "add_alergiacorrente", "change_alergiacorrente", "delete_alergiacorrente"]
 
 

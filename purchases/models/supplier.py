@@ -50,6 +50,8 @@ class Supplier(models.BaseModel):
         ordering = ["-created_at"]
 
     class RESAAS:
+        # its Person is listed among the people of the Entity
+        person_membership = "person"
 
         label_field = "display_name"
 

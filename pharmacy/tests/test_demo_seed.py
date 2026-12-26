@@ -56,7 +56,7 @@ class PharmacyDemoSeedTests(TestCase):
     def test_demo_pharmacies_appear_in_the_marketplace_search(self):
         self.run_seed()
 
-        response = self.real.client.get("/api/farmacia/marketplace/medicines/", {"q": "Paracetamol"})
+        response = self.real.client.get("/api/pharmacy/marketplace/medicines/", {"q": "Paracetamol"})
 
         self.assertEqual(response.status_code, 200)
         names = {row["pharmacy"]["organisation"] for row in response.json()["results"]}

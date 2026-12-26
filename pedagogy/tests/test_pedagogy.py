@@ -20,7 +20,7 @@ from pedagogy import models as m
 from pedagogy.profiles import ACTION_PERMISSIONS, FAMILY, TEACHER
 from testutils.tenant import bootstrap_tenant
 
-API = "/api/pedagogica/"
+API = "/api/pedagogy/"
 
 
 def _value(field):

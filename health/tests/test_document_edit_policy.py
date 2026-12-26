@@ -39,7 +39,7 @@ class DocumentEditWindowTests(TestCase):
         return consulta
 
     def _patch(self, consulta):
-        return self.client.patch(f"/api/saude/consultas/{consulta.id}/", {"diagnostico": "Gripe"}, format="json")
+        return self.client.patch(f"/api/health/consultas/{consulta.id}/", {"diagnostico": "Gripe"}, format="json")
 
     def test_the_author_edits_within_24_hours(self):
         consulta = self._consulta(hours_ago=23)
@@ -76,7 +76,7 @@ class DocumentEditWindowTests(TestCase):
             **{**_audit(self.tenant), "created_by": self.other},
         )
 
-        response = self.client.patch(f"/api/saude/atestadomedicos/{certificate.id}/", {"diagnostico": "y"},
+        response = self.client.patch(f"/api/health/atestadomedicos/{certificate.id}/", {"diagnostico": "y"},
                                      format="json")
 
         self.assertEqual(response.status_code, 403)
@@ -123,7 +123,7 @@ class PatientCardTests(TestCase):
     def test_the_pdf_is_generated(self):
         client = _client_with(self.tenant, ["view_paciente", "pdf_paciente"])
 
-        response = client.get(f"/api/saude/pacientes/{self.patient.id}/pdf/")
+        response = client.get(f"/api/health/pacientes/{self.patient.id}/pdf/")
 
         self.assertEqual(response.status_code, 200, response.content[:300])
         self.assertEqual(response.content[:4], b"%PDF")
