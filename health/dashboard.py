@@ -543,7 +543,7 @@ DASHBOARDS = [
                   "hourglass_top", ["view_agenda"], 30, "Checked in and not yet being seen."),
             _stat("average_waiting", "Average Waiting Time", "saude.flow.average_waiting_today",
                   "timer", ["view_agenda"], 40, "From check-in to the start of the consultation, today."),
-            {"tab_label": "Treatment Queue",
+            {"tab_label": "Consultation Bookings",
              **_queue("reception_queue", "Reception Queue", "saude.reception.queue", ["view_agenda"], 50,
                    "Today's appointments in scheduled order: check the patient in on arrival and out on leaving.",
                    row_actions=[*_ticket_actions("treatment"), _CHECK_IN, _CHECK_OUT, _UNDO_CHECK_IN, _UNDO_CHECK_OUT, _BILLING_STATUS, _CONSULTA_DOCUMENTS],
@@ -594,6 +594,11 @@ DASHBOARDS = [
             },
             # the other tabs of the Reception Queue card; the orders come after
             # the calendar and each takes a full row, so the grid stays valid
+            _queue_tab("reception_queue", "Treatment", _queue(
+                "reception_treatment_queue", "Treatment Queue", "saude.reception.treatment_queue", ["view_agenda"], 65,
+                "Patients who arrived today and have not left, in order of arrival.",
+                actions=[_QUEUE_ATTENDANCE],
+                row_actions=[*_ticket_actions("treatment"), _CHECK_OUT, _UNDO_CHECK_IN])),
             _queue_tab("reception_queue", "Exams", _queue(
                 "reception_exam_queue", "Exam Queue", "saude.reception.exam_queue",
                 ["view_pedidoexamemedico", "view_itempedidoexamemedico"], 70,

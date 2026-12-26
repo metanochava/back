@@ -195,13 +195,11 @@ class AverageWaitingTodayProvider(FlowProvider):
 class ReceptionQueueProvider(FlowProvider):
     """Today's appointments (not cancelled), in scheduled order."""
 
+    def appointments(self):
+        return self.today_appointments().exclude(estado="cancelada").order_by("hora_inicio")
+
     def resolve(self):
-        qs = _with_vitals(
-            self.today_appointments()
-            .exclude(estado="cancelada")
-            .select_related("paciente__person", "medico__person")
-            .order_by("hora_inicio")
-        )
+        qs = _with_vitals(self.appointments().select_related("paciente__person", "medico__person"))
         agendas, pagination = self.paginate(qs)
         rows = self.queue_rows(agendas, timezone.now())
 
@@ -227,6 +225,16 @@ class ReceptionQueueProvider(FlowProvider):
             self.request, "treatment", {"columns": QUEUE_COLUMNS, "rows": rows, "pagination": pagination},
             can_issue=lambda row: row["estado"] in reception_ticket_service.HERE,
         )
+
+
+@register_provider("saude.reception.treatment_queue")
+class ReceptionTreatmentQueueProvider(ReceptionQueueProvider):
+    """The reception's treatment tab: who arrived today and has not left, by arrival."""
+
+    def appointments(self):
+        from health.services.reception_ticket_service import HERE
+
+        return self.today_appointments().filter(estado__in=HERE).order_by("checked_in_at", "hora_inicio")
 
 
 # ============================================================

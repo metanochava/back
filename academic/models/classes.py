@@ -66,6 +66,8 @@ class Student(models.BaseModel):
         ]
 
     class RESAAS:
+        # its Person is listed among the people of the Entity
+        person_membership = "person"
         label_field = "person__full_name"
         search_fields = ["person__full_name", "number"]
         crud = True
@@ -100,6 +102,8 @@ class Guardian(models.BaseModel):
         ]
 
     class RESAAS:
+        # its Person is listed among the people of the Entity
+        person_membership = "person"
         label_field = "person__full_name"
         search_fields = ["person__full_name", "student__person__full_name"]
         crud = True

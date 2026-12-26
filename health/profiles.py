@@ -181,7 +181,8 @@ FRONT_OFFICE_PROFILES = [
             # editing a patient (change_paciente) also saves the Person, its
             # contacts and documents (quasar_resaas usePersonIntake.saveExisting),
             # loads them (list_*) and picks the document type
-            "view_person", "change_person",
+            # and searches the people of the Entity ("Existing person")
+            "view_person", "change_person", "list_person",
             "list_personcontact", "view_personcontact", "change_personcontact", "delete_personcontact",
             "list_document", "view_document", "change_document", "delete_document",
             "list_documenttype", "view_documenttype",
@@ -225,7 +226,7 @@ FRONT_OFFICE_PROFILES = [
             # tickets of the Reception Queue tabs and their calling (never the triage)
             "issue_ticket_receptionqueue", "view_queueticket", "list_queueticket", "add_queueticket",
             "call_queueticket", "serve_queueticket", "check_in_queueticket", "cancel_queueticket",
-            "list_queue", "view_queue", "list_queuecounter", "view_queuecounter",
+            "list_queue", "view_queue", "list_queuecounter", "view_queuecounter", "list_queueservice",
         ],
     },
 ]

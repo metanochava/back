@@ -1199,4 +1199,6 @@ key_value = {
     'Choose a queue of this branch.': 'Choose a queue of this branch.',
     'This tab already has a queue.': 'This tab already has a queue.',
     'Choose the queue of this tab first.': 'Choose the queue of this tab first.',
+    'Consultation Bookings': 'Consultation Bookings',
+    'Patients who arrived today and have not left, in order of arrival.': 'Patients who arrived today and have not left, in order of arrival.',
 }

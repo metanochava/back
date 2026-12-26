@@ -91,6 +91,7 @@ even listed). Providers: `saude/dashboard_flow_providers.py`.
 | | `waiting_now` | stat | `view_agenda` | today's appointments in `em_espera` |
 | | `average_waiting` | stat | `view_agenda` | average check-in -> service start, today (minutes) |
 | | `reception_queue` | table | `view_agenda` | today's appointments by scheduled time; row actions: check in (`check_in_agenda`, scheduled/confirmed rows), check out (`check_out_agenda`, waiting/in-progress rows), revert check-in (`check_in_agenda`, waiting rows), revert check-out (`check_out_agenda`, completed rows), open patient (`view_paciente`); toolbar: register patient (`add_paciente`); patients (`list_paciente`) - one click opens `list_paciente`, a double click the same list in a full-screen dialog (`dblclick_action` → `saude.patient_list`, `PatientListDialog.vue`, the list shared with the page in `PacienteList.vue`) |
+| | `reception_treatment_queue` | table (tab) | `view_agenda` | who arrived today and has not left, by arrival; check out, revert check-in |
 | | `reception_exam_queue` | table (tab) | `view_pedidoexamemedico` + `view_itempedidoexamemedico` | today's exam requests still open; lab check-in, open request |
 | | `reception_pharmacy_queue` | table (tab) | `view_agenda` | today's prescriptions to dispense, never what was prescribed; hidden without the pharmacy module |
 | | `reception_payment_queue` | table (tab) | `view_agenda` + `view_sale` | today's clinical charges not yet paid; hidden without sales |
@@ -162,8 +163,9 @@ is checked in at creation.
 
 ### Tickets of the Reception Queue tabs
 
-The four tabs (treatment, exams, pharmacy, payment) give and call tickets of
-`django_resaas.queues`. Setup, per branch: create the queues and counters, then
+The first tab keeps the bookings (`reception_queue`). The other four (treatment,
+exams, pharmacy, payment) give and call tickets of `django_resaas.queues`; a
+booking whose patient arrived shows its treatment ticket too. Setup, per branch: create the queues and counters, then
 choose the queue of each tab in **Reception queues** (`list_receptionqueue`).
 A tab without a queue, or an Entity without the queues module, stays as it was.
 

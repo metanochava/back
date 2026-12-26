@@ -2464,4 +2464,6 @@ key_value = {
     'Choose a queue of this branch.': 'Escolha uma fila desta sucursal.',
     'This tab already has a queue.': 'Este separador já tem uma fila.',
     'Choose the queue of this tab first.': 'Escolha primeiro a fila deste separador.',
+    'Consultation Bookings': 'Marcações de consulta',
+    'Patients who arrived today and have not left, in order of arrival.': 'Pacientes que chegaram hoje e ainda não saíram, por ordem de chegada.',
 }

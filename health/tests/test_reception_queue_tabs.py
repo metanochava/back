@@ -1,4 +1,4 @@
-"""The Reception Queue card: treatment (the appointments), exams, pharmacy and
+"""The Reception Queue card: the bookings, treatment, exams, pharmacy and
 payment. Each tab is a widget of its own - own permissions, data of today and
 of the current Entity/Branch only."""
 from datetime import timedelta
@@ -23,7 +23,7 @@ from sales.models import Sale
 from testutils.tenant import bootstrap_tenant
 
 ALL_TABS = RECEPTION + ["view_pedidoexamemedico", "view_itempedidoexamemedico", "view_sale", "check_in_pedidoexamemedico"]
-TABS = ["reception_queue", "reception_exam_queue", "reception_pharmacy_queue", "reception_payment_queue"]
+TABS = ["reception_queue", "reception_treatment_queue", "reception_exam_queue", "reception_pharmacy_queue", "reception_payment_queue"]
 
 
 class ReceptionQueueTabsTests(TestCase):
@@ -51,19 +51,25 @@ class ReceptionQueueTabsTests(TestCase):
             PedidoExameMedico.objects.filter(pk=pedido.pk).update(data=timezone.localdate() - timedelta(days=days_ago))
         return pedido
 
-    def test_the_card_has_the_four_tabs_and_keeps_the_treatment_queue(self):
+    def test_the_card_keeps_the_bookings_and_adds_the_four_queues(self):
         tabs = self._tabs(self.client)
 
         self.assertEqual([tabs[name]["tab_label"] for name in TABS],
-                         ["Treatment Queue", "Exams", "Pharmacy", "Payment"])
+                         ["Consultation Bookings", "Treatment", "Exams", "Pharmacy", "Payment"])
         self.assertEqual({tabs[name]["tab_of"] for name in TABS[1:]}, {"reception_queue"})
         _appointment(self.tenant, self.patient, self.doctor, "marcada")
         self.assertEqual([r["estado"] for r in self._rows("reception_queue")], ["marcada"])
+        # treatment: only who arrived and has not left
+        self.assertEqual(self._rows("reception_treatment_queue"), [])
+        for state in ("em_espera", "concluida"):
+            _appointment(self.tenant, _patient(self.tenant, state), self.doctor, state, "10:00:00" if state == "em_espera" else "11:00:00")
+        self.assertEqual([r["estado"] for r in self._rows("reception_treatment_queue")], ["em_espera"])
+        self.assertEqual(len(self._rows("reception_queue")), 3)
 
     def test_a_tab_without_its_permission_is_neither_listed_nor_served(self):
         client = _client_with(self.tenant, RECEPTION)
 
-        self.assertEqual(set(self._tabs(client)), {"reception_queue", "reception_pharmacy_queue"})
+        self.assertEqual(set(self._tabs(client)), {"reception_queue", "reception_treatment_queue", "reception_pharmacy_queue"})
         for widget in ("reception_exam_queue", "reception_payment_queue"):
             self.assertEqual(_widget(client, "health_reception", widget).status_code, 403)
 
